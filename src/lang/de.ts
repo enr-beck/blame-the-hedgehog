@@ -36,21 +36,57 @@ const de = {
   needCode: 'Der Code besteht aus vier Buchstaben.',
 
   howTo: 'So wird gespielt',
-  rules: [
-    'Ihr seid 4 bis 8 Leute, jeder am eigenen Gerät. Redet dabei miteinander, am besten im Voice-Chat.',
-    '<b>Nachts</b> geht jeder heimlich zu einer Parzelle. Der Maulwurf verwüstet sie, die anderen passen auf und sammeln Hinweise.',
-    '<b>Am Morgen</b> sagt jeder aus, wo er war und was er bemerkt hat. Lügen ist erlaubt. Alle Aussagen werden gleichzeitig aufgedeckt.',
-    '<b>Beim Vereinstreffen</b> sucht ihr nach Widersprüchen. Hat jemand an einer Parzelle niemanden gehört, obwohl ein anderer dort gewesen sein will? Dann lügt einer von beiden. Danach stimmt ihr ab.',
-    'Vorsicht: Jede Nacht raschelt irgendwo ein <b>Igel</b>. Wer dort gießt, hält ihn für einen Menschen.',
-    'Wer die Runde eröffnet, wählt die <b>besonderen Rollen</b>. Ist die Nachbarin gewählt, gibt es mindestens eine. Ob es eine zweite oder einen Platzwart gibt, weiß niemand. Sind mehr Rollen gewählt, als Platz haben, entscheidet das Los.',
-    'Der <b>Gartenzwerg-Dieb</b> gehört zur Kolonie, klaut aber nachts Zwerge. Er gewinnt zusätzlich, wenn die Kolonie gewinnt, er genug Zwerge hat und nie Gartenverbot bekam. Wer lügt, muss also kein Maulwurf sein.',
-    'Die <b>Imkerin</b> stellt jede Nacht einen Bienenstock auf, und der bleibt stehen. Morgens erfahren alle, wie viele Leute zu den Bienen kamen. Imkerin, Nachbarin und Igel zählen nicht mit.',
-    'Wer die meisten Stimmen bekommt, hat <b>eine Nacht Gartenverbot</b>. Beim <b>zweiten Mal</b> wird die Parzelle gekündigt und die Rolle aufgedeckt. Ein Verbot ist auch ein Test: Wird trotzdem gegraben, war es die Person nicht.',
-    'Trifft die Kündigung jemand Unschuldigen, verwildert der Garten. Das zählt für die Maulwürfe. Mitspielen darf man trotzdem weiter.',
-    'Die Kolonie gewinnt, wenn allen Maulwürfen gekündigt ist oder sie bis zur Gartenschau nach der 8. Nacht durchhält. Die Maulwürfe gewinnen, wenn genug Gärten verwüstet sind: 3, ab sieben Leuten 4.',
-    'Ab sieben Leuten gibt es zwei Maulwürfe. Sie kennen sich und graben nur gemeinsam: Hat einer Gartenverbot, wartet der andere.',
-    'Verliert jemand die Verbindung, übernimmt nach 20 Sekunden ein Computerspieler, bis die Person zurück ist. Was er ausgesagt hat, gilt.',
+  /* What everybody has to know before the first night. Everything else is folded up below. */
+  basics: [
+    '<b>Ziel:</b> Einer von euch ist der Maulwurf, ab sieben Leuten sind es zwei. Findet sie, bevor zu viele Gärten verwüstet sind.',
+    '<b>Nachts</b> geht jeder heimlich zu einer Parzelle. Der Maulwurf gräbt sie um, die anderen sammeln Hinweise.',
+    '<b>Am Morgen</b> sagen alle gleichzeitig aus, wo sie waren und was sie bemerkt haben. Lügen ist erlaubt.',
+    '<b>Beim Vereinstreffen</b> sucht ihr nach Widersprüchen und stimmt ab, wer Gartenverbot bekommt. Redet miteinander, am besten im Voice-Chat.',
   ],
+  rules: [
+    {
+      title: 'Wer lügt?',
+      items: [
+        'Hat jemand an einer Parzelle niemanden gehört, obwohl ein anderer dort gegossen haben will? Dann lügt einer von beiden.',
+        '<b>Nachbarin und Imkerin</b> werden nie bemerkt. Waren sie an einer Parzelle, an der sonst niemand gehört wurde, ist das kein Widerspruch.',
+        'Jede Nacht raschelt irgendwo ein <b>Igel</b>. Wer dort gießt, hält ihn für einen Menschen.',
+      ],
+    },
+    {
+      title: 'Gartenverbot und Kündigung',
+      items: [
+        'Wer die meisten Stimmen bekommt, hat <b>eine Nacht Gartenverbot</b>. Beim <b>zweiten Mal</b> wird die Parzelle gekündigt und die Rolle aufgedeckt.',
+        'Ein Verbot ist auch ein Test: Wird trotzdem gegraben, war es die Person nicht.',
+        'Trifft die Kündigung jemand Unschuldigen, verwildert der Garten. Das zählt für die Maulwürfe. Mitspielen darf man trotzdem weiter.',
+      ],
+    },
+    {
+      title: 'Wer gewinnt?',
+      items: [
+        'Die <b>Kolonie</b> gewinnt, wenn allen Maulwürfen gekündigt ist oder sie bis zur Gartenschau nach der 8. Nacht durchhält.',
+        'Die <b>Maulwürfe</b> gewinnen, wenn genug Gärten verwüstet sind: 3, ab sieben Leuten 4.',
+      ],
+    },
+    {
+      title: 'Gut zu wissen',
+      items: [
+        'Wer die Runde eröffnet, wählt die besonderen Rollen. Ist die Nachbarin gewählt, gibt es mindestens eine. Ob es eine zweite oder einen Platzwart gibt, weiß niemand. Sind mehr Rollen gewählt, als Platz haben, entscheidet das Los.',
+        'Zwei Maulwürfe kennen sich und graben nur gemeinsam: Hat einer Gartenverbot, wartet der andere.',
+        'Verliert jemand die Verbindung, übernimmt nach 20 Sekunden ein Computerspieler, bis die Person zurück ist. Was er ausgesagt hat, gilt.',
+      ],
+    },
+  ],
+  rolesTitle: 'Alle Rollen',
+  roleRules: {
+    mole: 'verwüstet nachts eine Parzelle und riecht, wer noch dort war.',
+    gardener: 'gießt eine Parzelle und hört, ob noch jemand dort ist.',
+    neighbour: 'beobachtet eine Parzelle und erkennt höchstens eine Person, die dort war.',
+    warden: 'bewacht eine Parzelle. Dort kann niemand graben oder klauen.',
+    thief:
+      'gehört zur Kolonie, klaut aber Gartenzwerge. Gewinnt zusätzlich, wenn die Kolonie gewinnt, genug Zwerge geklaut sind und es nie Gartenverbot gab.',
+    beekeeper:
+      'stellt jede Nacht einen Bienenstock auf, und der bleibt stehen. Morgens erfahren alle, wie viele Leute zu den Bienen kamen. Imkerin, Nachbarin und Igel zählen nicht mit.',
+  } satisfies Record<Role, string>,
 
   lobby: 'Wer macht mit?',
   invite: 'Einladung kopieren',
@@ -105,10 +141,13 @@ const de = {
     beekeeper:
       'Jede Nacht stellst du an einer Parzelle einen Bienenstock auf, und der bleibt stehen. Morgens erfahren alle, wie viele Leute zu den Bienen kamen. Dich selbst sieht niemand.',
   } satisfies Record<Role, string>,
+  colonyGoal: (nights: number) =>
+    `Die Kolonie gewinnt, wenn allen Maulwürfen gekündigt ist oder sie ${nights} Nächte durchhält.`,
+  moleGoal: (n: number) => `Die Maulwürfe gewinnen, wenn ${n} Gärten verwüstet sind.`,
   thiefGoal: (n: number) =>
     `Du gewinnst zusätzlich, wenn die Kolonie gewinnt, du ${n} Zwerge hast und nie Gartenverbot bekommst.`,
   yourRole: 'Deine Rolle',
-  secret: 'Behalte sie für dich.',
+  secret: 'Behalte deine Rolle für dich.',
   mate: (name: string) => `${name} ist auch ein Maulwurf. Ihr grabt nur gemeinsam.`,
   understood: 'Verstanden',
   waitingFor: (names: string[]) => `Warten auf ${and(names)}`,
@@ -191,6 +230,8 @@ const de = {
   heardNobody: 'Niemand',
   heardSomebody: 'Jemand',
   statements: 'Aussagen',
+  unnoticed: (names: string[]) => `Diese Rollen werden nie bemerkt: ${and(names)}.`,
+  maybeHedgehog: 'Wer jemanden gehört hat, hat vielleicht nur den Igel gehört.',
   at: (plot: string) => `Parzelle: ${plot}`,
   elsewhere: 'Ohne Parzelle',
   statement: {

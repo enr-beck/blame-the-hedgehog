@@ -34,21 +34,56 @@ const en: Texts = {
   needCode: 'The code has four letters.',
 
   howTo: 'How to play',
-  rules: [
-    'You are 4 to 8 people, each on their own device. Talk to each other, best in a voice chat.',
-    '<b>At night</b> everyone secretly goes to a plot. The mole wrecks it, the others keep watch and collect clues.',
-    '<b>In the morning</b> everyone states where they were and what they noticed. Lying is allowed. All statements are revealed at the same time.',
-    '<b>At the club meeting</b> you look for contradictions. Did somebody hear nobody at a plot, although another one claims to have been there? Then one of them is lying. After that, you vote.',
-    'Careful: every night a <b>hedgehog</b> rustles somewhere. Whoever waters there takes it for a person.',
-    'Whoever opens the round chooses the <b>special roles</b>. If the neighbour is chosen, there is at least one. Nobody knows whether there is a second one or a warden. If more roles are chosen than there is room for, they are drawn by lot.',
-    'The <b>gnome thief</b> belongs to the colony, but steals garden gnomes at night. They win as well if the colony wins, they have enough gnomes and were never banned. So whoever lies need not be a mole.',
-    'The <b>beekeeper</b> puts up a hive every night, and it stays there. In the morning everyone learns how many people came to the bees. Beekeeper, neighbour and hedgehog do not count.',
-    'Whoever gets the most votes is <b>banned for one night</b>. The <b>second time</b> they lose their plot, and their role is revealed. A ban is also a test: if somebody digs anyway, it was not them.',
-    'If that hits an innocent, their garden runs wild. This counts for the moles. They still keep playing.',
-    'The colony wins once all moles have lost their plots, or if it holds out until the garden show after night 8. The moles win once enough gardens are wrecked: 3, or 4 with seven people or more.',
-    'With seven people or more there are two moles. They know each other and only dig together: while one is banned, the other one waits.',
-    'If somebody loses their connection, a computer player takes over after 20 seconds until they are back. Whatever it has stated stays.',
+  basics: [
+    '<b>Goal:</b> one of you is the mole, with seven people or more there are two. Find them before too many gardens are wrecked.',
+    '<b>At night</b> everyone secretly goes to a plot. The mole digs it up, the others collect clues.',
+    '<b>In the morning</b> everyone states at the same time where they were and what they noticed. Lying is allowed.',
+    '<b>At the club meeting</b> you look for contradictions and vote on who gets banned. Talk to each other, best in a voice chat.',
   ],
+  rules: [
+    {
+      title: 'Who is lying?',
+      items: [
+        'Did somebody hear nobody at a plot, although another one claims to have watered there? Then one of them is lying.',
+        'Nobody ever notices the <b>neighbour or the beekeeper</b>. If they were at a plot where nobody was heard, that is no contradiction.',
+        'Every night a <b>hedgehog</b> rustles somewhere. Whoever waters there takes it for a person.',
+      ],
+    },
+    {
+      title: 'Being banned and losing the plot',
+      items: [
+        'Whoever gets the most votes is <b>banned for one night</b>. The <b>second time</b> they lose their plot, and their role is revealed.',
+        'A ban is also a test: if somebody digs anyway, it was not them.',
+        'If an innocent loses their plot, their garden runs wild. This counts for the moles. They still keep playing.',
+      ],
+    },
+    {
+      title: 'Who wins?',
+      items: [
+        'The <b>colony</b> wins once all moles have lost their plots, or if it holds out until the garden show after night 8.',
+        'The <b>moles</b> win once enough gardens are wrecked: 3, or 4 with seven people or more.',
+      ],
+    },
+    {
+      title: 'Good to know',
+      items: [
+        'Whoever opens the round chooses the special roles. If the neighbour is chosen, there is at least one. Nobody knows whether there is a second one or a warden. If more roles are chosen than there is room for, they are drawn by lot.',
+        'Two moles know each other and only dig together: while one is banned, the other one waits.',
+        'If somebody loses their connection, a computer player takes over after 20 seconds until they are back. Whatever it has stated stays.',
+      ],
+    },
+  ],
+  rolesTitle: 'All roles',
+  roleRules: {
+    mole: 'wrecks a plot at night and smells who else was there.',
+    gardener: 'waters a plot and hears whether somebody else is there.',
+    neighbour: 'watches a plot and recognises one person at most who was there.',
+    warden: 'guards a plot. Nobody can dig or steal there.',
+    thief:
+      'belongs to the colony, but steals garden gnomes. Wins as well if the colony wins, enough gnomes are stolen and they were never banned.',
+    beekeeper:
+      'puts up a hive every night, and it stays there. In the morning everyone learns how many people came to the bees. Beekeeper, neighbour and hedgehog do not count.',
+  },
 
   lobby: 'Who is in?',
   invite: 'Copy invitation',
@@ -103,10 +138,13 @@ const en: Texts = {
     beekeeper:
       'Every night you put up a hive at a plot, and it stays there. In the morning everyone learns how many people came to the bees. Nobody ever sees you.',
   },
+  colonyGoal: (nights) =>
+    `The colony wins once all moles have lost their plots, or if it holds out for ${nights} nights.`,
+  moleGoal: (n) => `The moles win once ${n} gardens are wrecked.`,
   thiefGoal: (n) =>
     `You win as well if the colony wins, you have ${n} gnomes and you are never banned.`,
   yourRole: 'Your role',
-  secret: 'Keep it to yourself.',
+  secret: 'Keep your role to yourself.',
   mate: (name) => `${name} is a mole, too. You only dig together.`,
   understood: 'Got it',
   waitingFor: (names) => `Waiting for ${and(names)}`,
@@ -188,6 +226,8 @@ const en: Texts = {
   heardNobody: 'Nobody',
   heardSomebody: 'Somebody',
   statements: 'Statements',
+  unnoticed: (names) => `These roles are never noticed: ${and(names)}.`,
+  maybeHedgehog: 'Whoever heard somebody may only have heard the hedgehog.',
   at: (plot) => `Plot: ${plot}`,
   elsewhere: 'Without a plot',
   statement: {

@@ -4,6 +4,7 @@ import { enter, lastSeat, prepareGame, tabSeat } from './game.ts';
 import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from './i18n.ts';
 import { cleanName, NAME_LENGTH } from './messages.ts';
 import { startServiceWorker, version } from './pwa.ts';
+import { rules } from './rules.ts';
 import { prepareSound } from './sounds.ts';
 import { load, save } from './store.ts';
 import { $, show } from './view.ts';
@@ -20,8 +21,7 @@ function say(notice: string) {
 function drawStart() {
   $('language', HTMLSelectElement).value = language;
   $('version').textContent = version && texts.start.version(version.slice(0, 4));
-  /* The texts are our own, so they may contain HTML */
-  $('rules').innerHTML = texts.rules.map((x) => `<li>${x}</li>`).join('');
+  $('rules').innerHTML = rules();
   const invited = /^#([A-Za-z]{4})$/.exec(location.hash)?.[1]?.toUpperCase() ?? '';
   if (invited) code.value = invited;
   /* Whoever was invited joins first of all */
