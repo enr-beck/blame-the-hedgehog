@@ -528,7 +528,7 @@ function claimsScreen(v: View) {
     : `<section class="sheet"><p class="hint">${isMole ? t.moleHint : lies ? t.thiefHint : t.claimsHint}</p>` +
       (lies ? '' : button('sayTruth', t.sayTruth, draft ? '' : 'class="go"')) +
       (lies || draft ? claimForm(v) : button('sayOther', t.sayOther)) +
-      button('sayNothing', t.sayNothing, 'class="plain"') +
+      button('sayNothing', t.sayNothing) +
       '</section>';
   return (
     head(v, t.claims) +
