@@ -12,7 +12,7 @@ import { WEBSITE } from './website-texts.ts';
 
 const root = path.join(import.meta.dirname, '..');
 const folder = path.join(root, 'dist/website');
-const ROLES: Role[] = ['mole', 'neighbour', 'warden', 'gardener', 'thief'];
+const ROLES: Role[] = ['mole', 'neighbour', 'warden', 'gardener', 'thief', 'beekeeper'];
 
 /* ---------- An invented round, so that the pictures are the same every time ---------- */
 
@@ -45,6 +45,7 @@ const round = (phase: View['phase'], role: Role, more: Partial<View> = {}): View
   limit: 3,
   moles: 1,
   roles: ['neighbour', 'warden'],
+  places: 3,
   loot: 2,
   thiefWon: null,
   blocked: null,
@@ -64,6 +65,7 @@ const morning = (phase: 'claims' | 'meeting', left: number) => {
   const day: Day = {
     news: { type: 'dug', plot: RUINED },
     gnome: null,
+    bees: [],
     report: { type: 'watched', plot: RUINED, who: 3 },
     claims: phase === 'meeting' ? claims : null,
     liars: null,

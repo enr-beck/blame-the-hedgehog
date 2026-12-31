@@ -97,6 +97,8 @@ const button = (action: string, label: string, more = '') =>
 const hasThief = (v: View) => v.roles.includes('thief');
 const gnomeGone = (v: View, id: number) => v.days.some((day) => day.gnome === id);
 
+const hasHive = (v: View, id: number) => !!v.days.at(-1)?.bees.some((x) => x.plot === id);
+
 /* The moon or the sun. It is there without a time as well. */
 const clock = (v: View) =>
   v.left === null
@@ -129,6 +131,7 @@ function colony(
     const all = [
       p.plot === 'ruined' ? t.plotRuined : p.plot === 'vacated' ? t.plotVacated : '',
       gnomeGone(v, p.id) ? t.gnomeGone : '',
+      hasHive(v, p.id) ? t.hive : '',
       p.dismissed ? t.dismissed : p.banned ? t.banned : p.warned ? t.warned : '',
       p.online ? '' : p.standIn ? t.standIn : t.offline,
       /* Only moles see this, so that they do not forget each other */
@@ -178,12 +181,17 @@ function newsText(v: View, { news, gnome, banned }: Day) {
     .filter(Boolean)
     .join(' ');
 }
+const beesText = (v: View, { bees }: Day) =>
+  bees.length
+    ? `<p class="bees">${t.beesCounted(bees.map((x) => `${nameOf(v, x.plot)}:&nbsp;${x.count}`).join(' · '))}</p>`
+    : '';
 function reportText(v: View, { report, gnome }: Day) {
   if (!report) return '';
   if (report.type === 'home') return t.report.home;
   const place = nameOf(v, report.plot);
   if (report.type === 'watered') return t.report.watered(place, report.heard);
   if (report.type === 'guarded') return t.report.guarded(place);
+  if (report.type === 'bees') return t.report.bees(place);
   if (report.type === 'stole') return t.report.stole(place, gnome === report.plot);
   const who = report.who === null ? null : nameOf(v, report.who);
   return mine(v).role === 'mole' ? t.report.mole(place, who) : t.report.watched(place, who);
@@ -192,6 +200,7 @@ function statementText(v: View, claim: Claim | null) {
   if (!claim) return t.statement.silent;
   if (claim.type === 'home') return t.statement.home;
   if (claim.type === 'guarded') return t.statement.guarded;
+  if (claim.type === 'bees') return t.statement.bees;
   if (claim.type === 'stole') return t.statement.stole;
   if (claim.type === 'watered') return t.statement.watered(claim.heard);
   return t.statement.watched(claim.who === null ? null : nameOf(v, claim.who));
@@ -200,7 +209,7 @@ function statementText(v: View, claim: Claim | null) {
 const newsPicture = (v: View, { news }: Day) =>
   newsArt(news.type, news.type === 'quiet' ? 0 : indexOf(v, news.plot));
 /* Sorted by plot, the wrecked one first, because contradictions show up where two were at the same one */
-function statements(v: View, { claims, news, gnome, liars }: Day) {
+function statements(v: View, { claims, news, gnome, bees, liars }: Day) {
   if (!claims?.length) return '';
   const plotOf = (claim: Claim | null) => (claim && 'plot' in claim ? claim.plot : null);
   const loud = news.type === 'quiet' ? null : news.plot;
@@ -215,8 +224,9 @@ function statements(v: View, { claims, news, gnome, liars }: Day) {
           (x) =>
             `<li><b>${nameOf(v, x.player)}</b> ${statementText(v, x.claim)}${liars?.includes(x.player) ? ` <em>${t.lied}</em>` : ''}</li>`,
         );
+      const counted = bees.find((x) => x.plot === place);
       const loudly = place !== null && place === loud;
-      return `<div class="${loudly ? 'loud' : ''}">${place === null ? '' : hutIcon(indexOf(v, place))}<h4>${place === null ? t.elsewhere : t.at(nameOf(v, place))}${loudly && news.type === 'dug' ? ` <small>${t.plotRuined}</small>` : ''}${place !== null && place === gnome ? ` <small>${t.gnomeGone}</small>` : ''}</h4><ul>${people.join('')}</ul></div>`;
+      return `<div class="${loudly ? 'loud' : ''}">${place === null ? '' : hutIcon(indexOf(v, place))}<h4>${place === null ? t.elsewhere : t.at(nameOf(v, place))}${loudly && news.type === 'dug' ? ` <small>${t.plotRuined}</small>` : ''}${place !== null && place === gnome ? ` <small>${t.gnomeGone}</small>` : ''}${counted ? ` <small class="counted">${t.beesAt(counted.count)}</small>` : ''}</h4><ul>${people.join('')}</ul></div>`;
     })
     .join('')}</div>`;
 }
@@ -252,7 +262,7 @@ function protocol(v: View, open = false) {
       .join('');
     const report = reportText(v, day);
     return (
-      `<li><h3>${t.night(i + 1)}</h3><p>${newsText(v, day)}</p>` +
+      `<li><h3>${t.night(i + 1)}</h3><p>${newsText(v, day)}</p>${beesText(v, day)}` +
       (moves
         ? `<ul class="votes">${moves}</ul>`
         : report && `<p class="private">${t.onlyYou} ${report}</p>`) +
@@ -324,7 +334,7 @@ function chooseRoles(v: View) {
   return (
     `<section class="sheet"><h2>${t.specialRoles}</h2>` +
     `<ul class="options">${items.join('') || `<li>${t.noSpecialRoles}</li>`}</ul>` +
-    `<p class="hint">${t.rolesHint}</p></section>`
+    `<p class="hint">${t.rolesHint(v.places)}</p></section>`
   );
 }
 
@@ -360,7 +370,10 @@ function nightScreen(v: View) {
     colony(v, {
       action: 'pick',
       chosen: v.pick,
-      allowed: (p) => p.id !== v.blocked && !(role === 'thief' && p.id === v.me),
+      allowed: (p) =>
+        p.id !== v.blocked &&
+        !(role === 'thief' && p.id === v.me) &&
+        !(role === 'beekeeper' && hasHive(v, p.id)),
       marks: (p) => [
         p.id === v.blocked ? t.blocked : '',
         p.id === v.pick ? t.chosen : '',
@@ -380,7 +393,7 @@ function finished(): Claim | undefined {
   const { type, plot, answer } = draft ?? {};
   if (type === 'home') return { type };
   if (!type || plot === undefined) return;
-  if (type === 'guarded' || type === 'stole') return { type, plot };
+  if (type === 'guarded' || type === 'stole' || type === 'bees') return { type, plot };
   if (answer === undefined) return;
   return type === 'watered' ? { type, plot, heard: answer !== null } : { type, plot, who: answer };
 }
@@ -396,9 +409,10 @@ function claimForm(v: View) {
     watched: 'neighbour',
     guarded: 'warden',
     stole: 'thief',
+    bees: 'beekeeper',
     home: null,
   } as const;
-  const acts = (['watered', 'watched', 'guarded', 'stole', 'home'] as const)
+  const acts = (['watered', 'watched', 'guarded', 'stole', 'bees', 'home'] as const)
     .filter((x) => needs[x] === null || v.roles.includes(needs[x]))
     .map((x) => chip('draftType', x, t.acts[x], x === type));
   const plots = v.players.map((p) => chip('draftPlot', p.id, escape(p.name), p.id === plot));
@@ -436,7 +450,7 @@ function claimsScreen(v: View) {
       '</section>';
   return (
     head(v, t.claims) +
-    `<section class="sheet news">${newsPicture(v, day)}<h2>${newsText(v, day)}</h2><p class="private"><b>${t.onlyYou}</b> ${reportText(v, day)}</p></section>` +
+    `<section class="sheet news">${newsPicture(v, day)}<h2>${newsText(v, day)}</h2>${beesText(v, day)}<p class="private"><b>${t.onlyYou}</b> ${reportText(v, day)}</p></section>` +
     form +
     waiting(v) +
     colony(v) +
@@ -458,7 +472,7 @@ function meetingScreen(v: View) {
   const nobody = voters(null);
   return (
     head(v, t.meeting(v.night)) +
-    `<section class="sheet news ${day.news.type}">${newsPicture(v, day)}<h2>${newsText(v, day)}</h2>` +
+    `<section class="sheet news ${day.news.type}">${newsPicture(v, day)}<h2>${newsText(v, day)}</h2>${beesText(v, day)}` +
     `<p class="private"><b>${t.onlyYou}</b> ${reportText(v, day)}</p>` +
     `<p class="badge">${t.roles[sure(me.role)]}</p></section>` +
     `<section class="sheet"><h2>${t.statements}</h2>${statements(v, day)}</section>` +
@@ -556,7 +570,7 @@ function draw() {
     if (connection) show('game');
     scrollTo(0, 0);
     if (view)
-      spoken.textContent = [...app.querySelectorAll('h1, .news h2, .task h2')]
+      spoken.textContent = [...app.querySelectorAll('h1, .news h2, .bees, .task h2')]
         .map((x) => x.textContent)
         .join('. ');
   }

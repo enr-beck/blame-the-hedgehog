@@ -15,9 +15,9 @@ export type Minutes = (typeof MINUTES)[number];
 /* After this many nights the garden show begins, and the colony has made it */
 export const NIGHTS = 8;
 
-export type Role = 'mole' | 'neighbour' | 'warden' | 'gardener' | 'thief';
+export type Role = 'mole' | 'neighbour' | 'warden' | 'gardener' | 'thief' | 'beekeeper';
 /* The host chooses which of them may be in the game. Moles and gardeners always are. */
-export const OPTIONAL_ROLES = ['neighbour', 'warden', 'thief'] as const;
+export const OPTIONAL_ROLES = ['neighbour', 'warden', 'thief', 'beekeeper'] as const;
 export type OptionalRole = (typeof OPTIONAL_ROLES)[number];
 export type Phase = 'lobby' | 'roles' | 'night' | 'claims' | 'meeting' | 'verdict' | 'over';
 export type Side = 'colony' | 'moles';
@@ -32,7 +32,9 @@ export type Claim =
   | { type: 'watched'; plot: number; who: number | null }
   | { type: 'guarded'; plot: number }
   /* Whether there was anything to steal is in "gnome" of that day */
-  | { type: 'stole'; plot: number };
+  | { type: 'stole'; plot: number }
+  /* How many came to the hives is in "bees" of that day */
+  | { type: 'bees'; plot: number };
 export interface Verdict {
   /* null: the meeting could not agree */
   player: number | null;
@@ -45,6 +47,8 @@ export interface Day {
   news: News;
   /* The plot whose garden gnome is gone since that night */
   gnome: number | null;
+  /* How many people came to each plot with a hive. The neighbour and the beekeeper do not count. */
+  bees: { plot: number; count: number }[];
   /* The truth about myself. For a mole "watched" means who else was at the same plot. */
   report: Claim | null;
   /* What everyone said about it. null: says nothing. Not there until everyone has decided. */
@@ -95,6 +99,8 @@ export interface View {
   moles: number;
   /* Which optional roles the host has chosen. Not which of them are really there. */
   roles: OptionalRole[];
+  /* At most this many special roles are in the game. If more are chosen, they are drawn. */
+  places: number;
   /* This many gnomes, and the thief wins as well, if the colony wins and never banned them */
   loot: number;
   /* Whether the thief did it. Only once the game is over, and only if there was one */
@@ -156,7 +162,7 @@ function readClaim(x: unknown): Claim | null | undefined {
   const { type, plot, heard, who } = x;
   if (type === 'home') return { type };
   if (!isId(plot)) return;
-  if (type === 'guarded' || type === 'stole') return { type, plot };
+  if (type === 'guarded' || type === 'stole' || type === 'bees') return { type, plot };
   if (type === 'watered' && typeof heard === 'boolean') return { type, plot, heard };
   if (type === 'watched' && (who === null || isId(who))) return { type, plot, who };
   return;

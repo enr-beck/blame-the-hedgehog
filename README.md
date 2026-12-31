@@ -15,22 +15,24 @@ It is available in English and German and starts in the preferred language of yo
 | Mole (two of them with seven people or more) | Wrecks a plot, and smells one other person there                              |
 | Neighbour at the window (one or two)         | Watches a plot and recognises one person there. Nobody sees the neighbour     |
 | Warden (one or none)                         | Guards a plot so that nobody can dig there, never the same one twice in a row |
-| Gnome thief (one, if chosen)                 | Steals the garden gnome of a plot. Belongs to the colony                      |
+| Beekeeper (one or none)                      | Puts up a hive at a plot, and it stays there. Nobody sees the beekeeper       |
+| Gnome thief (one or none)                    | Steals the garden gnome of a plot. Belongs to the colony                      |
 | Gardener (everyone else)                     | Waters a plot and hears whether somebody else is there                        |
 
-- Whoever opens the round chooses the special roles: neighbour, warden and gnome thief, at first without the thief. The thief needs the neighbour, otherwise nobody could recognise them.
-- Nobody knows which of the chosen roles are in the game, except that there is always a neighbour and a thief. Otherwise it would be enough to count who claims to have which one.
+- Whoever opens the round chooses the special roles: neighbour, warden, gnome thief and beekeeper, at first only the first two. The thief needs the neighbour, otherwise nobody could recognise them.
+- Nobody knows which of the chosen roles are in the game, except that there is always a neighbour. There is room for 2 special roles, 3 with five people or more and 4 with seven or more. Thief and beekeeper are there if there is room for all chosen ones, otherwise they are drawn. Otherwise it would be enough to count who claims to have which one.
 - Every night a hedgehog rustles at a random plot. Gardeners take it for a person, so hearing somebody is no proof.
 - In the morning everyone learns which plot was wrecked, or whether the warden chased a mole away.
 - Then everyone states what they did and noticed, or makes something up. All statements are revealed at the same time, so a mole has to lie without knowing who will contradict it.
 - At the meeting you compare them, talk and vote. Whoever gets more votes than anyone else, and more than "nobody", is banned for one night. This does not reveal the role. The second time they lose their plot, and the role is revealed.
 - If that hits an innocent, the garden counts as wrecked. They keep playing. A mole without a plot can still talk and wander about, but no longer dig or vote.
 - In the morning everyone learns whose gnome is missing. Every garden has one, and the warden also protects it. The thief wins as well if the colony wins, the thief was never banned and has 2 gnomes, or 3 with seven people or more. So an innocent has a reason to lie, too.
+- In the morning everyone learns how many people came to each plot with a hive. Neighbour, beekeeper and hedgehog do not count.
 - Two moles only dig together: while one is banned, the other one waits.
 - Whoever loses their connection is replaced by a computer player after 20 seconds, until they are back.
 - The moles win with 3 wrecked gardens, or 4 with seven people or more. The colony wins once all moles have lost their plots, or after night 8.
 
-`npm run simulate` lets bots play thousands of games. With the roles chosen at first, the colony wins roughly 55 to 80 % of them, with the thief 35 to 60 %. Fewer roles help the moles. Bots look for contradictions in the statements, but on purpose not perfectly (`DOUBT` in `server/bots.ts`). Only real rounds show the true balance.
+`npm run simulate` lets bots play thousands of games. With the roles chosen at first, the colony wins roughly 55 to 80 % of them, with the thief 30 to 65 %. The beekeeper hardly changes that for bots. Fewer roles help the moles. Bots look for contradictions in the statements, but on purpose not perfectly (`DOUBT` in `server/bots.ts`). Only real rounds show the true balance.
 
 ## Development
 

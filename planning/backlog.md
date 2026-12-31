@@ -13,4 +13,9 @@ Format: `- [ ] **Short title** (origin): what and why, in 1–3 sentences; open 
   - **Underground:** a cut through the soil with tunnels and roots. In “What’s new?”, older versions lie deeper.
   - Open: does a skin only change colours and drawings, or also fonts? More fonts make the offline copy larger.
 
+### Roles
+
+- [ ] **Vole** (Claude, 2026-12-31): wins with the moles but does not dig, from seven people instead of the second mole. After the first real round.
+- [ ] **Sleepwalker** (Claude, 2026-12-31): innocent, sometimes ends up at another plot than they think and so honestly says something wrong. After the first real round, because it weakens the colony.
+
 ## Done and discarded

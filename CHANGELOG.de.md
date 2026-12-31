@@ -2,6 +2,13 @@
 
 Was sich für Spieler in „Der Igel war’s“ ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.5] - 2026-12-31 16:24 UTC - Die Imkerin
+
+### Neu
+
+- Die Imkerin stellt nachts Bienenstöcke auf. Am Morgen erfahren alle, wie viele Leute zu den Bienen kamen.
+- Sind mehr besondere Rollen gewählt, als Platz haben, entscheidet das Los.
+
 ## [0.1.4] - 2026-12-31 15:06 UTC - Der Gartenzwerg-Dieb
 
 ### Neu

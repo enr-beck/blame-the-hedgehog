@@ -178,6 +178,10 @@ const smile = `<path d="M88 104q12 9 24 0" stroke="#7a3f26" stroke-width="3.500"
 const shoulders = (light: string, dark: string) =>
   `<path d="M34 160q4-42 66-42t66 42z" fill="${light}"/><path d="M118 119q44 5 48 41h-40q4-24-8-41z" fill="${dark}"/>`;
 
+const bee =
+  `<ellipse cx="-2" cy="-6" rx="4" ry="6" fill="#cfeef6"/><ellipse cx="4" cy="-6" rx="4" ry="6" fill="#fffdf4"/><ellipse rx="9" ry="6" fill="#ffcf45"/>` +
+  `<path d="M-2-6v12M3-5.500v11" stroke="#2b1a30" stroke-width="3"/><circle cx="8" cy="-1" r="1.300" fill="#2b1a30"/>`;
+
 export const roleArt: Record<Role, string> = {
   mole: svg(200, 160, body + paw(56, 142) + paw(144, 142, -1)),
   /* Behind her window, with binoculars */
@@ -198,6 +202,16 @@ export const roleArt: Record<Role, string> = {
       `<path d="M66 66q12-7 24-1M112 65q12-5 22 2" stroke="#6b4a33" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="100" cy="92" r="8" fill="#d98f68"/>` +
       `<path d="M66 106q10-15 34-7 24-8 34 7-14 7-34 0-20 7-34 0z" fill="#6b4a33"/><path d="M56 56q0-40 44-40t44 40z" fill="#3c6a2d"/><path d="M100 16q44 0 44 40h-26q2-26-18-40z" fill="#2c5020"/><path d="M50 56q50-14 100 0l-4 9q-46-11-92 0z" fill="#1f3a16"/><circle cx="100" cy="36" r="8" fill="#ffcf45"/>` +
       `<path d="M122 126l28-10 8 22-28 10z" fill="#2b1a30"/><circle cx="130" cy="140" r="13" fill="#f3c7a2"/>`,
+  ),
+  /* With veil, and a hive beside her */
+  beekeeper: svg(
+    200,
+    160,
+    `${shoulders('#f7f1dd', '#ddd0ab')}${face}${eyes}${smile}<circle cx="100" cy="92" r="7" fill="#d98f68"/>` +
+      `<path d="M54 50h92l6 66q-52 20-104 0z" fill="#fffdf4" opacity=".38"/><path d="M48 116q52 20 104 0l2 9q-54 20-108 0z" fill="#ddd0ab"/>` +
+      `<ellipse cx="100" cy="50" rx="60" ry="12" fill="#f4c04a"/><path d="M40 50a60 12 0 0 0 120 0q-60 12-120 0z" fill="#d99a2b"/><path d="M70 48q-2-32 30-32t30 32q-30 9-60 0z" fill="#ffd97a"/><path d="M100 16q32 0 30 32-9 3-19 4 5-24-11-36z" fill="#f4c04a"/>` +
+      `<path d="M136 160q-4-14 4-22 0-14 10-18 2-10 14-10t14 10q10 4 10 18 8 8 4 22z" fill="#eaa935"/><path d="M164 110q12 0 14 10 10 4 10 18 8 8 4 22h-14q4-30-14-50z" fill="#cc8c1f"/><path d="M150 121q14 5 28 0M140 138q24 7 48 0" stroke="#a8700f" stroke-width="3" fill="none"/><ellipse cx="163" cy="152" rx="7" ry="6" fill="#4a2c1a"/>` +
+      times(3, (i) => at(sure([28, 44, 174][i]), sure([64, 104, 88][i]), 1, bee)),
   ),
   /* With mask, and the loot under the arm */
   thief: svg(
