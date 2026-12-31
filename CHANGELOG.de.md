@@ -2,6 +2,12 @@
 
 Was sich für Spieler in „Der Igel war’s“ ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.15] - 2026-12-31 21:30 UTC - Felder behalten ihre Höhe
+
+### Behoben
+
+- Auf breiten Bildschirmen behalten die Felder und Knöpfe für Name und Code ihre Höhe, wenn du auf dem Startbildschirm „So wird gespielt“ ausklappst.
+
 ## [0.1.14] - 2026-12-31 21:02 UTC - Untergrund
 
 ### Neu

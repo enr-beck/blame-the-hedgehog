@@ -104,3 +104,21 @@ test('a skin that does not exist becomes the moonlight', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('html')).toHaveAttribute('data-skin', 'moonlight');
 });
+
+test('opening "How to play" leaves the fields as they are', async ({ page }) => {
+  watchErrors(page);
+  await page.goto('./');
+  const heights = () =>
+    page
+      .locator('#name, #create, #code, #join')
+      .evaluateAll((fields) => fields.map((x) => x.getBoundingClientRect().height));
+  const howTo = page.locator('#start summary').first();
+  for (const name of ['Mondnacht', 'Schwarzes Brett', 'Untergrund']) {
+    await page.getByRole('button', { name, exact: true }).click();
+    const before = await heights();
+    await howTo.click();
+    await expect(page.locator('#rules')).toBeVisible();
+    expect(await heights(), name).toEqual(before);
+    await howTo.click();
+  }
+});

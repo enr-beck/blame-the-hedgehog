@@ -316,6 +316,10 @@ summary {
   .start > :is(.title, footer) {
     grid-column: 1 / -1;
   }
+  /* Otherwise its fields grow when "How to play" is opened next to it */
+  .start > div.sheet {
+    align-self: start;
+  }
   main:has(.lobby, .over) {
     max-width: 1240px;
   }
