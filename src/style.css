@@ -10,6 +10,11 @@
   --grass-shade: #294b48;
   --grass-far: #2c4a63;
   --fence: #8d9cc4;
+  --lattice: #6b5a78;
+  --hedge: #1d3f45;
+  --hedge-light: #2f5c5c;
+  --stone: #7f89b0;
+  --stone-shade: #4b5585;
   --window: #ffd75e;
   --garden-top: #1b2c62;
   --garden-low: #5a64a4;
@@ -66,6 +71,11 @@ body:is(
   --grass-shade: #72ab45;
   --grass-far: #a9d57c;
   --fence: #fffdf4;
+  --lattice: #7a5233;
+  --hedge: #2f6a45;
+  --hedge-light: #4f8a55;
+  --stone: #c9c3b8;
+  --stone-shade: #8f897f;
   --window: #d5eef2;
   --garden-top: #9fdcec;
   --garden-low: #f3f3cf;
@@ -454,6 +464,108 @@ body:is(
   width: 72px;
   flex: none;
   border-radius: 10px;
+}
+.people .own {
+  grid-column: 1 / -1;
+}
+.own button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 12px 6px 6px;
+  background: var(--private);
+  text-align: left;
+}
+svg.icon {
+  width: 20px;
+  flex: none;
+  margin-right: -4px;
+}
+
+/* The own garden */
+.designer {
+  z-index: 3;
+  position: fixed;
+  inset: auto 0 0;
+  max-height: 100dvh;
+  overflow: auto;
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+  border-radius: 24px 24px 0 0;
+  box-shadow: none;
+}
+.behind {
+  z-index: 2;
+  position: fixed;
+  inset: 0;
+  background: rgb(27 18 48 / 0.45);
+}
+.designer > .garden {
+  /* On low screens the choices matter more */
+  width: min(100%, 48dvh);
+  margin: 0 auto;
+  border-radius: 16px;
+}
+.parts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.parts button {
+  padding: 4px 0;
+  font-size: 15px;
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
+  gap: 10px 8px;
+  /* As high as the most choices, so that the buttons below stay where they are */
+  min-height: 214px;
+}
+.choices:is(.of-bed, .of-extra) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.choices button {
+  align-self: start;
+  padding: 4px 4px 5px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.choices .garden {
+  margin-bottom: 3px;
+  border-radius: 10px;
+}
+.designer .actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+@media (max-width: 899px) {
+  body:has(.designer) {
+    overflow: hidden;
+  }
+}
+@media (min-width: 900px) {
+  .designer {
+    position: static;
+    padding-bottom: 16px;
+    border-radius: 20px;
+    box-shadow: 0 5px 0 var(--edge);
+  }
+  .behind,
+  .column > .designer ~ * {
+    display: none;
+  }
+  .choices {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    min-height: 246px;
+  }
 }
 .people .name {
   flex: 1;

@@ -22,3 +22,4 @@ One file per phase, created with the skill `new-phase`. Small changes need none.
 | 001 | [phase-001-moonlit-look.md](phase-001-moonlit-look.md) | New look for the start screen, “What’s new?” and the round | done |
 | 002 | [phase-002-gnome-thief.md](phase-002-gnome-thief.md) | An innocent role with a reason to lie, and a choice of roles | done |
 | 003 | [phase-003-beekeeper.md](phase-003-beekeeper.md) | A role with facts for everyone, and drawing roles by lot | done |
+| 004 | [phase-004-own-garden.md](phase-004-own-garden.md) | Players design the picture of their garden | done |

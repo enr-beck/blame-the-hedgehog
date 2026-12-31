@@ -1,8 +1,17 @@
 /* The round on the page. Shows whatever the server says: every view is drawn anew, and all clicks arrive
    in "act". The rules are in server/game.ts. */
-import { hutIcon, newsArt, plot, roleArt, score } from './art.ts';
+import { closeUp, dice, hutIcon, newsArt, pencil, plot, roleArt, score } from './art.ts';
 import { difficulty, LEVELS } from './difficulty.ts';
 import { Connection } from './connection.ts';
+import {
+  type Garden,
+  type Part,
+  PART_NAMES,
+  PARTS,
+  PLAIN,
+  randomGarden,
+  readGarden,
+} from './garden.ts';
 import { texts as t } from './i18n.ts';
 import {
   type Claim,
@@ -47,6 +56,15 @@ function keepSeat(seat: Seat | null) {
   save('seat', seat);
 }
 
+/* The garden as it was wished for. In a round it may have another colour, if somebody else was faster. */
+function ownGarden(): Garden {
+  const known = readGarden(load('garden'));
+  if (known) return known;
+  const garden = randomGarden();
+  save('garden', garden);
+  return garden;
+}
+
 /* ---------- State ---------- */
 
 let connection: Connection | undefined;
@@ -56,12 +74,15 @@ let lost = false;
 /* What the start screen does when the round is over for this device */
 let goHome: (notice: string) => void = () => {};
 let lastPhase = '';
+/* The part of the own garden that is being chosen in the lobby */
+let designing: Part | undefined;
 /* The statement that is being put together. undefined: not started */
 let draft: { type?: Claim['type']; plot?: number; answer?: number | null } | undefined;
 
 export function enter(seat: { code?: string; key: string; name: string }) {
   connection = new Connection({
     ...seat,
+    garden: ownGarden(),
     onView(next) {
       view = next;
       viewAt = Date.now();
@@ -91,8 +112,7 @@ export function enter(seat: { code?: string; key: string; name: string }) {
 
 const escape = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const nameOf = (v: View, id: number) => escape(v.players.find((p) => p.id === id)?.name ?? '?');
-/* The drawings depend on the place in the round */
-const indexOf = (v: View, id: number) => v.players.findIndex((p) => p.id === id);
+const gardenOf = (v: View, id: number) => v.players.find((p) => p.id === id)?.garden ?? PLAIN;
 const mine = (v: View) => sure(v.players.find((p) => p.id === v.me));
 const button = (action: string, label: string, more = '') =>
   `<button data-do="${action}" ${more}>${label}</button>`;
@@ -130,7 +150,7 @@ function colony(
   } = {},
 ) {
   const { action, chosen, allowed = () => true, marks = () => [] } = options;
-  const plots = v.players.map((p, i) => {
+  const plots = v.players.map((p) => {
     const all = [
       p.plot === 'ruined' ? t.plotRuined : p.plot === 'vacated' ? t.plotVacated : '',
       gnomeGone(v, p.id) ? t.gnomeGone : '',
@@ -144,7 +164,7 @@ function colony(
     ].filter(Boolean);
     const isChosen = chosen === p.id;
     const content =
-      plot(i, p.plot, hasThief(v) && !gnomeGone(v, p.id)) +
+      plot(p.garden, p.plot, hasThief(v) && !gnomeGone(v, p.id)) +
       `<span class="name">${escape(p.name)}${p.id === v.me ? ` <small>(${t.you})</small>` : ''}</span>` +
       `<span class="marks">${all.map((x) => `<small>${x}</small>`).join('')}</span>`;
     return `<li>${
@@ -211,7 +231,7 @@ function statementText(v: View, claim: Claim | null) {
 }
 /* The news at the top of the claims and of the meeting */
 const newsPicture = (v: View, { news }: Day) =>
-  newsArt(news.type, news.type === 'quiet' ? 0 : indexOf(v, news.plot));
+  newsArt(news.type, news.type === 'quiet' ? undefined : gardenOf(v, news.plot));
 /* Sorted by plot, the wrecked one first, because contradictions show up where two were at the same one */
 function statements(v: View, { claims, news, gnome, bees, liars }: Day) {
   if (!claims?.length) return '';
@@ -230,7 +250,7 @@ function statements(v: View, { claims, news, gnome, bees, liars }: Day) {
         );
       const counted = bees.find((x) => x.plot === place);
       const loudly = place !== null && place === loud;
-      return `<div class="${loudly ? 'loud' : ''}">${place === null ? '' : hutIcon(indexOf(v, place))}<h4>${place === null ? t.elsewhere : t.at(nameOf(v, place))}${loudly && news.type === 'dug' ? ` <small>${t.plotRuined}</small>` : ''}${place !== null && place === gnome ? ` <small>${t.gnomeGone}</small>` : ''}${counted ? ` <small class="counted">${t.beesAt(counted.count)}</small>` : ''}</h4><ul>${people.join('')}</ul></div>`;
+      return `<div class="${loudly ? 'loud' : ''}">${place === null ? '' : hutIcon(gardenOf(v, place))}<h4>${place === null ? t.elsewhere : t.at(nameOf(v, place))}${loudly && news.type === 'dug' ? ` <small>${t.plotRuined}</small>` : ''}${place !== null && place === gnome ? ` <small>${t.gnomeGone}</small>` : ''}${counted ? ` <small class="counted">${t.beesAt(counted.count)}</small>` : ''}</h4><ul>${people.join('')}</ul></div>`;
     })
     .join('')}</div>`;
 }
@@ -286,11 +306,14 @@ function protocol(v: View, open = false) {
 
 function lobby(v: View) {
   const isHost = v.host === v.me;
-  const people = v.players.map((p, i) => {
-    const marks = [p.id === v.me ? t.you : '', p.online ? '' : t.offline];
+  const people = v.players.map((p) => {
+    const content = (mark: string) =>
+      `${plot(p.garden, 'fine')}<span class="name">${escape(p.name)} <small>${mark}</small></span>`;
+    if (p.id === v.me)
+      return `<li class="own">${button('design', `${content(t.you)}${pencil}${t.garden.design}`)}</li>`;
     return (
-      `<li>${plot(i, 'fine')}<span class="name">${escape(p.name)} <small>${marks.filter(Boolean).join(', ')}</small></span>` +
-      (isHost && p.id !== v.me
+      `<li>${content(p.online ? '' : t.offline)}` +
+      (isHost
         ? button(
             'remove',
             '×',
@@ -332,6 +355,7 @@ function lobby(v: View) {
     /* Whoever was invited has time to read while waiting */
     howToPlay(!isHost) +
     '</div><div class="column">' +
+    designer(v) +
     chooseRoles(v) +
     (isHost
       ? `<div class="lengths" role="group" aria-label="${t.meetingLength}"><span>${t.meetingLength}</span>${lengths.join('')}</div>` +
@@ -339,6 +363,37 @@ function lobby(v: View) {
       : `<p class="waiting">${t.waitForHost(nameOf(v, v.host))}</p>`) +
     button('leave', t.leave, 'class="plain"') +
     '</div></div>'
+  );
+}
+
+const othersColours = (v: View) =>
+  v.players.filter((p) => p.id !== v.me).map((p) => p.garden.colour);
+/* On phones it comes from below, on wide screens it is there instead of the right column */
+function designer(v: View) {
+  if (!designing) return '';
+  const part = designing;
+  const { garden } = mine(v);
+  const parts = PART_NAMES.map((x) =>
+    button('part', t.garden.parts[x], `class="small" data-id="${x}" aria-pressed="${x === part}"`),
+  );
+  const names: Record<string, string> = t.garden[part];
+  const options = PARTS[part].map((x) => {
+    const owner =
+      part === 'colour' && v.players.find((p) => p.id !== v.me && p.garden.colour === x);
+    const label = owner
+      ? `<span class="unseen">${names[x]}: </span>${escape(owner.name)}`
+      : names[x];
+    return button(
+      'option',
+      `${closeUp({ ...garden, [part]: x }, part)}<span>${label}</span>`,
+      `data-id="${x}" aria-pressed="${x === garden[part]}" ${owner ? 'disabled' : ''}`,
+    );
+  });
+  return (
+    `<div class="behind" data-do="designed"></div><section class="sheet designer" aria-label="${t.garden.title}"><h2>${t.garden.title}</h2>${plot(garden, 'fine')}` +
+    `<div class="parts" role="group" aria-label="${t.garden.title}">${parts.join('')}</div>` +
+    `<div class="choices of-${part}" role="group" aria-label="${t.garden.parts[part]}">${options.join('')}</div>` +
+    `<div class="actions">${button('roll', `${dice}${t.garden.roll}`)}${button('designed', t.done, 'class="go"')}</div></section>`
   );
 }
 
@@ -543,8 +598,8 @@ function overScreen(v: View) {
   const winner = sure(v.winner);
   const thief = escape(v.players.find((p) => p.role === 'thief')?.name ?? '');
   const people = v.players.map(
-    (p, i) =>
-      `<li class="${p.role === 'mole' ? 'is-mole' : ''}">${plot(i, p.plot)}<span class="name">${escape(p.name)} <small>${t.roles[sure(p.role)]}</small></span></li>`,
+    (p) =>
+      `<li class="${p.role === 'mole' ? 'is-mole' : ''}">${plot(p.garden, p.plot)}<span class="name">${escape(p.name)} <small>${t.roles[sure(p.role)]}</small></span></li>`,
   );
   return (
     `<div class="over"><div class="hero">${winner === 'moles' ? roleArt.mole : roleArt.gardener}</div><h1>${t.won[winner]}</h1><p class="lead">${t.wonText[winner]}</p>` +
@@ -578,6 +633,9 @@ function draw() {
   const folded = () => app.querySelectorAll<HTMLDetailsElement>('details[data-keep]');
   const open = new Map(changed ? [] : [...folded()].map((x) => [x.dataset.keep, x.open]));
 
+  if (changed) designing = undefined;
+  /* Everything is drawn anew, and on a small phone the designer may be scrolled */
+  const scrolled = app.querySelector('.designer')?.scrollTop ?? 0;
   document.body.dataset.phase = view?.phase ?? 'start';
   app.innerHTML = view
     ? (lost ? `<p class="lost" role="status">${t.lost}</p>` : '') +
@@ -588,6 +646,7 @@ function draw() {
       ? `<p class="lost" role="status">${lost ? t.lost : t.connecting}</p>${button('cancel', t.leave, 'class="plain"')}`
       : '';
 
+  app.querySelector('.designer')?.scrollTo(0, scrolled);
   for (const x of folded()) x.open = open.get(x.dataset.keep) ?? x.open;
   if (focus && !changed) {
     const [action, id] = focus;
@@ -625,6 +684,19 @@ async function invite(element: HTMLElement) {
   }
 }
 
+function changeGarden(garden: Garden, wish: Garden) {
+  save('garden', wish);
+  connection?.send({ type: 'garden', garden });
+}
+function design(part: Part | undefined) {
+  const opened = part && !designing;
+  const closed = designing && !part;
+  designing = part;
+  draw();
+  if (opened) app.querySelector<HTMLElement>('[data-do=part][aria-pressed=true]')?.focus();
+  if (closed) app.querySelector<HTMLElement>('[data-do=design]')?.focus();
+}
+
 function act(element: HTMLElement) {
   const { do: action, id: value } = element.dataset;
   const id = value === undefined || value === 'null' ? null : Number(value);
@@ -645,6 +717,29 @@ function act(element: HTMLElement) {
       toggleSound();
       draw();
       return;
+    case 'design':
+      design('house');
+      return;
+    case 'designed':
+      design(undefined);
+      return;
+    case 'part':
+      design(PART_NAMES.find((x) => x === value));
+      return;
+    case 'option': {
+      if (!view || !designing) return;
+      /* The colour that was wished for stays wished for until another one is chosen */
+      const garden = readGarden({ ...mine(view).garden, [designing]: value });
+      const wish = readGarden({ ...ownGarden(), [designing]: value });
+      if (garden && wish) changeGarden(garden, wish);
+      return;
+    }
+    case 'roll': {
+      if (!view) return;
+      const garden = randomGarden(othersColours(view));
+      changeGarden(garden, garden);
+      return;
+    }
     case 'pick':
     case 'vote':
       return connection?.send({ type: action, id });
@@ -702,6 +797,9 @@ export function prepareGame(onHome: (notice: string) => void) {
   app.onclick = (e) => {
     const element = (e.target as Element).closest<HTMLElement>('[data-do]');
     if (element) act(element);
+  };
+  app.onkeydown = (e) => {
+    if (e.key === 'Escape' && designing) design(undefined);
   };
   setInterval(updateClock, 250);
 }

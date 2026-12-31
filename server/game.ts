@@ -1,4 +1,5 @@
 /* The rules, without any network. Knows all secrets. What a player may see is decided in "view" alone. */
+import { freeColours, type Garden, PLAIN } from '../src/garden.ts';
 import {
   type Claim,
   type Day,
@@ -21,6 +22,7 @@ import { sure } from '../src/sure.ts';
 export interface Player {
   id: number;
   name: string;
+  garden: Garden;
   bot: boolean;
   online: boolean;
   /* A computer player decides until the person is back (server/rooms.ts) */
@@ -83,11 +85,12 @@ export class Game {
 
   /* ---------- Lobby ---------- */
 
-  add(name: string, bot = false) {
+  add(name: string, bot = false, garden = PLAIN) {
     if (this.phase !== 'lobby' || this.players.length >= this.size) return;
     const player: Player = {
       id: this.#nextId++,
       name,
+      garden: this.#recolour(garden),
       bot,
       online: true,
       standIn: false,
@@ -95,6 +98,22 @@ export class Game {
     };
     this.players.push(player);
     return player;
+  }
+  /* Every colour is only there once. Whoever comes later gets the next free one. */
+  #recolour(garden: Garden, own?: Garden): Garden {
+    const free = freeColours(
+      this.players
+        .map((p) => p.garden)
+        .filter((g) => g !== own)
+        .map((g) => g.colour),
+    );
+    if (free.includes(garden.colour)) return garden;
+    return { ...garden, colour: own?.colour ?? sure(free[0]) };
+  }
+  /* If somebody else has the colour, the own one stays */
+  design(id: number, garden: Garden) {
+    const player = this.find(id);
+    if (this.phase === 'lobby' && player) player.garden = this.#recolour(garden, player.garden);
   }
   remove(id: number) {
     if (this.phase === 'lobby') this.players = this.players.filter((p) => p.id !== id);
@@ -390,6 +409,7 @@ export class Game {
       return {
         id: p.id,
         name: p.name,
+        garden: p.garden,
         bot: p.bot,
         online: p.online,
         standIn: p.standIn,

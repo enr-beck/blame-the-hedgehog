@@ -1,6 +1,8 @@
 /* What the devices and the game server (server/) tell each other. The server knows everything, a device
    only gets its own view: whatever is secret must never be in a View (tests/game.ts checks this). */
 
+import { type Garden, readGarden } from './garden.ts';
+
 /* Below the page, so that the game also works in a subfolder */
 export const ROOM_PATH = 'room';
 /* The server says something at least this often. After a longer silence the connection is dead. */
@@ -67,6 +69,8 @@ export interface Day {
 export interface PlayerView {
   id: number;
   name: string;
+  /* How the garden looks. The colour is only there once per round. */
+  garden: Garden;
   bot: boolean;
   online: boolean;
   /* A computer player decides until the person is back */
@@ -118,9 +122,10 @@ export interface View {
 }
 
 export type ClientMessage =
-  | { type: 'create'; key: string; name: string }
+  | { type: 'create'; key: string; name: string; garden?: Garden }
   /* Whoever is known by the key comes back, everyone else is new */
-  | { type: 'join'; code: string; key: string; name: string }
+  | { type: 'join'; code: string; key: string; name: string; garden?: Garden }
+  | { type: 'garden'; garden: Garden }
   | { type: 'remove'; id: number }
   | { type: 'minutes'; minutes: Minutes }
   | { type: 'size'; size: number }
@@ -181,10 +186,16 @@ export function readClientMessage(text: string): ClientMessage | undefined {
       if (typeof key !== 'string' || !/^[0-9a-f]{32}$/.test(key)) return;
       const name = typeof x.name === 'string' ? cleanName(x.name) : '';
       if (!name) return;
-      if (type === 'create') return { type, key, name };
+      const garden = readGarden(x.garden);
+      const who = { key, name, ...(garden && { garden }) };
+      if (type === 'create') return { type, ...who };
       return typeof code === 'string' && /^[A-Z]{4}$/.test(code)
-        ? { type, code, key, name }
+        ? { type, code, ...who }
         : undefined;
+    }
+    case 'garden': {
+      const garden = readGarden(x.garden);
+      return garden && { type, garden };
     }
     case 'remove':
       return typeof id === 'number' ? { type, id } : undefined;

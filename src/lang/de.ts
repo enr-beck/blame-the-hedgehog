@@ -1,8 +1,13 @@
 import type { Level } from '../difficulty.ts';
+import type { Garden, Part } from '../garden.ts';
 import type { OptionalRole, Role } from '../messages.ts';
 
 const and = (names: string[]) =>
   names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} und ${names.at(-1)}`;
+
+type GardenTexts = Record<'design' | 'title' | 'roll', string> & {
+  parts: Record<Part, string>;
+} & { [P in Part]: Record<Garden[P], string> };
 
 const de = {
   locale: 'de-DE',
@@ -99,6 +104,40 @@ const de = {
       ? 'Noch 1 Platz frei. Beim Start übernimmt ihn der Computer.'
       : `Noch ${n} Plätze frei. Beim Start übernimmt sie der Computer.`,
   botNote: 'Computerspieler stimmen ab, reden aber nicht.',
+  garden: {
+    design: 'Gestalten',
+    title: 'Dein Garten',
+    roll: 'Würfeln',
+    parts: { colour: 'Farbe', house: 'Haus', fence: 'Zaun', bed: 'Beet', extra: 'Extra' },
+    colour: {
+      red: 'Rot',
+      blue: 'Blau',
+      yellow: 'Gelb',
+      purple: 'Lila',
+      green: 'Grün',
+      pink: 'Rosa',
+      brown: 'Braun',
+      white: 'Weiß',
+    },
+    house: { cabin: 'Laube', leanTo: 'Pultdach', wagon: 'Bauwagen', aFrame: 'Spitzhütte' },
+    fence: { pickets: 'Latten', lattice: 'Jägerzaun', hedge: 'Hecke', wall: 'Mauer' },
+    bed: {
+      cabbages: 'Kohl',
+      carrots: 'Möhren',
+      sunflowers: 'Sonnenblumen',
+      tomatoes: 'Tomaten',
+      pumpkins: 'Kürbisse',
+      tulips: 'Tulpen',
+    },
+    extra: {
+      none: 'Nichts',
+      tree: 'Apfelbaum',
+      scarecrow: 'Vogelscheuche',
+      pinwheel: 'Windrad',
+      washing: 'Wäscheleine',
+      parasol: 'Sonnenschirm',
+    },
+  } satisfies GardenTexts,
   bot: 'Computer',
   remove: (name: string) => `${name} entfernen`,
   meetingLength: 'Vereinstreffen',

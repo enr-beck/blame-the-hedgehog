@@ -1,4 +1,5 @@
 /* The connection to the game server. Comes back by itself with the same key, so nobody loses their seat. */
+import type { Garden } from './garden.ts';
 import {
   type ClientMessage,
   HEARTBEAT_SECONDS,
@@ -18,6 +19,7 @@ const SILENCE = 2.5 * HEARTBEAT_SECONDS * 1000;
 interface Options {
   key: string;
   name: string;
+  garden: Garden;
   /* Without one, a new round is opened */
   code?: string;
   onView: (view: View) => void;
@@ -74,10 +76,12 @@ export class Connection {
     const socket = new WebSocket(url.href.replace(/^http/, 'ws'));
     this.#socket = socket;
     this.#heardAt = Date.now();
-    const { key, name } = this.#options;
+    const { key, name, garden } = this.#options;
     socket.onopen = () =>
       this.send(
-        this.#code ? { type: 'join', code: this.#code, key, name } : { type: 'create', key, name },
+        this.#code
+          ? { type: 'join', code: this.#code, key, name, garden }
+          : { type: 'create', key, name, garden },
       );
     socket.onmessage = (e) => this.#hear(String(e.data));
     socket.onclose = () => this.#fail();

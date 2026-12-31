@@ -2,6 +2,17 @@
 
 Was sich für Spieler in „Der Igel war’s“ ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.9] - 2026-12-31 18:13 UTC - Dein eigener Garten
+
+### Neu
+
+- Gestalte in der Lobby deinen eigenen Garten: Farbe, Haus, Zaun, Beet und ein Extra wie Apfelbaum oder Vogelscheuche. Oder lass den Würfel entscheiden.
+- Dein Gerät merkt sich deinen Garten für die nächste Runde.
+
+### Geändert
+
+- Jede Farbe gibt es nur einmal pro Runde, damit niemand zwei Gärten verwechselt. Ist deine vergeben, bekommst du für diese Runde eine andere.
+
 ## [0.1.8] - 2026-12-31 17:48 UTC - Mehr Platz in der Lobby
 
 ### Geändert
