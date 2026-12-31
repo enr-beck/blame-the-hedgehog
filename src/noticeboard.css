@@ -1,0 +1,547 @@
+/* The skin "notice board": the green board of the club, with enamel signs, pinned notes and stamps. It lies on
+   top of src/style.css. Everything is written on paper or enamel, and only the wood gets dark at night. */
+:root[data-skin='noticeboard'] {
+  --enamel: #0e5a3f;
+  --wood: #3a765d;
+  --gap: #2c5f4b;
+  --condensed: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --hand: Kalam, cursive;
+  --pin: #2f6fb5;
+  color-scheme: light;
+
+  /* With #start, because the moonlight has colours of its own for some views, with as much specificity */
+  body:has(#start) {
+    color-scheme: light;
+    --text: #fff;
+    --sheet: #fdfcf5;
+    --ink: #1d2a26;
+    --soft: #4a5b54;
+    --line: #c9d0bd;
+    --bad: #b3230f;
+    --private: #ffeb9c;
+    --loud: #ffe6de;
+    --mark: #ffe06a;
+    --mark-edge: #b8901c;
+    --button: #fdfcf5;
+    --edge: #1d3f32;
+    --go: #b8321f;
+    --go-ink: #fff;
+    --go-edge: #771c0f;
+    --focus: #ffe06a;
+    --added: #0e5a3f;
+    --changed: #24589a;
+    background: repeating-linear-gradient(90deg, var(--wood) 0 62px, var(--gap) 62px 65px);
+    font-family: Barlow, system-ui, sans-serif;
+  }
+  body:has(#start):is([data-phase='roles'], [data-phase='night']) {
+    --wood: #17302b;
+    --gap: #0d1f1c;
+    --edge: #07120f;
+    /* A lamp above the board */
+    background:
+      radial-gradient(circle 620px at 50% 260px, rgb(255 226 130 / 0.3), transparent) no-repeat,
+      repeating-linear-gradient(90deg, var(--wood) 0 62px, var(--gap) 62px 65px);
+  }
+  main {
+    gap: 24px;
+  }
+  .column {
+    gap: 22px;
+  }
+
+  /* Signs and headings */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  summary,
+  button,
+  .clock,
+  .big-code,
+  .stamp {
+    font-family: var(--condensed);
+    font-weight: 700;
+  }
+  h2 {
+    font-size: 27px;
+    line-height: 1.05;
+  }
+  h3,
+  h4,
+  summary {
+    font-size: 20px;
+    line-height: 1.2;
+  }
+  .bar,
+  .big-code,
+  .result,
+  #changelog h2,
+  .testimony h2 {
+    background: var(--enamel);
+    color: #fff;
+    border-radius: 12px;
+    box-shadow:
+      inset 0 0 0 3px var(--enamel),
+      inset 0 0 0 5px #fff,
+      0 5px 9px rgb(0 0 0 / 0.35);
+  }
+
+  button,
+  select {
+    border-radius: 8px;
+    color: var(--ink);
+    font-size: 20px;
+    line-height: 1.2;
+  }
+  button small {
+    font-family: Barlow, system-ui, sans-serif;
+  }
+  button.go {
+    color: var(--go-ink);
+    font-size: 23px;
+  }
+  button.small,
+  button.plain {
+    font-size: 18px;
+  }
+  input {
+    border: 0;
+    border-bottom: 3px solid var(--ink);
+    border-radius: 0;
+    background: #eef3e6;
+    font: 400 20px/1.3 var(--hand);
+  }
+  .code {
+    font-weight: 700;
+  }
+
+  /* Notes */
+  .sheet {
+    --button: #e7eddb;
+    border-radius: 0;
+    padding: 20px 16px 16px;
+    box-shadow: 3px 6px 10px rgb(0 0 0 / 0.3);
+  }
+  .sheet :is(button, input):not(.go, [aria-pressed='true']) {
+    --edge: #b4bfa2;
+  }
+  .sheet:not(.designer) {
+    position: relative;
+  }
+  .sheet:not(.designer, .testimony)::before,
+  .title .lead::before,
+  .colony li::before,
+  .step::before {
+    content: '';
+    z-index: 1;
+    position: absolute;
+    top: -8px;
+    bottom: auto;
+    left: calc(50% - 9px);
+    width: 18px;
+    height: 18px;
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff 0 12%, var(--pin) 30%);
+    box-shadow: 2px 4px 3px rgb(0 0 0 / 0.35);
+  }
+  .task,
+  .title .lead {
+    --pin: #d8402b;
+    --sheet: var(--private);
+  }
+  .news {
+    --pin: #d8402b;
+  }
+  .start > div.sheet {
+    rotate: 0.4deg;
+  }
+  .task,
+  .news {
+    rotate: -0.4deg;
+  }
+  .private,
+  .notice,
+  .lost,
+  .too-many {
+    border-radius: 0;
+  }
+  .private:not(button),
+  .statements ul,
+  .people .who,
+  .plot .name {
+    font-family: var(--hand);
+    font-size: 17px;
+    line-height: 1.4;
+  }
+  .private b,
+  .statements ul b,
+  .plot .name,
+  .people .who {
+    font-weight: 700;
+  }
+  .plot .name small {
+    font-size: 16px;
+  }
+  /* Names need paper below them, so this is a strip of it */
+  .waiting {
+    justify-self: center;
+    padding: 4px 14px;
+    background: var(--sheet);
+    color: var(--ink);
+    box-shadow: 2px 3px 5px rgb(0 0 0 / 0.3);
+  }
+  .waiting .who.who {
+    color: var(--on-paper);
+  }
+  .stamp,
+  #versions summary b {
+    padding: 0 7px;
+    border: 3px solid var(--bad);
+    border-radius: 5px;
+    background: rgb(253 252 245 / 0.92);
+    color: var(--bad);
+    font-size: 19px;
+    line-height: 1.25;
+  }
+
+  /* Start screen: the sign, and the subtitle as a note below it */
+  #hero,
+  .title {
+    grid-area: 1 / 1;
+  }
+  #hero {
+    position: relative;
+    margin: 8px 0 0;
+    height: 330px;
+    display: grid;
+    align-items: end;
+    justify-items: center;
+    padding: 0 0 8px;
+    border-radius: 22px;
+    /* Four screws */
+    background:
+      radial-gradient(circle 6px, #d7e3dc 90%, transparent) 14px 14px / 12px 12px no-repeat,
+      radial-gradient(circle 6px, #d7e3dc 90%, transparent) calc(100% - 14px) 14px / 12px 12px
+        no-repeat,
+      radial-gradient(circle 6px, #d7e3dc 90%, transparent) 14px calc(100% - 14px) / 12px 12px
+        no-repeat,
+      radial-gradient(circle 6px, #d7e3dc 90%, transparent) calc(100% - 14px) calc(100% - 14px) /
+        12px 12px no-repeat,
+      var(--enamel);
+    box-shadow:
+      inset 0 0 0 5px var(--enamel),
+      inset 0 0 0 8px #fff,
+      0 8px 14px rgb(0 0 0 / 0.4);
+  }
+  #hero svg {
+    width: 280px;
+    height: auto;
+  }
+  .title {
+    height: auto;
+    padding: 0;
+    gap: 24px;
+    grid-template-rows: 338px auto;
+  }
+  .title h1 {
+    justify-self: center;
+    max-width: 300px;
+    padding-top: 34px;
+    font-size: 62px;
+    line-height: 0.95;
+    text-align: center;
+    text-shadow: none;
+  }
+  .title .lead {
+    position: relative;
+    max-width: none;
+    padding: 18px 16px 12px;
+    background: var(--sheet);
+    color: var(--ink);
+    font: 400 19px/1.4 var(--hand);
+    box-shadow: 3px 6px 10px rgb(0 0 0 / 0.3);
+    rotate: -1deg;
+  }
+  #unread {
+    border-radius: 12px;
+    background: var(--go);
+    color: #fff;
+  }
+
+  /* Lobby and end */
+  .big-code {
+    font-size: 76px;
+  }
+  .people svg,
+  .designer > .garden,
+  .choices .garden {
+    border-radius: 0;
+  }
+  .designer {
+    border-radius: 0;
+  }
+  .designer button {
+    font-size: 17px;
+  }
+  .choices button {
+    font-size: 15px;
+  }
+  .result {
+    padding: 20px;
+  }
+  .over h1 {
+    font-size: clamp(42px, 12vw, 60px);
+  }
+  .hero {
+    margin-bottom: -16px;
+  }
+
+  /* The round */
+  .bar {
+    top: 8px;
+    margin: 0;
+    padding: 12px 14px 12px 18px;
+    clip-path: none;
+    z-index: 2;
+  }
+  .bar h1 {
+    font-size: 32px;
+  }
+  .clock {
+    width: auto;
+    height: auto;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #fff;
+    color: #0e3b2b;
+    box-shadow: none;
+    font-size: 34px;
+    line-height: 1;
+  }
+  .clock.short {
+    color: var(--bad);
+  }
+  .clock:not([data-clock]) {
+    display: none;
+  }
+  .role .role-art,
+  .news .garden {
+    width: 100%;
+    margin: 0;
+    border-radius: 0;
+  }
+  .role .role-art {
+    background: #cfe3d2;
+  }
+
+  /* The plots are photos with a number */
+  .colony {
+    gap: 24px 16px;
+  }
+  main > section > .hint {
+    margin-bottom: 18px;
+  }
+  .colony li {
+    position: relative;
+    rotate: -0.9deg;
+  }
+  .colony li:nth-child(3n + 2) {
+    rotate: 0.8deg;
+  }
+  .colony li:nth-child(4n + 3) {
+    rotate: 1.1deg;
+  }
+  .colony li:has([aria-pressed='true']) {
+    --pin: #d8402b;
+  }
+  .colony li::after,
+  .statements h4[data-number]::before {
+    content: attr(data-number);
+    padding: 4px 7px;
+    border-radius: 4px;
+    background: var(--enamel);
+    color: #fff;
+    font: 700 17px/1 var(--condensed);
+    box-shadow: inset 0 0 0 1.5px #fff;
+  }
+  .colony li::after {
+    position: absolute;
+    top: 13px;
+    left: 13px;
+  }
+  .plot {
+    --plot: var(--sheet);
+    padding: 8px;
+    border: 0;
+    border-radius: 0;
+    color: var(--ink);
+    line-height: 1.45;
+    box-shadow: 3px 6px 9px rgb(0 0 0 / 0.4);
+  }
+  button.plot:not(:disabled):hover {
+    background: var(--private);
+  }
+  button.plot[aria-pressed='true'] {
+    background: var(--mark);
+  }
+  /* Fading it out would let the wood shine through the text */
+  button.plot:disabled {
+    opacity: 1;
+    background: #e4eae0;
+  }
+  button.plot:disabled > svg {
+    opacity: 0.45;
+  }
+  .colony .who.who {
+    color: var(--on-paper);
+  }
+  .colony [aria-pressed='true'] .who.who {
+    color: inherit;
+  }
+  .plot .name {
+    padding: 6px 2px 0;
+    font-size: 20px;
+    line-height: 1.2;
+  }
+  .plot .marks {
+    display: contents;
+  }
+  .plot small {
+    padding: 0 2px;
+    line-height: 1.3;
+    font-family: Barlow, system-ui, sans-serif;
+  }
+  .plot > svg {
+    grid-area: 1 / 1;
+  }
+  .plot .stamp {
+    grid-area: 1 / 1;
+    place-self: end;
+    margin: 0 4px 12px;
+    padding: 0 7px;
+    font: 700 19px/1.25 var(--condensed);
+    rotate: -9deg;
+  }
+
+  /* At the meeting, every plot has its own slip */
+  .testimony {
+    gap: 16px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .testimony h2 {
+    justify-self: start;
+    padding: 6px 14px 7px;
+    border-radius: 8px;
+    font-size: 25px;
+  }
+  .testimony .hint {
+    color: var(--text);
+  }
+  .statements h4 {
+    font-size: 19px;
+  }
+  .statements h4[data-number]::before {
+    display: inline-block;
+    margin-right: 7px;
+  }
+  .statements h4 small {
+    font: inherit;
+    font-size: 17px;
+  }
+  .testimony .statements {
+    gap: 14px 16px;
+  }
+  .testimony .statements > div {
+    padding: 10px 14px;
+    border: 0;
+    background: var(--sheet);
+    box-shadow: 2px 4px 7px rgb(0 0 0 / 0.3);
+    rotate: -0.4deg;
+  }
+  .testimony .statements > div:nth-child(even) {
+    rotate: 0.5deg;
+  }
+  .testimony .statements > .loud {
+    background: var(--loud);
+  }
+
+  /* What's new? */
+  #changelog-scene,
+  .step .hill {
+    display: none;
+  }
+  #changelog-back {
+    border-radius: 8px;
+  }
+  #changelog h2 {
+    margin: 0;
+    padding: 14px 18px;
+    font-size: 44px;
+    line-height: 1;
+    text-shadow: none;
+  }
+  #versions h3 {
+    margin: 0 0 16px;
+    font-size: 24px;
+  }
+  .step {
+    display: block;
+    margin-bottom: 26px;
+    rotate: -0.4deg;
+  }
+  .step:nth-of-type(even) {
+    rotate: 0.4deg;
+  }
+  .step:has(.fresh) {
+    --pin: #d8402b;
+    --sheet: var(--private);
+  }
+  #versions details {
+    margin: 0;
+    border-radius: 0;
+    box-shadow: 3px 6px 10px rgb(0 0 0 / 0.3);
+  }
+  #versions h4 {
+    font-size: 25px;
+    line-height: 1.05;
+  }
+  #versions summary p {
+    font-family: Barlow, system-ui, sans-serif;
+    font-weight: 400;
+  }
+  #versions summary b {
+    font-family: var(--condensed);
+    font-weight: 700;
+    rotate: -3deg;
+  }
+  #versions h5 {
+    font-size: 19px;
+  }
+
+  @media (min-width: 900px) {
+    /* The sign on the left, everything else on the right */
+    .start {
+      grid-template-rows: auto auto 1fr auto;
+    }
+    .start > .title {
+      grid-area: 1 / 1 / span 3;
+    }
+    .start > :is(div.sheet, .column) {
+      grid-column: 2;
+    }
+    .start > div.sheet {
+      margin-top: 8px;
+    }
+    #hero,
+    .title {
+      margin-right: 8px;
+    }
+    .designer {
+      box-shadow: 3px 6px 10px rgb(0 0 0 / 0.3);
+    }
+  }
+}

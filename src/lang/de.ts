@@ -19,6 +19,7 @@ const de = {
     language: 'Sprache',
     version: (v: string) => `Version ${v}`,
   },
+  skins: { title: 'Aussehen', moonlight: 'Mondnacht', noticeboard: 'Schwarzes Brett' },
   yourName: 'Dein Name',
   create: 'Neue Runde eröffnen',
   code: 'Code der Runde',

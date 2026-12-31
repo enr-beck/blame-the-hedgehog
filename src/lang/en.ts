@@ -12,6 +12,7 @@ const en: Texts = {
     language: 'Language',
     version: (v) => `Version ${v}`,
   },
+  skins: { title: 'Look', moonlight: 'Moonlight', noticeboard: 'Notice board' },
   yourName: 'Your name',
   create: 'Open a new round',
   code: 'Code of the round',

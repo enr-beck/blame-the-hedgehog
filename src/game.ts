@@ -118,6 +118,8 @@ const nameOf = (v: View, id: number) => {
   const player = v.players.find((p) => p.id === id);
   return player ? who(player) : '?';
 };
+/* Plots have numbers, which only some skins show */
+const numberOf = (v: View, id: number) => v.players.findIndex((p) => p.id === id) + 1;
 const gardenOf = (v: View, id: number) => v.players.find((p) => p.id === id)?.garden ?? PLAIN;
 const mine = (v: View) => sure(v.players.find((p) => p.id === v.me));
 const button = (action: string, label: string, more = '') =>
@@ -172,8 +174,8 @@ function colony(
     const content =
       plot(p.garden, p.plot, hasThief(v) && !gnomeGone(v, p.id)) +
       `<span class="name">${who(p)}${p.id === v.me ? ` <small>(${t.you})</small>` : ''}</span>` +
-      `<span class="marks">${all.map((x) => `<small>${x}</small>`).join('')}</span>`;
-    return `<li>${
+      `<span class="marks">${all.map((x, i) => `<small ${i === 0 && p.plot !== 'fine' ? 'class="stamp"' : ''}>${x}</small>`).join('')}</span>`;
+    return `<li data-number="${numberOf(v, p.id)}">${
       action
         ? `<button class="plot" data-do="${action}" data-id="${p.id}" aria-pressed="${isChosen}" ${allowed(p) ? '' : 'disabled'}>${content}</button>`
         : `<div class="plot">${content}</div>`
@@ -257,7 +259,7 @@ function statements(v: View, { claims, news, gnome, bees, liars }: Day) {
         );
       const counted = bees.find((x) => x.plot === place);
       const loudly = place !== null && place === loud;
-      return `<div class="${loudly ? 'loud' : ''}">${place === null ? '' : hutIcon(gardenOf(v, place))}<h4>${place === null ? t.elsewhere : t.at(nameOf(v, place))}${loudly && news.type === 'dug' ? ` <small>${t.plotRuined}</small>` : ''}${place !== null && place === gnome ? ` <small>${t.gnomeGone}</small>` : ''}${counted ? ` <small class="counted">${t.beesAt(counted.count)}</small>` : ''}</h4><ul>${people.join('')}</ul></div>`;
+      return `<div class="${loudly ? 'loud' : ''}">${place === null ? '' : hutIcon(gardenOf(v, place))}<h4 ${place === null ? '' : `data-number="${numberOf(v, place)}"`}>${place === null ? t.elsewhere : t.at(nameOf(v, place))}${loudly && news.type === 'dug' ? ` <small>${t.plotRuined}</small>` : ''}${place !== null && place === gnome ? ` <small>${t.gnomeGone}</small>` : ''}${counted ? ` <small class="counted">${t.beesAt(counted.count)}</small>` : ''}</h4><ul>${people.join('')}</ul></div>`;
     })
     .join('')}</div>`;
 }
@@ -578,7 +580,7 @@ function meetingScreen(v: View) {
     `<section class="sheet news ${day.news.type}">${newsPicture(v, day)}<h2>${newsText(v, day)}</h2>${beesText(v, day)}` +
     `<p class="private"><b>${t.onlyYou}</b> ${reportText(v, day)}</p>` +
     `<p class="badge">${t.roles[sure(me.role)]}</p></section>` +
-    `<section class="sheet"><h2>${t.statements}</h2>${statements(v, day)}<p class="hint">${reminder(v)}</p></section>` +
+    `<section class="sheet testimony"><h2>${t.statements}</h2>${statements(v, day)}<p class="hint">${reminder(v)}</p></section>` +
     `<section><h2 class="question">${mayVote ? t.vote : t.noVote}</h2>${mayVote ? `<p class="hint">${t.voteHint}</p>` : ''}` +
     colony(v, {
       ...(mayVote && { action: 'vote' as const }),

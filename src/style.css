@@ -501,6 +501,16 @@ body:is(
   font-weight: 400;
 }
 
+.skins {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 10px;
+}
+.skins span {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
 .big-code {
   text-align: center;
   font-weight: 600;

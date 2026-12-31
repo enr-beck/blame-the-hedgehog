@@ -91,6 +91,24 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
       for (const ground of grounds)
         assert.ok(contrast(text, ground) >= 4.5, `${colour}: ${text} on ${ground} is hard to read`);
   }
+
+  /* On the notice board, all names are on paper, also at night */
+  const board = read('src/noticeboard.css');
+  const grounds = ['sheet', 'private', 'loud'].map((name) => {
+    const value = new RegExp(`--${name}: (#[0-9a-f]{6});`).exec(board)?.[1];
+    assert.ok(value, `src/noticeboard.css: --${name} is missing`);
+    return value;
+  });
+  const [, boardChip] = /\.sheet \{\s*--button: (#[0-9a-f]{6});/.exec(board)!;
+  const [, disabled] = /button\.plot:disabled \{[^}]*background: (#[0-9a-f]{6});/.exec(board)!;
+  for (const [, colour, text] of css.matchAll(
+    /\[data-colour='(\w+)'\] \{\s*--on-paper: (#\w{6});/g,
+  ))
+    for (const ground of [...grounds, boardChip!, disabled!])
+      assert.ok(
+        contrast(text!, ground) >= 4.5,
+        `Notice board, ${colour}: ${text} on ${ground} is hard to read`,
+      );
 }
 
 /* ---------- Names that have to match in several files ---------- */

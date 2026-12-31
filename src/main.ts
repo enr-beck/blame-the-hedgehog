@@ -1,10 +1,10 @@
 /* The start screen and the entry point. The round itself is in src/game.ts. */
-import { startScene } from './art.ts';
 import { enter, lastSeat, prepareGame, tabSeat } from './game.ts';
 import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from './i18n.ts';
 import { cleanName, NAME_LENGTH } from './messages.ts';
 import { startServiceWorker, version } from './pwa.ts';
 import { rules } from './rules.ts';
+import { prepareSkin } from './skin.ts';
 import { prepareSound } from './sounds.ts';
 import { load, save } from './store.ts';
 import { $, show } from './view.ts';
@@ -69,7 +69,7 @@ fillLanguageMenu($('language', HTMLSelectElement), () => {
 });
 prepareGame(home);
 prepareSound();
-$('hero').innerHTML = startScene;
+prepareSkin();
 name.maxLength = NAME_LENGTH;
 const known = load('name');
 if (typeof known === 'string') name.value = known;
