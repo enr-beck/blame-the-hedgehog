@@ -2,6 +2,13 @@
 
 Was sich für Spieler in „Der Igel war’s“ ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.7] - 2026-12-31 16:57 UTC - Wie schwer wird es?
+
+### Neu
+
+- Die Lobby zeigt, wie schwer es die Kolonie mit den gewählten Rollen und so vielen Leuten hat.
+- Sind mehr Rollen gewählt, als mitspielen können, steht jetzt dabei, wie viele davon ausgelost werden.
+
 ## [0.1.6] - 2026-12-31 16:33 UTC - Regeln zur Hand
 
 ### Neu

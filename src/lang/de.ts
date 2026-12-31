@@ -1,3 +1,4 @@
+import type { Level } from '../difficulty.ts';
 import type { OptionalRole, Role } from '../messages.ts';
 
 const and = (names: string[]) =>
@@ -102,6 +103,18 @@ const de = {
   noSpecialRoles: 'Keine, nur Maulwürfe und Gartenfreunde.',
   rolesHint: (n: number) =>
     `Bei eurer Runde sind höchstens ${n} dabei. Sind mehr gewählt, entscheidet das Los.`,
+  tooManyRoles: (chosen: number, places: number, people: number) =>
+    `${chosen} Rollen gewählt, aber bei ${people} Leuten spielen nur ${places} davon mit. Das Los entscheidet.`,
+  neighbourStays: 'Die Nachbarin ist sicher dabei.',
+  difficulty: (people: number) =>
+    `Für die Kolonie zu ${['viert', 'fünft', 'sechst', 'siebt', 'acht'][people - 4]}:`,
+  levels: {
+    easy: 'leicht',
+    medium: 'ausgeglichen',
+    hard: 'schwer',
+    veryHard: 'sehr schwer',
+  } satisfies Record<Level, string>,
+  difficultyHint: 'Geschätzt aus Spielen zwischen Computerspielern.',
   optional: {
     neighbour: 'Eine ist sicher dabei, vielleicht auch zwei.',
     warden: 'Vielleicht ist einer dabei.',

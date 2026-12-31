@@ -11,6 +11,9 @@ import {
   newer,
   parseChangelog,
 } from '../src/changelog.ts';
+import { Game } from '../server/game.ts';
+import { difficulty, LEVELS } from '../src/difficulty.ts';
+import { MAX_PLAYERS, OPTIONAL_ROLES } from '../src/messages.ts';
 import { preferredLanguage } from '../src/i18n.ts';
 import { LANGUAGES } from '../src/lang/index.ts';
 
@@ -34,6 +37,19 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
   }
   const files = readdirSync(new URL('public', root)).filter((f) => f.endsWith('.webmanifest'));
   assert.equal(files.length, Object.keys(LANGUAGES).length, 'one manifest per language');
+}
+
+/* ---------- Difficulty: every choice of roles that the lobby allows has a level ---------- */
+{
+  const game = new Game();
+  for (let bits = 0; bits < 2 ** OPTIONAL_ROLES.length; bits++) {
+    for (const [i, role] of OPTIONAL_ROLES.entries()) game.choose(role, !!(bits & (1 << i)));
+    const roles = [...game.roles];
+    for (let players = 1; players <= MAX_PLAYERS; players++)
+      assert.ok(LEVELS.includes(difficulty(roles, players)), `${roles.join()}, ${players}`);
+  }
+  assert.equal(difficulty(['neighbour', 'warden'], 4), 'easy');
+  assert.equal(difficulty([], 8), 'veryHard');
 }
 
 /* ---------- Names that have to match in several files ---------- */

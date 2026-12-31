@@ -1,6 +1,7 @@
 /* The round on the page. Shows whatever the server says: every view is drawn anew, and all clicks arrive
    in "act". The rules are in server/game.ts. */
 import { hutIcon, newsArt, plot, roleArt, score } from './art.ts';
+import { difficulty, LEVELS } from './difficulty.ts';
 import { Connection } from './connection.ts';
 import { texts as t } from './i18n.ts';
 import {
@@ -329,6 +330,9 @@ function lobby(v: View) {
 /* The host switches them one by one, the others see what is chosen */
 function chooseRoles(v: View) {
   const isHost = v.host === v.me;
+  /* Until enough people are there, it is about the smallest round */
+  const people = Math.max(MIN_PLAYERS, v.players.length);
+  const level = difficulty(v.roles, people);
   const items = OPTIONAL_ROLES.filter((r) => isHost || v.roles.includes(r)).map((r) => {
     const on = v.roles.includes(r);
     const content = `<b>${t.roles[r]}</b> <small>${t.optional[r]}</small>`;
@@ -338,7 +342,12 @@ function chooseRoles(v: View) {
   return (
     `<section class="sheet"><h2>${t.specialRoles}</h2>` +
     `<ul class="options">${items.join('') || `<li>${t.noSpecialRoles}</li>`}</ul>` +
-    `<p class="hint">${t.rolesHint(v.places)}</p></section>`
+    (v.roles.length > v.places
+      ? `<p class="too-many">${t.tooManyRoles(v.roles.length, v.places, people)} ${v.roles.includes('neighbour') ? t.neighbourStays : ''}</p>`
+      : `<p class="hint">${t.rolesHint(v.places)}</p>`) +
+    `<div class="difficulty"><p>${t.difficulty(people)} <b>${t.levels[level]}</b></p>` +
+    `<span class="meter" aria-hidden="true">${LEVELS.map((_, i) => `<i class="${i <= LEVELS.indexOf(level) ? 'on' : ''}"></i>`).join('')}</span>` +
+    `<p class="hint">${t.difficultyHint}</p></div></section>`
   );
 }
 

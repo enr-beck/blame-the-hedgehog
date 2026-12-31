@@ -31,8 +31,16 @@ test('the thief steals a gnome and the bees count', async ({
   await option('Nachbarin am Fenster').click();
   await option('Dieb').click();
   /* Exactly as many as there is room for, so all of them are there */
-  await option('Platzwart').click();
   await option('Imkerin').click();
+  await expect(host.locator('.too-many')).toHaveText(
+    '4 Rollen gewählt, aber bei 5 Leuten spielen nur 3 davon mit. Das Los entscheidet. Die Nachbarin ist sicher dabei.',
+  );
+  await expect(second.locator('.too-many')).toBeVisible();
+  await expect(second.locator('.difficulty')).toContainText('Für die Kolonie zu fünft:');
+  await expectToFit(host);
+  await host.screenshot({ path: info.outputPath('too-many.png'), fullPage: true });
+  await option('Platzwart').click();
+  await expect(host.locator('.too-many')).toHaveCount(0);
   await expect(option('Dieb')).toHaveAttribute('aria-pressed', 'true');
   await expectToFit(host);
   await host.screenshot({ path: info.outputPath('lobby.png'), fullPage: true });
