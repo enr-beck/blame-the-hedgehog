@@ -4,6 +4,8 @@ What players notice in Blame the Hedgehog, newest version first. The game shows 
 
 ## [0.1.3] - 2026-12-31 05:37 UTC - Nobody is missing any more
 
+<!-- highlight -->
+
 ### Added
 
 - If somebody loses their connection, a computer player takes over after 20 seconds until they are back. ([#5](https://github.com/enr-beck/maulwurf/pull/5))
@@ -16,6 +18,8 @@ What players notice in Blame the Hedgehog, newest version first. The game shows 
 - The game is now called Blame the Hedgehog. The hedgehog sits next to the mole on the start screen and is the new app icon. ([#3](https://github.com/enr-beck/maulwurf/pull/3))
 
 ## [0.1.1] - 2026-12-31 04:05 UTC - A night at the allotments
+
+<!-- highlight -->
 
 ### Added
 
