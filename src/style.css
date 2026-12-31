@@ -653,10 +653,16 @@ main > section > .hint {
   grid-area: 1 / 1 / span 2;
 }
 .statements h4 small {
+  display: inline-block;
+  white-space: nowrap;
   padding: 1px 8px;
   border-radius: 8px;
   background: var(--bad);
   color: #fff;
+}
+.statements h4 .counted {
+  background: var(--mark);
+  color: #2b1a30;
 }
 .statements > div {
   display: grid;

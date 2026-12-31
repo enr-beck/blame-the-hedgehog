@@ -75,7 +75,7 @@ export const WEBSITE: Record<LanguageId, WebsiteTexts> = {
       caption: 'At the club meeting you look for the contradiction',
     },
     roles: {
-      title: 'Five roles',
+      title: 'Six roles',
       text: 'Before each round you choose which special roles may be there. Whether a warden or a second neighbour really is, nobody knows.',
     },
   },
@@ -131,7 +131,7 @@ export const WEBSITE: Record<LanguageId, WebsiteTexts> = {
       caption: 'Beim Vereinstreffen sucht ihr den Widerspruch',
     },
     roles: {
-      title: 'Fünf Rollen',
+      title: 'Sechs Rollen',
       text: 'Vor jeder Runde wählt ihr, welche besonderen Rollen dabei sein dürfen. Ob es wirklich einen Platzwart oder eine zweite Nachbarin gibt, weiß niemand.',
     },
   },

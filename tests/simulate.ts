@@ -4,11 +4,13 @@ import { botClaim, botPick, botVote } from '../server/bots.ts';
 import { Game } from '../server/game.ts';
 import { MAX_PLAYERS, MIN_PLAYERS, type OptionalRole } from '../src/messages.ts';
 
-const GAMES = 500;
+const GAMES = 400;
 const CHOICES: OptionalRole[][] = [
   ['neighbour', 'warden'],
   ['neighbour', 'warden', 'thief'],
   ['neighbour'],
+  ['neighbour', 'warden', 'beekeeper'],
+  ['neighbour', 'warden', 'thief', 'beekeeper'],
   ['neighbour', 'thief'],
   ['warden'],
   [],

@@ -1,11 +1,12 @@
 /* Checks the rules and that nobody learns a secret. Part of npm test */
 import assert from 'node:assert/strict';
 import { botClaim, botPick, botVote } from '../server/bots.ts';
-import { Game, limitFor, molesFor } from '../server/game.ts';
+import { Game, limitFor, molesFor, placesFor } from '../server/game.ts';
 import {
   MAX_PLAYERS,
   MIN_PLAYERS,
   NIGHTS,
+  OPTIONAL_ROLES,
   type OptionalRole,
   readClientMessage,
   type Role,
@@ -185,18 +186,25 @@ for (const roles of [
   ['warden'],
   ['neighbour', 'thief'],
   ['neighbour', 'warden', 'thief'],
+  ['beekeeper'],
+  ['neighbour', 'warden', 'thief', 'beekeeper'],
 ] as OptionalRole[][])
   for (let i = 0; i < 100; i++) {
     const game = new Game();
     const size = MIN_PLAYERS + (i % 5);
     for (let p = 0; p < size; p++) game.add(`P${p}`);
-    for (const role of ['neighbour', 'warden', 'thief'] as const)
-      game.choose(role, roles.includes(role));
+    for (const role of OPTIONAL_ROLES) game.choose(role, roles.includes(role));
     game.start();
     const count = (role: Role) => game.players.filter((p) => p.role === role).length;
     assert.equal(game.players.length, size);
     assert.equal(count('mole'), molesFor(size));
-    assert.equal(count('thief'), roles.includes('thief') ? 1 : 0);
+    const special = OPTIONAL_ROLES.reduce((sum, role) => sum + count(role), 0);
+    assert.ok(special <= placesFor(size));
+    /* Whoever would be noticed is only missing if there is no room */
+    for (const role of ['thief', 'beekeeper'] as const)
+      if (!roles.includes(role)) assert.equal(count(role), 0);
+      else if (roles.length <= placesFor(size)) assert.equal(count(role), 1);
+    assert.ok(count('warden') < 2);
     assert.equal(count('neighbour') > 0, roles.includes('neighbour'));
     if (!roles.includes('warden')) assert.equal(count('warden'), 0);
     game.choose('warden', !roles.includes('warden'));
@@ -269,6 +277,31 @@ for (const [picks, banned] of [
   assert.equal(game.view(4, 'TEST').thiefWon, false);
 }
 
+/* ---------- Beekeeper ---------- */
+{
+  const game = begin('mole', 'neighbour', 'warden', 'beekeeper', 'gardener');
+  const bees = () => game.nights.at(-1)!.bees;
+  /* Neither the neighbour nor the beekeeper counts */
+  night(game, { 1: 5, 2: 5, 3: 5, 4: 5, 5: 5 });
+  assert.deepEqual(bees(), [{ plot: 5, count: 3 }]);
+  assert.deepEqual(report(game, 4), { type: 'bees', plot: 5 });
+  assert.deepEqual(game.view(1, 'TEST').days[0]!.bees, bees(), 'everyone learns it');
+  accuse(game, 4);
+  allReady(game);
+  /* The hive stays, also without the beekeeper */
+  night(game, { 1: 3, 5: 5 });
+  assert.deepEqual(bees(), [{ plot: 5, count: 1 }]);
+  accuse(game, null);
+  allReady(game);
+  game.pick(4, 5);
+  assert.equal(game.find(4)!.pick, undefined, 'one hive is enough');
+  night(game, { 4: 2, 5: 1 });
+  assert.deepEqual(bees(), [
+    { plot: 5, count: 0 },
+    { plot: 2, count: 0 },
+  ]);
+}
+
 /* ---------- Two moles ---------- */
 {
   const game = begin(...SEVEN);
@@ -333,6 +366,7 @@ for (let i = 0; i < 300; i++) {
   const count = MIN_PLAYERS + (i % (MAX_PLAYERS - MIN_PLAYERS + 1));
   for (let p = 0; p < count; p++) game.add(`P${p}`);
   if (i % 2) game.choose('thief', true);
+  if (i % 3) game.choose('beekeeper', true);
   game.start();
   while (game.phase !== 'over') {
     const { phase } = game;
@@ -358,7 +392,9 @@ for (let i = 0; i < 300; i++) {
       assert.ok(
         view.days.every((day) =>
           Object.keys(day).every((key) =>
-            'news gnome report claims liars banned verdict moves hedgehog'.split(' ').includes(key),
+            'news gnome bees report claims liars banned verdict moves hedgehog'
+              .split(' ')
+              .includes(key),
           ),
         ),
       );
@@ -370,7 +406,7 @@ for (let i = 0; i < 300; i++) {
       );
       /* Nothing may slip in unnoticed when somebody extends the view */
       const allowed =
-        'code phase me host minutes players night left ruined limit moles pick matePick blocked days winner roles loot thiefWon'.split(
+        'code phase me host minutes players night left ruined limit moles pick matePick blocked days winner roles places loot thiefWon'.split(
           ' ',
         );
       assert.ok(Object.keys(view).every((key) => allowed.includes(key)));

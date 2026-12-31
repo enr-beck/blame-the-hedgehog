@@ -20,6 +20,11 @@ export function botPick(view: View, random = Math.random): number | null {
   const me = sure(view.players.find((p) => p.id === view.me));
   const intact = view.players.filter((p) => p.plot === 'fine');
   let plots = intact.filter((p) => p.id !== view.blocked);
+  if (me.role === 'beekeeper') {
+    const hives = view.days.at(-1)?.bees ?? [];
+    const left = view.players.filter((p) => !hives.some((x) => x.plot === p.id));
+    return choose(left, random)?.id ?? null;
+  }
   if (me.role === 'thief') {
     const left = view.players.filter(
       (p) => p.id !== me.id && !view.days.some((day) => day.gnome === p.id),
@@ -69,7 +74,7 @@ function likelihood(view: View, team: number[]) {
   let weight = 1;
   const jobs = new Map<number, string>();
   let digging = team;
-  for (const { news, gnome, report, claims, banned, verdict } of view.days) {
+  for (const { news, gnome, bees, report, claims, banned, verdict } of view.days) {
     const loud = news.type === 'quiet' ? null : news.plot;
     /* Two moles only dig together */
     const stopped = !digging.length || digging.some((id) => id === banned);
@@ -86,7 +91,8 @@ function likelihood(view: View, team: number[]) {
     const unknown = new Set(view.players.map((p) => p.id).filter((id) => id !== banned));
     for (const [id, claim] of said) {
       unknown.delete(id);
-      if (claim.type !== 'home' && claim.type !== 'watched') places.set(id, claim.plot);
+      if (claim.type !== 'home' && claim.type !== 'watched' && claim.type !== 'bees')
+        places.set(id, claim.plot);
       if (claim.type === 'home') {
         if (id !== view.me && id !== banned) weight *= IDLE;
         continue;
@@ -97,6 +103,13 @@ function likelihood(view: View, team: number[]) {
     if (loud !== null && digging.length === 1) {
       places.set(sure(digging[0]), loud);
       unknown.delete(sure(digging[0]));
+    }
+    for (const { plot: hive, count } of bees) {
+      /* Of two moles, at least one is where they dug */
+      const known =
+        [...places.values()].filter((plot) => plot === hive).length +
+        (digging.length > 1 && hive === loud ? 1 : 0);
+      if (known > count || known + unknown.size < count) weight *= CONTRADICTION;
     }
     for (const [id, claim] of said) {
       if (claim.type === 'home') continue;
@@ -115,27 +128,30 @@ function likelihood(view: View, team: number[]) {
         if (!fits) weight *= CONTRADICTION;
       } else if (claim.type === 'stole') {
         if (plot !== gnome) weight *= CONTRADICTION;
+      } else if (claim.type === 'bees') {
+        if (!bees.some((x) => x.plot === plot)) weight *= CONTRADICTION;
       } else if (loud !== null && (news.type === 'chased') !== (plot === loud))
         /* The warden chases a mole exactly where they are */
         weight *= CONTRADICTION;
     }
     if (verdict?.result === 'dismissed') digging = digging.filter((id) => id !== verdict.player);
   }
-  if ([...jobs.values()].filter((job) => job === 'guarded').length > 1) weight *= CONTRADICTION;
+  for (const single of ['guarded', 'bees'])
+    if ([...jobs.values()].filter((job) => job === single).length > 1) weight *= CONTRADICTION;
   return weight;
 }
 
 /* Innocents tell the truth, moles and thieves make something up and stick to their story */
 export function botClaim(view: View, random = Math.random): Claim | null {
   const me = sure(view.players.find((p) => p.id === view.me));
-  const { news, report } = sure(view.days.at(-1));
+  const { news, bees, report } = sure(view.days.at(-1));
   if (me.role !== 'mole' && me.role !== 'thief') return report;
   if (me.role === 'thief' && report?.type === 'home') return report;
   const before = view.days
     .flatMap((x) => x.claims ?? [])
     .find((x) => x.player === view.me && x.claim && x.claim.type !== 'home')?.claim?.type;
   const loud = news.type === 'quiet' ? null : news.plot;
-  /* Both stay away from where something happened */
+  /* Both stay away from where something happened or somebody counted */
   const theft = me.role === 'thief' && report?.type === 'stole' ? report.plot : null;
   const met = report?.type === 'watched' ? report : null;
   const isMole = (id: number) => sure(view.players.find((p) => p.id === id)).role === 'mole';
@@ -147,12 +163,9 @@ export function botClaim(view: View, random = Math.random): Claim | null {
     if (watches) return { type: 'watched', plot: loud, who: met.who };
     return { type: 'watered', plot: loud, heard: true };
   }
-  const plot = sure(
-    choose(
-      view.players.filter((p) => p.id !== loud && p.id !== theft),
-      random,
-    ),
-  ).id;
+  const quiet = view.players.filter((p) => p.id !== loud && p.id !== theft);
+  const uncounted = quiet.filter((p) => !bees.some((x) => x.plot === p.id));
+  const { id: plot } = sure(choose(uncounted.length ? uncounted : quiet, random));
   if (watches) return { type: 'watched', plot, who: null };
   return { type: 'watered', plot, heard: random() < 0.6 };
 }

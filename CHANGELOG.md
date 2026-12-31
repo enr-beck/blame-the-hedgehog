@@ -2,6 +2,15 @@
 
 What players notice in Blame the Hedgehog, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.5] - 2026-12-31 16:24 UTC - The beekeeper
+
+<!-- highlight -->
+
+### Added
+
+- The beekeeper puts up hives at night. In the morning everyone learns how many people came to the bees. ([#11](https://github.com/enr-beck/blame-the-hedgehog/pull/11))
+- If more special roles are chosen than there is room for, they are drawn by lot. ([#11](https://github.com/enr-beck/blame-the-hedgehog/pull/11))
+
 ## [0.1.4] - 2026-12-31 15:06 UTC - The gnome thief
 
 <!-- highlight -->

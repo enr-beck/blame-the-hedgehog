@@ -42,8 +42,9 @@ const de = {
     '<b>Am Morgen</b> sagt jeder aus, wo er war und was er bemerkt hat. Lügen ist erlaubt. Alle Aussagen werden gleichzeitig aufgedeckt.',
     '<b>Beim Vereinstreffen</b> sucht ihr nach Widersprüchen. Hat jemand an einer Parzelle niemanden gehört, obwohl ein anderer dort gewesen sein will? Dann lügt einer von beiden. Danach stimmt ihr ab.',
     'Vorsicht: Jede Nacht raschelt irgendwo ein <b>Igel</b>. Wer dort gießt, hält ihn für einen Menschen.',
-    'Wer die Runde eröffnet, wählt die <b>besonderen Rollen</b>. Ist die Nachbarin gewählt, gibt es mindestens eine. Ob es eine zweite oder einen Platzwart gibt, weiß niemand.',
+    'Wer die Runde eröffnet, wählt die <b>besonderen Rollen</b>. Ist die Nachbarin gewählt, gibt es mindestens eine. Ob es eine zweite oder einen Platzwart gibt, weiß niemand. Sind mehr Rollen gewählt, als Platz haben, entscheidet das Los.',
     'Der <b>Gartenzwerg-Dieb</b> gehört zur Kolonie, klaut aber nachts Zwerge. Er gewinnt zusätzlich, wenn die Kolonie gewinnt, er genug Zwerge hat und nie Gartenverbot bekam. Wer lügt, muss also kein Maulwurf sein.',
+    'Die <b>Imkerin</b> stellt jede Nacht einen Bienenstock auf, und der bleibt stehen. Morgens erfahren alle, wie viele Leute zu den Bienen kamen. Imkerin, Nachbarin und Igel zählen nicht mit.',
     'Wer die meisten Stimmen bekommt, hat <b>eine Nacht Gartenverbot</b>. Beim <b>zweiten Mal</b> wird die Parzelle gekündigt und die Rolle aufgedeckt. Ein Verbot ist auch ein Test: Wird trotzdem gegraben, war es die Person nicht.',
     'Trifft die Kündigung jemand Unschuldigen, verwildert der Garten. Das zählt für die Maulwürfe. Mitspielen darf man trotzdem weiter.',
     'Die Kolonie gewinnt, wenn allen Maulwürfen gekündigt ist oder sie bis zur Gartenschau nach der 8. Nacht durchhält. Die Maulwürfe gewinnen, wenn genug Gärten verwüstet sind: 3, ab sieben Leuten 4.',
@@ -63,11 +64,14 @@ const de = {
   minutes: (n: number) => `${n} Min.`,
   specialRoles: 'Besondere Rollen',
   noSpecialRoles: 'Keine, nur Maulwürfe und Gartenfreunde.',
-  rolesHint: 'Ohne besondere Rollen haben es die Maulwürfe leichter, mit dem Dieb auch.',
+  rolesHint: (n: number) =>
+    `Bei eurer Runde sind höchstens ${n} dabei. Sind mehr gewählt, entscheidet das Los.`,
   optional: {
     neighbour: 'Eine ist sicher dabei, vielleicht auch zwei.',
     warden: 'Vielleicht ist einer dabei.',
-    thief: 'Ist sicher dabei. Braucht die Nachbarin.',
+    thief:
+      'Unschuldig, aber mit Grund zu lügen. Macht es der Kolonie schwerer und braucht die Nachbarin.',
+    beekeeper: 'Ihre Bienen zählen, wie viele Leute an einer Parzelle waren.',
   } satisfies Record<OptionalRole, string>,
   possibleRoles: (names: string[]) => `In dieser Runde möglich: ${and(names)}.`,
   begin: 'Spiel beginnen',
@@ -86,6 +90,7 @@ const de = {
     warden: 'Platzwart',
     gardener: 'Gartenfreund',
     thief: 'Gartenzwerg-Dieb',
+    beekeeper: 'Imkerin',
   } satisfies Record<Role, string>,
   roleTexts: {
     mole: 'Nachts verwüstest du eine Parzelle und riechst, wer noch dort war. Am Tag warst du es natürlich nicht.',
@@ -97,6 +102,8 @@ const de = {
       'Nachts gießt du eine Parzelle und hörst, ob noch jemand dort ist. Es könnte aber auch der Igel sein.',
     thief:
       'Du gehörst zur Kolonie, klaust nachts aber Gartenzwerge. In jedem Garten steht einer. Am Morgen sehen alle, wo er fehlt.',
+    beekeeper:
+      'Jede Nacht stellst du an einer Parzelle einen Bienenstock auf, und der bleibt stehen. Morgens erfahren alle, wie viele Leute zu den Bienen kamen. Dich selbst sieht niemand.',
   } satisfies Record<Role, string>,
   thiefGoal: (n: number) =>
     `Du gewinnst zusätzlich, wenn die Kolonie gewinnt, du ${n} Zwerge hast und nie Gartenverbot bekommst.`,
@@ -114,6 +121,7 @@ const de = {
     warden: 'Welche Parzelle bewachst du?',
     gardener: 'Welche Parzelle gießt du?',
     thief: 'Wo klaust du einen Zwerg?',
+    beekeeper: 'Wo stellst du Bienen auf?',
   } satisfies Record<Role, string>,
   dismissedMole: 'Graben darfst du nicht mehr. Aber du kannst noch durch die Kolonie schleichen.',
   stayHome: 'Heute nirgendwohin',
@@ -136,6 +144,9 @@ const de = {
   },
   stolen: (plot: string) => `Ein Gartenzwerg fehlt. Parzelle: ${plot}.`,
   gnomeGone: 'Zwerg weg',
+  hive: 'Bienenstock',
+  beesCounted: (counts: string) => `So viele Leute kamen zu den Bienen. ${counts}`,
+  beesAt: (n: number) => `Bienen: ${n}`,
   bannedThen: (name: string) => `${name} hatte Gartenverbot.`,
   onlyYou: 'Nur du weißt:',
   report: {
@@ -145,6 +156,7 @@ const de = {
     watched: (plot: string, who: string | null) =>
       `Du hast eine Parzelle beobachtet: ${plot}. ${who === null ? 'Dort war niemand.' : `Dort hast du jemanden erkannt: ${who}.`}`,
     guarded: (plot: string) => `Du hast aufgepasst. Parzelle: ${plot}.`,
+    bees: (plot: string) => `Du hast einen Bienenstock aufgestellt. Parzelle: ${plot}.`,
     stole: (plot: string, got: boolean) =>
       got
         ? `Du hast den Gartenzwerg geklaut. Parzelle: ${plot}.`
@@ -170,6 +182,7 @@ const de = {
     watched: 'beobachtet',
     guarded: 'aufgepasst',
     stole: 'einen Zwerg geklaut',
+    bees: 'Bienen aufgestellt',
     home: 'zu Hause geschlafen',
   },
   where: 'Wo?',
@@ -189,6 +202,7 @@ const de = {
       who === null ? 'hat zugesehen: niemand da' : `hat zugesehen und jemanden erkannt: ${who}`,
     guarded: 'hat aufgepasst',
     stole: 'will nur einen Zwerg geklaut haben',
+    bees: 'hat Bienen aufgestellt',
   },
   lied: 'gelogen',
   hedgehog: (plot: string) => `Der Igel war hier: ${plot}.`,
