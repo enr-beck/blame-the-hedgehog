@@ -5,7 +5,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, type Locator, type Page } from '@playwright/test';
 import { preview } from 'vite';
-import { parseChangelog } from '../src/changelog.ts';
+import { highlights, parseChangelog } from '../src/changelog.ts';
 import { type LanguageId, LANGUAGES } from '../src/lang/index.ts';
 import type { Claim, Day, PlayerView, Role, ServerMessage, View } from '../src/messages.ts';
 import { WEBSITE } from './website-texts.ts';
@@ -138,7 +138,7 @@ async function openRound(language: LanguageId, view: View) {
   return page;
 }
 
-async function about(language: LanguageId) {
+async function about(language: LanguageId, changelogs: Record<LanguageId, string>) {
   const texts = WEBSITE[language];
   const { roles, roleTexts } = LANGUAGES[language];
 
@@ -174,15 +174,19 @@ async function about(language: LanguageId) {
     picture,
     screens,
     gallery: { ...texts.roles, pictures },
-    highlights: [],
+    highlights: highlights(changelogs.en, changelogs[language]),
   };
 }
 
 await rm(folder, { recursive: true, force: true });
 await mkdir(folder, { recursive: true });
 try {
-  const [newest] = parseChangelog(await readFile(path.join(root, 'CHANGELOG.md'), 'utf8'));
-  const [de, en] = await Promise.all([about('de'), about('en')]);
+  const changelogs = {
+    en: await readFile(path.join(root, 'CHANGELOG.md'), 'utf8'),
+    de: await readFile(path.join(root, 'CHANGELOG.de.md'), 'utf8'),
+  };
+  const [newest] = parseChangelog(changelogs.en);
+  const [de, en] = await Promise.all([about('de', changelogs), about('en', changelogs)]);
   const page = { format: 1, updated: newest!.time, languages: Object.keys(LANGUAGES), de, en };
   await writeFile(path.join(folder, 'page.json'), JSON.stringify(page, null, 2));
   console.log(`The page for the website is in ${path.relative(root, folder)}`);
