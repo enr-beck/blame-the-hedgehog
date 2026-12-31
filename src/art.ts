@@ -1,75 +1,229 @@
-/* All drawings */
-import type { PlayerView } from './messages.ts';
+/* All drawings. The light comes from the upper left. Colours that change between day and night
+   are variables from src/style.css. */
+import type { News, PlayerView, Role } from './messages.ts';
 import { sure } from './sure.ts';
 
+const times = (n: number, draw: (i: number) => string) =>
+  Array.from({ length: n }, (_, i) => draw(i)).join('');
+const svg = (width: number, height: number, content: string, more = '') =>
+  `<svg viewBox="0 0 ${width} ${height}" aria-hidden="true" ${more}>${content}</svg>`;
+const at = (x: number, y: number, scale: number, content: string) =>
+  `<g transform="translate(${x} ${y}) scale(${scale})">${content}</g>`;
+
+/* ---------- The colony ---------- */
+
+/* Wall, wall in the shade, roof */
 const HUTS = [
-  ['#c8553d', '#8f3526'],
-  ['#4f7f8c', '#325762'],
-  ['#e0a030', '#a56f14'],
-  ['#7a6a9b', '#534672'],
-  ['#5d8a4a', '#3e6330'],
-  ['#d97b93', '#a44e66'],
-  ['#8a6b52', '#5e4634'],
-  ['#e8dcc0', '#a8946a'],
+  ['#d9604a', '#b34a37', '#98382a'],
+  ['#4f8c9e', '#3e7282', '#2f5968'],
+  ['#eaa935', '#cc8c1f', '#a8700f'],
+  ['#8a77b5', '#6f5e9a', '#574882'],
+  ['#64994d', '#4f823b', '#3c6a2d'],
+  ['#e2839d', '#c86783', '#a74c68'],
+  ['#9a7a5f', '#7f6149', '#5e4634'],
+  ['#efe4c9', '#d3c4a0', '#a08c62'],
 ] as const;
 
-const molehill = (x: number, y: number, r: number) =>
-  `<path d="M${x - r} ${y}q${r * 0.3}-${r * 1.1} ${r}-${r * 1.1}t${r} ${r * 1.1}z" fill="#7a4a2b"/>` +
-  `<path d="M${x - r * 0.5} ${y - r * 0.6}q${r * 0.5}-${r * 0.5} ${r} 0q-${r * 0.5} ${r * 0.35}-${r} 0z" fill="#4c2c18"/>`;
-
-const CROPS = [
-  /* Cabbage, carrots, sunflowers */
-  (x: number, y: number) =>
-    `<circle cx="${x}" cy="${y}" r="5" fill="#7fb24a"/><circle cx="${x}" cy="${y}" r="2.5" fill="#b9d977"/>`,
-  (x: number, y: number) =>
-    `<path d="M${x} ${y + 1}l-4-8m4 8v-9m0 9l4-8" stroke="#4d8a36" stroke-width="2" fill="none"/><path d="M${x - 3} ${y}h6l-3 6z" fill="#ee7f2d"/>`,
-  (x: number, y: number) =>
-    `<path d="M${x} ${y + 5}v-9" stroke="#4d8a36" stroke-width="2"/><circle cx="${x}" cy="${y - 6}" r="4.5" fill="#f6c445"/><circle cx="${x}" cy="${y - 6}" r="2" fill="#6d4e2c"/>`,
-] as const;
-
-/* A garden from above and a bit from the front. The index makes each one look different. */
-export function plot(index: number, state: PlayerView['plot']) {
-  const [wall, roof] = sure(HUTS[index % HUTS.length]);
-  const crop = sure(CROPS[index % CROPS.length]);
-  const beds = [52, 70].flatMap((y) => [58, 72, 86, 100].map((x) => [x, y] as const));
-  const garden =
-    state === 'fine'
-      ? `<rect x="49" y="40" width="60" height="38" rx="3" fill="#8b5a35"/>` +
-        beds.map(([x, y]) => crop(x, y)).join('')
-      : state === 'ruined'
-        ? `<rect x="49" y="40" width="60" height="38" rx="3" fill="#8b5a35"/>` +
-          molehill(62, 60, 11) +
-          molehill(90, 56, 12) +
-          molehill(76, 77, 13) +
-          molehill(28, 81, 9)
-        : `<path d="M49 40l60 38m0-38l-60 38" stroke="#8b5a35" stroke-width="4"/>`;
+/* The origin of a hut is its lower left corner, that of a molehill the middle of its foot */
+function hut(index: number) {
+  const [wall, shade, roof] = sure(HUTS[index % HUTS.length]);
   return (
-    `<svg viewBox="0 0 120 90" aria-hidden="true"><rect width="120" height="90" fill="var(--grass)"/>` +
-    `<path d="M0 8h120M0 14h120" stroke="var(--fence)" stroke-width="2"/>` +
-    `<path d="${Array.from({ length: 10 }, (_, i) => `M${6 + i * 12} 18v-14`).join('')}" stroke="var(--fence)" stroke-width="4"/>` +
-    `<rect x="12" y="38" width="28" height="24" fill="${wall}"/><path d="M7 40l19-16 19 16z" fill="${roof}"/>` +
-    `<rect x="16" y="45" width="8" height="8" fill="var(--window)"/><rect x="28" y="46" width="8" height="16" fill="${roof}"/>` +
-    garden +
-    '</svg>'
+    `<path d="M-6 2h64l8 5H-2z" opacity=".18"/><path d="M0-32h50V2H0z" fill="${wall}"/><path d="M34-32h16V2H34z" fill="${shade}"/>` +
+    `<path d="M-6-30L22-54h10L58-30z" fill="${roof}"/><path d="M-6-30L22-54h5L4-30z" fill="#fff" opacity=".22"/><path d="M38-54h6v13h-6z" fill="${roof}"/>` +
+    `<path d="M6-24h17v14H6z" fill="var(--window)"/><path d="M14.500-24v14M6-17h17" stroke="#fffdf4" stroke-width="2"/>` +
+    `<path d="M29-22h13V2H29z" fill="${roof}"/><circle cx="39" cy="-9" r="1.300" fill="#ffd75e"/>`
+  );
+}
+const hill =
+  `<path d="M-24 0Q-14-24 0-24T24 0z" fill="#8a5732"/><path d="M0-24Q14-24 24 0H8Q8-14 0-24z" fill="#643c20"/>` +
+  `<ellipse cy="-21" rx="10" ry="4" fill="#3b2212"/>`;
+
+/* Cabbage, carrots, sunflowers */
+const CROPS = [
+  `<circle r="6.500" fill="#5f9a3c"/><circle cx="-1" cy="-1" r="4.500" fill="#94c95c"/><circle cx="-1.500" cy="-1.500" r="2" fill="#d4ea9c"/>`,
+  `<path d="M0 0l-5-9m5 9v-11m0 11l5-9" stroke="#5aa03e" stroke-width="2.500" stroke-linecap="round"/><path d="M-4-1h8L0 7z" fill="#f58a34"/>`,
+  `<path d="M0 6V-5" stroke="#5aa03e" stroke-width="2.500"/><circle cy="-7" r="6" fill="#ffcf45"/><circle cy="-7" r="2.700" fill="#6d4423"/>`,
+] as const;
+function bed(index: number, state: PlayerView['plot']) {
+  const crop = sure(CROPS[index % CROPS.length]);
+  const content = {
+    fine:
+      `<path d="M2 12h74M-1 29h80" stroke="#643c20" stroke-width="5"/>` +
+      times(4, (i) => at(12 + i * 18, 11, 1, crop)) +
+      times(4, (i) => at(10 + i * 20, 29, 1, crop)),
+    ruined: at(18, 22, 0.75, hill) + at(56, 18, 0.8, hill) + at(38, 38, 0.95, hill),
+    /* Boarded up */
+    vacated: `<path d="M6 4l68 30M72 4L4 34" stroke="#d3b083" stroke-width="6" stroke-linecap="round"/>`,
+  }[state];
+  return `<path d="M4 0h70l8 38H-4z" fill="#7d4d2c"/><path d="M-4 38h86v4H-4z" fill="#5a341b"/>${content}`;
+}
+const fence = (width: number, y: number) =>
+  `<path d="M0 ${y}h${width}M0 ${y + 9}h${width}" stroke="var(--fence)" stroke-width="3"/>` +
+  `<path d="${times(Math.ceil(width / 15), (i) => `M${5 + i * 15} ${y + 15}v-20l3-4 3 4v20z`)}" fill="var(--fence)"/>`;
+
+/* Scattered, but always the same */
+const scatter = (i: number, factor: number) =>
+  Math.abs(Math.sin((i + 1) * factor) * 43758.5453) % 1;
+const stars = (n: number, width: number, height: number, seed = 0) =>
+  `<g class="stars" fill="#fff6d8">${times(
+    n,
+    (i) =>
+      `<circle cx="${Math.round(scatter(i + seed, 12.9898) * width)}" cy="${Math.round(scatter(i + seed, 78.233) * height)}" r="${i % 4 ? 1 : 1.8}" opacity="${i % 3 ? 0.6 : 0.95}"/>`,
+  )}</g>`;
+const cloud = (x: number, y: number) =>
+  `<path class="clouds" d="M${x} ${y}q6-10 15-4 10-5 14 4z" fill="#fff"/>`;
+const meadow = (width: number) =>
+  `<path d="M0 54h${width}v64H0z" fill="var(--grass)"/><path d="M0 54h${width}v6H0z" fill="var(--grass-shade)"/>`;
+
+/* A garden. The index makes each one look different. */
+export const plot = (index: number, state: PlayerView['plot']) =>
+  svg(
+    170,
+    112,
+    stars(9, 170, 30, index * 9) +
+      cloud(20 + ((index * 37) % 90), 16) +
+      `<path d="M0 46q40-20 88-6t82-6v30H0z" fill="var(--grass-far)"/>` +
+      fence(170, 40) +
+      meadow(170) +
+      `<path class="glow" d="M18 88l-8 24h38L34 88z" fill="#ffd75e" opacity=".22"/>` +
+      at(12, 86, 1.02, hut(index)) +
+      at(79, 64, 1, bed(index, state)) +
+      (state === 'ruined' ? at(44, 108, 0.6, hill) : ''),
+    'class="garden"',
+  );
+
+/* Only the hut, to recognise a plot in a list */
+export const hutIcon = (index: number) => svg(66, 62, at(6, 56, 0.95, hut(index)), 'class="hut"');
+
+/* What happened at night, above the news. The drawing says no more than the text.
+   On a phone only the middle is seen, so everything that matters is there. */
+export function newsArt(type: News['type'], index: number) {
+  const scene =
+    type === 'quiet'
+      ? times(11, (i) => at(-10 + i * 82, 88 + (i % 2) * 8, 0.95, hut(i)))
+      : at(273, 92, 1.25, hut(index)) +
+        at(371, 58, 1.3, bed(index, type === 'dug' ? 'ruined' : 'fine')) +
+        (type === 'dug'
+          ? at(521, 96, 1, hill) + at(569, 82, 0.7, hill) + at(563, 116, 0.9, hill)
+          : at(543, 100, 0.8, hill));
+  return svg(
+    860,
+    118,
+    cloud(120, 18) + cloud(501, 24) + cloud(700, 14) + fence(860, 42) + meadow(860) + scene,
+    'class="garden wide" preserveAspectRatio="xMidYMax slice"',
   );
 }
 
-export const mole = `<svg viewBox="0 0 200 130" aria-hidden="true">
-<path d="M10 125q22-62 90-62t90 62z" fill="#7a4a2b"/>
-<path d="M58 98q0-72 42-72t42 72z" fill="#3b3341"/>
-<path d="M80 74q20-17 40 0q-4 24-20 24t-20-24z" fill="#5a4f61"/>
-<ellipse cx="100" cy="68" rx="10" ry="7.5" fill="#f0899a"/><ellipse cx="97" cy="65.500" rx="3" ry="2" fill="#fbc4cc"/>
-<circle cx="84" cy="54" r="3.500" fill="#fffdf4"/><circle cx="116" cy="54" r="3.500" fill="#fffdf4"/><circle cx="85" cy="54" r="1.800"/><circle cx="117" cy="54" r="1.800"/>
-<path d="M95 82h10v8h-10z" fill="#fffdf4"/><path d="M100 82v8" stroke="#3b3341"/>
-<path d="M44 96q0-15 15-14t13 16zM156 96q0-15-15-14t-13 16z" fill="#f0899a"/>
-<path d="M49 88l-5 9m12-13l-3 12m12-11v12M151 88l5 9m-12-13l3 12m-12-11v12" stroke="#c75b70" stroke-width="2"/>
-<path d="M66 32q34-26 68 0l4 6q-38-12-76 0z" fill="#e0a030"/><path d="M78 27q0-23 22-23t22 23q-22-7-44 0z" fill="#f6c445"/><path d="M78 27q22-7 44 0v-6q-22-7-44 0z" fill="#c8553d"/>
-<path d="M22 125q10-30 35-29t43 29zM100 125q12-28 40-29t38 29z" fill="#94603b"/>
-</svg>`;
+/* The gardens that count for the moles, as molehills */
+export const score = (ruined: number, limit: number) =>
+  svg(
+    limit * 28,
+    24,
+    times(limit, (i) =>
+      i < ruined
+        ? at(14 + i * 28, 23, 0.55, hill)
+        : `<path d="M${2 + i * 28} 22q6-12 12-12t12 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3" opacity=".7"/>`,
+    ),
+    `class="hills" style="width:${limit * 28}px"`,
+  );
+export const hillIcon = svg(40, 22, at(20, 21, 0.8, hill), 'class="hill"');
 
-export const roleArt = {
-  mole,
-  neighbour: `<svg viewBox="0 0 200 130" aria-hidden="true"><rect x="38" y="8" width="124" height="106" rx="4" fill="#5b3420"/><rect x="47" y="17" width="106" height="88" fill="#ffe9a6"/><circle cx="100" cy="66" r="21" fill="#f0c4a0"/><path d="M76 64q-3-30 24-30t24 30q-10-17-24-17t-24 17z" fill="#d8d3dd"/><circle cx="100" cy="31" r="9" fill="#d8d3dd"/><path d="M72 105q4-20 28-20t28 20z" fill="#7a6a9b"/><circle cx="91" cy="65" r="8" fill="#38220f"/><circle cx="109" cy="65" r="8" fill="#38220f"/><circle cx="91" cy="65" r="4" fill="#9ed0dd"/><circle cx="109" cy="65" r="4" fill="#9ed0dd"/><path d="M47 17h34q-5 46-34 60zM153 17h-34q5 46 34 60z" fill="#c8553d"/><rect x="30" y="108" width="140" height="11" rx="3" fill="#94603b"/></svg>`,
-  warden: `<svg viewBox="0 0 200 130" aria-hidden="true"><path d="M112 60l84-32v72z" fill="#ffe9a6"/><path d="M42 126q3-38 38-38t38 38z" fill="#3d6a1e"/><circle cx="80" cy="62" r="25" fill="#f0c4a0"/><path d="M52 54q2-32 28-32t28 32z" fill="#2f5216"/><path d="M50 54q30-10 66 0l-2 6q-32-8-62 0z" fill="#21390f"/><circle cx="80" cy="38" r="5" fill="#f6c445"/><path d="M64 74q8-9 16-2 8-7 16 2-8 7-16 1-8 6-16-1z" fill="#5b3420"/><circle cx="72" cy="63" r="2.500"/><circle cx="89" cy="63" r="2.500"/><rect x="98" y="86" width="30" height="13" rx="3" fill="#38220f" transform="rotate(-20 113 92)"/><circle cx="104" cy="99" r="8" fill="#f0c4a0"/></svg>`,
-  gardener: `<svg viewBox="0 0 200 130" aria-hidden="true"><path d="M20 126q80-16 160 0z" fill="#8b5a35"/><path d="M50 62h56l6 52h-68z" fill="#4f7f8c"/><path d="M50 62h56l1 9h-58z" fill="#325762"/><path d="M108 88l38-34" stroke="#325762" stroke-width="10"/><path d="M136 44l22 20" stroke="#325762" stroke-width="9" stroke-linecap="round"/><path d="M52 66q-30 6-24 30t18 14M58 62q20-40 42 0" stroke="#325762" stroke-width="7" fill="none"/><path d="M152 72l3 9m6-15l6 9m-8 9l4 10m8-12l4 9" stroke="#6bb1c4" stroke-width="4" stroke-linecap="round"/><path d="M164 122v-16m0 6q-12-1-12-10 12 0 12 10zm0-3q1-10 13-10 0 10-13 10z" stroke="#4d8a36" stroke-width="3" fill="#7fb24a"/></svg>`,
+/* ---------- People, all of them 200 x 160 and cut off at the bottom ---------- */
+
+const straw =
+  `<ellipse cx="100" cy="46" rx="58" ry="13" fill="#d99a2b"/><path d="M42 46a58 13 0 0 0 116 0q-58 14-116 0z" fill="#b57816"/>` +
+  `<path d="M68 44q-2-36 32-36t32 36q-32 11-64 0z" fill="#f4c04a"/><path d="M100 8q34 0 32 36-9 4-20 5 6-26-12-41z" fill="#dda02c"/>` +
+  `<path d="M68 44q32 11 64 0l-1-11q-31 10-62 0z" fill="#c9503b"/>`;
+const eyes =
+  `<g class="eyes"><ellipse cx="78" cy="77" rx="9" ry="10" fill="#fffdf4"/><ellipse cx="122" cy="77" rx="9" ry="10" fill="#fffdf4"/>` +
+  `<circle cx="81" cy="79" r="4.600" fill="#1c1628"/><circle cx="125" cy="79" r="4.600" fill="#1c1628"/>` +
+  `<circle cx="79.500" cy="77" r="1.500" fill="#fff"/><circle cx="123.500" cy="77" r="1.500" fill="#fff"/></g>`;
+const body =
+  `<path d="M44 170C36 78 60 34 100 34s64 44 56 136z" fill="#463c5a"/><path d="M100 34c40 0 64 44 56 136h-34c16-54 10-114-22-136z" fill="#332b45"/>` +
+  `<path d="M50 118c0-42 16-72 40-78" stroke="#7a6d92" stroke-width="4" stroke-linecap="round" fill="none"/>` +
+  `<ellipse cx="100" cy="106" rx="37" ry="27" fill="#75688c"/><path d="M137 106a37 27 0 0 1-60 21c26 6 48-10 46-42a37 27 0 0 1 14 21z" fill="#5f5376"/>${eyes}` +
+  `<path d="M67 66q10-7 21 0M112 64q11-5 21 3" stroke="#1c1628" stroke-width="4" stroke-linecap="round" fill="none"/>` +
+  `<ellipse cx="100" cy="94" rx="15" ry="11" fill="#f2899b"/><path d="M115 94a15 11 0 0 1-26 7c10 2 18-4 17-16a15 11 0 0 1 9 9z" fill="#d76a80"/><ellipse cx="95" cy="90" rx="4.500" ry="3" fill="#ffd3da"/>` +
+  `<path d="M80 112q20 14 40 0" stroke="#2a2338" stroke-width="3.500" stroke-linecap="round" fill="none"/><path d="M93 118h14v11q-7 3-14 0z" fill="#fffdf4"/><path d="M100 118v12" stroke="#b9afc4" stroke-width="1.500"/>` +
+  `<path d="M58 100l-22-5m21 13l-23 3M142 100l22-5m-21 13l23 3" stroke="#a99dbb" stroke-width="2" stroke-linecap="round"/>${straw}`;
+const paw = (x: number, y: number, flip = 1) =>
+  `<g transform="translate(${x} ${y}) scale(${flip} 1)"><path d="M-19 14q-6-28 14-30t24 30z" fill="#f2899b"/><path d="M5-15q16 5 14 29H8q3-18-3-29z" fill="#d76a80"/>` +
+  `<path d="M-13 12l-4 11m11-11l-2 13m11-13l1 13m8-13l4 11" stroke="#fff3e0" stroke-width="5" stroke-linecap="round"/></g>`;
+const face = `<circle cx="100" cy="84" r="40" fill="#f3c7a2"/><path d="M100 44a40 40 0 0 1 0 80 52 52 0 0 0 0-80z" fill="#dfa67c"/>`;
+const smile = `<path d="M88 104q12 9 24 0" stroke="#7a3f26" stroke-width="3.500" stroke-linecap="round" fill="none"/>`;
+const shoulders = (light: string, dark: string) =>
+  `<path d="M34 160q4-42 66-42t66 42z" fill="${light}"/><path d="M118 119q44 5 48 41h-40q4-24-8-41z" fill="${dark}"/>`;
+
+export const roleArt: Record<Role, string> = {
+  mole: svg(200, 160, body + paw(56, 142) + paw(144, 142, -1)),
+  /* Behind her window, with binoculars */
+  neighbour: svg(
+    200,
+    160,
+    `<path d="M22 8h156v140H22z" fill="#6a4023"/><path d="M32 18h136v122H32z" fill="#ffe9a8"/>` +
+      `<circle cx="100" cy="36" r="16" fill="#cfc8d8"/>${shoulders('#8a77b5', '#6f5e9a')}${face}` +
+      `<path d="M58 84q-4-48 42-48t42 48q-16-26-42-26T58 84z" fill="#e4dfea"/><path d="M100 36q46 0 42 48-10-17-26-23 2-16-16-25z" fill="#c3bbd0"/>${smile}` +
+      `<path d="M76 78h48v10H76z" fill="#2b1a30"/><circle cx="80" cy="83" r="17" fill="#3b2844"/><circle cx="120" cy="83" r="17" fill="#2b1a30"/><circle cx="80" cy="83" r="10" fill="#9fdcec"/><circle cx="120" cy="83" r="10" fill="#9fdcec"/><path d="M74 80a8 8 0 0 1 7-5M114 80a8 8 0 0 1 7-5" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/>` +
+      `<path d="M32 18h38q-4 62-38 82z" fill="#d9604a"/><path d="M168 18h-38q4 62 38 82z" fill="#b34a37"/><path d="M12 140h176v14H12z" fill="#8a5732"/><path d="M12 150h176v10H12z" fill="#4a2c1a"/>`,
+  ),
+  /* With cap, moustache and torch */
+  warden: svg(
+    200,
+    160,
+    `<path d="M150 128l50-54v86h-36z" fill="#ffe9a8" opacity=".9"/>${shoulders('#4f823b', '#3c6a2d')}<path d="M88 118l12 18 12-18z" fill="#fffdf4"/>${face}${eyes}` +
+      `<path d="M66 66q12-7 24-1M112 65q12-5 22 2" stroke="#6b4a33" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="100" cy="92" r="8" fill="#d98f68"/>` +
+      `<path d="M66 106q10-15 34-7 24-8 34 7-14 7-34 0-20 7-34 0z" fill="#6b4a33"/><path d="M56 56q0-40 44-40t44 40z" fill="#3c6a2d"/><path d="M100 16q44 0 44 40h-26q2-26-18-40z" fill="#2c5020"/><path d="M50 56q50-14 100 0l-4 9q-46-11-92 0z" fill="#1f3a16"/><circle cx="100" cy="36" r="8" fill="#ffcf45"/>` +
+      `<path d="M122 126l28-10 8 22-28 10z" fill="#2b1a30"/><circle cx="130" cy="140" r="13" fill="#f3c7a2"/>`,
+  ),
+  /* With straw hat and watering can */
+  gardener: svg(
+    200,
+    160,
+    `${shoulders('#4f8c9e', '#3e7282')}<path d="M72 122v38M128 122v38" stroke="#2f5968" stroke-width="9"/>${face}${eyes}<circle cx="100" cy="92" r="7" fill="#d98f68"/>${smile}` +
+      `<circle cx="70" cy="98" r="6" fill="#e8956f" opacity=".6"/><circle cx="130" cy="98" r="6" fill="#d98060" opacity=".6"/>${straw}` +
+      `<path d="M120 132q14-24 30-2" stroke="#a8700f" stroke-width="6" fill="none"/><path d="M114 130h42l4 30h-50z" fill="#ffcf45"/><path d="M142 130h14l4 30h-18z" fill="#dda02c"/><path d="M156 148l24-28" stroke="#dda02c" stroke-width="8"/><path d="M172 112l18 15" stroke="#a8700f" stroke-width="7" stroke-linecap="round"/>` +
+      `<path d="M190 134l2 7m-9-4l2 8m-11-10l2 8" stroke="#9fdcec" stroke-width="4" stroke-linecap="round"/>`,
+  ),
 };
+
+/* ---------- Wide scenes, of which only the middle is seen on a phone ---------- */
+
+const wide = 'preserveAspectRatio="xMidYMax slice"';
+export const startScene = svg(
+  1600,
+  420,
+  `<defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#101c4a"/><stop offset=".45" stop-color="#33458f"/><stop offset=".72" stop-color="#e58f7c"/></linearGradient></defs>` +
+    `<path d="M0 0h1600v420H0z" fill="url(#dusk)"/>${stars(60, 600, 190)}${at(980, 0, 1, stars(60, 620, 190, 60))}` +
+    `<circle cx="945" cy="64" r="52" fill="#ffe9a8" opacity=".16"/><circle cx="945" cy="64" r="38" fill="#ffe9a8"/><path d="M945 26a38 38 0 0 1 0 76 46 46 0 0 0 0-76z" fill="#efcf7c"/><circle cx="932" cy="54" r="6" fill="#efcf7c"/><circle cx="940" cy="78" r="4" fill="#efcf7c"/>` +
+    `<path d="M0 250q160-50 330-14t300 22 260-22 300 6 410-14v192H0z" fill="#7a6aa6"/><path d="M0 286q220-36 430-8t400-4 380 0 390-10v156H0z" fill="#3f5580"/>` +
+    [
+      [60, 5],
+      [200, 2],
+      [330, 7],
+      [470, 4],
+      [1090, 5],
+      [1230, 1],
+      [1370, 6],
+      [1490, 3],
+    ]
+      .map(([x, i]) => at(sure(x), 306, 1, hut(sure(i))))
+      .join('') +
+    at(623, 312, 1.15, hut(1)) +
+    at(705, 300, 0.8, hut(3)) +
+    at(853, 298, 0.8, hut(2)) +
+    at(911, 308, 1.2, hut(0)) +
+    `<path d="M0 312q400-14 800 0t800-4v112H0z" fill="#2b5a4c"/>${fence(1600, 318)}<path d="M0 340q400-14 800 0t800-4v84H0z" fill="#3b7550"/>` +
+    `<g class="rising">${at(691, 212, 1.09, body)}</g>` +
+    `<path d="M645 420q30-74 84-70 34 10 72 6 40 4 76-6 54 2 82 70z" fill="#8a5732"/><path d="M801 356q40 4 76-6 54 2 82 70h-84q-14-46-74-64z" fill="#6a4023"/>` +
+    `<path d="M0 394q200-12 400 0t405-6 395 6 400-4v31H0z" fill="var(--ground)"/>${paw(741, 362)}${paw(859, 362, -1)}`,
+  wide,
+);
+export const changelogScene = svg(
+  1600,
+  190,
+  `${stars(110, 1600, 120)}<path d="M0 142q200-30 400-8t400 0 400-6 400 0v70H0z" fill="var(--grass-far)"/>` +
+    fence(1600, 146) +
+    at(905, 164, 1.1, hut(2)) +
+    `<path d="M0 162q400-10 800 0t800-2v30H0z" fill="var(--ground)"/>`,
+  wide,
+);

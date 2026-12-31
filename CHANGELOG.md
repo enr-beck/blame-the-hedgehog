@@ -2,6 +2,17 @@
 
 What players notice in Mole, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.1] - 2026-12-31 04:05 UTC - A night at the allotments
+
+### Added
+
+- The moon shows how much time is left at night, the sun by day. ([#1](https://github.com/enr-beck/maulwurf/pull/1))
+- A picture shows what happened to the garden last night, and the statements show whose plot they are about. ([#1](https://github.com/enr-beck/maulwurf/pull/1))
+
+### Changed
+
+- The start screen, “What’s new?” and the whole round are drawn anew, and so are all roles. ([#1](https://github.com/enr-beck/maulwurf/pull/1))
+
 ## [0.1.0] - 2026-12-31 00:14 UTC - The first version
 
 ### Added

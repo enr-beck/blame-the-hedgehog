@@ -19,7 +19,7 @@ for (const { file, size, part, radius } of ICONS) {
   await page.setContent(`<!doctype html><style>
     html { background: none; }
     body { margin: 0; height: 100vh; display: grid; place-items: center;
-      background: #a5c86a; border-radius: ${radius * 100}%; }
+      background: linear-gradient(#26387c, #e58f7c); border-radius: ${radius * 100}%; }
     svg { width: ${part * 100}%; }
   </style>${drawing}`);
   const target = path.join(import.meta.dirname, '../public/icons', file);

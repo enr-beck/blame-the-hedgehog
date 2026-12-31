@@ -1,6 +1,7 @@
 /* "What's new?": the versions from the changelog, page by page and grouped by day. */
 import german from '../CHANGELOG.de.md?raw';
 import english from '../CHANGELOG.md?raw';
+import { changelogScene, hillIcon } from './art.ts';
 import {
   entryHtml,
   type Kind,
@@ -30,6 +31,8 @@ let page = 0;
 let fresh = new Set<string>();
 
 if (!seenVersion()) markRead(CHANGELOGS.en);
+
+$('changelog-scene').innerHTML = changelogScene;
 
 /* The button on the start screen */
 export function drawUnread() {
@@ -61,11 +64,11 @@ function versionHtml({ version, time, title, groups }: Version, open: boolean) {
       `<h5 class="${kind}">${icon(kind)}${name}</h5><ul>${entries.map((x) => `<li>${entryHtml(x)}</li>`).join('')}</ul>`,
   );
   return (
-    `<details lang="${source()}" class="${isFresh ? 'fresh' : ''}" ${open ? 'open' : ''}>` +
+    `<div class="step">${hillIcon}<details lang="${source()}" class="${isFresh ? 'fresh' : ''}" ${open ? 'open' : ''}>` +
     `<summary><div><h4>${entryHtml(title)}</h4><p>` +
     (isFresh ? `<b lang="${language}">${texts.changelog.unread}</b>` : '') +
     `<time datetime="${time}">${timeOf(new Date(time))}</time><span>${version}</span><span class="kinds">${icons}</span></p></div></summary>` +
-    `<div>${lists.join('')}</div></details>`
+    `<div>${lists.join('')}</div></details></div>`
   );
 }
 

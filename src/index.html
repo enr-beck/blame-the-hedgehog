@@ -10,7 +10,7 @@
     />
     <!-- vite.config.ts fills in the version -->
     <meta name="version" content="" />
-    <meta name="theme-color" content="#cfe0a8" />
+    <meta name="theme-color" content="#101c4a" />
     <!-- src/i18n.ts switches to the manifest of the chosen language -->
     <link rel="manifest" id="manifest" href="./manifest.en.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -28,9 +28,11 @@
     </div>
 
     <main id="start" class="start">
-      <div id="hero" class="hero"></div>
-      <h1 data-t="title"></h1>
-      <p class="lead" data-t="subtitle"></p>
+      <div id="hero" class="scene"></div>
+      <div class="title">
+        <h1 data-t="title"></h1>
+        <p class="lead" data-t="subtitle"></p>
+      </div>
       <div class="sheet">
         <p id="notice" class="notice" role="alert" hidden></p>
         <button type="button" id="rejoin" hidden></button>
@@ -73,6 +75,7 @@
     <p id="spoken" class="unseen" aria-live="polite"></p>
 
     <main id="changelog" hidden>
+      <div id="changelog-scene" class="scene"></div>
       <button type="button" id="changelog-back" data-t="changelog.back"></button>
       <h2 data-t="changelog.title"></h2>
       <div id="versions"></div>
