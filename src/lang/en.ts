@@ -99,6 +99,17 @@ const en: Texts = {
   noSpecialRoles: 'None, only moles and gardeners.',
   rolesHint: (n) =>
     `In your round there are at most ${n} of them. If more are chosen, they are drawn by lot.`,
+  tooManyRoles: (chosen, places, people) =>
+    `${chosen} roles chosen, but with ${people} people only ${places} of them are in the game. They are drawn by lot.`,
+  neighbourStays: 'The neighbour is certainly there.',
+  difficulty: (people) => `For the colony with ${people} people:`,
+  levels: {
+    easy: 'easy',
+    medium: 'balanced',
+    hard: 'hard',
+    veryHard: 'very hard',
+  },
+  difficultyHint: 'Estimated from games between computer players.',
   optional: {
     neighbour: 'One is certainly there, maybe two.',
     warden: 'Maybe there is one.',

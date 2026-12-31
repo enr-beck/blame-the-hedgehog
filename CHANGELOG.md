@@ -2,6 +2,13 @@
 
 What players notice in Blame the Hedgehog, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.7] - 2026-12-31 16:57 UTC - How hard will it be?
+
+### Added
+
+- The lobby shows how hard the chosen roles and the number of people make it for the colony. ([#13](https://github.com/enr-beck/blame-the-hedgehog/pull/13))
+- If more roles are chosen than can be in the game, it now says how many of them are drawn. ([#13](https://github.com/enr-beck/blame-the-hedgehog/pull/13))
+
 ## [0.1.6] - 2026-12-31 16:33 UTC - Rules at hand
 
 ### Added

@@ -1,49 +1,86 @@
 /* Lets bots play many games against each other: npm run simulate. Only a rough check of the balance,
-   because bots do not talk. */
+   because bots do not talk. With "-- --save", the results go into src/chances.ts for the lobby. */
+import { writeFileSync } from 'node:fs';
+import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { botClaim, botPick, botVote } from '../server/bots.ts';
 import { Game } from '../server/game.ts';
-import { MAX_PLAYERS, MIN_PLAYERS, type OptionalRole } from '../src/messages.ts';
+import { chanceKey } from '../src/difficulty.ts';
+import { MAX_PLAYERS, MIN_PLAYERS, OPTIONAL_ROLES, type OptionalRole } from '../src/messages.ts';
 
-const GAMES = 400;
-const CHOICES: OptionalRole[][] = [
-  ['neighbour', 'warden'],
-  ['neighbour', 'warden', 'thief'],
-  ['neighbour'],
-  ['neighbour', 'warden', 'beekeeper'],
-  ['neighbour', 'warden', 'thief', 'beekeeper'],
-  ['neighbour', 'thief'],
-  ['warden'],
-  [],
-];
-for (const roles of CHOICES)
-  for (let count = MIN_PLAYERS; count <= MAX_PLAYERS; count++) {
-    let colony = 0;
-    let nights = 0;
-    let thief = 0;
-    for (let i = 0; i < GAMES; i++) {
-      const game = new Game();
-      game.roles = new Set(roles);
-      for (let p = 0; p < count; p++) game.add(`Bot ${p}`, true);
-      game.start();
-      while (game.phase !== 'over') {
-        const { phase } = game;
-        const order = [...game.players].sort(() => Math.random() - 0.5);
-        for (const { id } of order) {
-          if (phase === 'night') game.pick(id, botPick(game.view(id, 'TEST')));
-          if (phase === 'claims') game.claim(id, botClaim(game.view(id, 'TEST')));
-          if (phase === 'meeting') game.vote(id, botVote(game.view(id, 'TEST')));
-        }
-        if (game.phase !== phase) continue;
-        for (const player of order) player.ready = true;
-        game.tick();
+const GAMES = 1000;
+/* Every choice that the lobby allows: the thief needs the neighbour */
+const CHOICES = Array.from({ length: 2 ** OPTIONAL_ROLES.length }, (_, bits) =>
+  OPTIONAL_ROLES.filter((_, i) => bits & (1 << i)),
+).filter((roles) => !roles.includes('thief') || roles.includes('neighbour'));
+const COUNTS = Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => MIN_PLAYERS + i);
+
+interface Result {
+  colony: number;
+  thief: number;
+  nights: number;
+}
+
+function play(roles: OptionalRole[], count: number): Result {
+  let colony = 0;
+  let nights = 0;
+  let thief = 0;
+  for (let i = 0; i < GAMES; i++) {
+    const game = new Game();
+    game.roles = new Set(roles);
+    for (let p = 0; p < count; p++) game.add(`Bot ${p}`, true);
+    game.start();
+    while (game.phase !== 'over') {
+      const { phase } = game;
+      const order = [...game.players].sort(() => Math.random() - 0.5);
+      for (const { id } of order) {
+        if (phase === 'night') game.pick(id, botPick(game.view(id, 'TEST')));
+        if (phase === 'claims') game.claim(id, botClaim(game.view(id, 'TEST')));
+        if (phase === 'meeting') game.vote(id, botVote(game.view(id, 'TEST')));
       }
-      if (game.winner === 'colony') colony++;
-      if (game.view(1, 'TEST').thiefWon) thief++;
-      nights += game.nights.length;
+      if (game.phase !== phase) continue;
+      for (const player of order) player.ready = true;
+      game.tick();
     }
-    console.log(
-      `${roles.join(' + ') || 'only gardeners'}, ${count} players: colony wins ${Math.round((100 * colony) / GAMES)} %, ` +
-        `${(nights / GAMES).toFixed(1)} nights` +
-        (roles.includes('thief') ? `, thief wins ${Math.round((100 * thief) / GAMES)} %` : ''),
+    if (game.winner === 'colony') colony++;
+    if (game.view(1, 'TEST').thiefWon) thief++;
+    nights += game.nights.length;
+  }
+  const percent = (n: number) => Math.round((100 * n) / GAMES);
+  return { colony: percent(colony), thief: percent(thief), nights: nights / GAMES };
+}
+
+if (isMainThread) {
+  /* One thread for each number of players, otherwise it takes minutes */
+  const columns = await Promise.all(
+    COUNTS.map(
+      (count) =>
+        new Promise<Result[]>((done, fail) => {
+          const worker = new Worker(new URL(import.meta.url), { workerData: count });
+          worker.once('message', done);
+          worker.once('error', fail);
+        }),
+    ),
+  );
+  const chances: Record<string, number[]> = {};
+  for (const [i, roles] of CHOICES.entries()) {
+    const results = columns.map((column) => column[i]!);
+    chances[chanceKey(roles)] = results.map((r) => r.colony);
+    console.log(roles.join(' + ') || 'only gardeners');
+    for (const [j, { colony, thief, nights }] of results.entries())
+      console.log(
+        `  ${COUNTS[j]} players: colony wins ${colony} %, ${nights.toFixed(1)} nights` +
+          (roles.includes('thief') ? `, thief wins ${thief} %` : ''),
+      );
+  }
+  if (process.argv.includes('--save')) {
+    const lines = Object.entries(chances).map(
+      ([key, values]) => `  ${key.includes('+') ? `'${key}'` : key}: [${values.join(', ')}],\n`,
+    );
+    writeFileSync(
+      new URL('../src/chances.ts', import.meta.url),
+      '/* How many percent of the games the colony of bots wins, with 4 to 8 people. Generated by\n' +
+        '   npm run simulate -- --save */\n' +
+        `export const CHANCES: Record<string, number[]> = {\n${lines.join('')}};\n`,
     );
   }
+} else parentPort!.postMessage(CHOICES.map((roles) => play(roles, workerData as number)));

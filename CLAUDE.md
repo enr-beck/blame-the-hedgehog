@@ -26,7 +26,7 @@ This also applies to Claude sessions: use such a name instead of a preassigned o
 
 - **Secrets:** only the server knows them. Whatever a device gets is decided in `view` in `server/game.ts`. When a field is added there, `tests/game.ts` must know it and check who may see it.
 - Bots only decide from their own `View`, never from the game itself.
-- Rules go into `server/game.ts`, without texts. After changing them or their numbers, run `npm run simulate`.
+- Rules go into `server/game.ts`, without texts. After changing them, their numbers or the bots, run `npm run simulate -- --save`, because the lobby shows the difficulty from it.
 - `src/` is the root for Vite, `public/` is copied into the build unchanged, `dist/` and `dist-server/` are generated.
 - All paths in the build must stay relative.
 - No scripts within a page, the server blocks them (`deploy/setup.sh`).
