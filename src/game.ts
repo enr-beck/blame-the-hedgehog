@@ -111,7 +111,13 @@ export function enter(seat: { code?: string; key: string; name: string }) {
 /* ---------- Pieces ---------- */
 
 const escape = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const nameOf = (v: View, id: number) => escape(v.players.find((p) => p.id === id)?.name ?? '?');
+/* In the colour of the house, so that everyone is easy to find in a text */
+const who = (p: Pick<PlayerView, 'name' | 'garden'>) =>
+  `<b class="who" data-colour="${p.garden.colour}">${escape(p.name)}</b>`;
+const nameOf = (v: View, id: number) => {
+  const player = v.players.find((p) => p.id === id);
+  return player ? who(player) : '?';
+};
 const gardenOf = (v: View, id: number) => v.players.find((p) => p.id === id)?.garden ?? PLAIN;
 const mine = (v: View) => sure(v.players.find((p) => p.id === v.me));
 const button = (action: string, label: string, more = '') =>
@@ -165,7 +171,7 @@ function colony(
     const isChosen = chosen === p.id;
     const content =
       plot(p.garden, p.plot, hasThief(v) && !gnomeGone(v, p.id)) +
-      `<span class="name">${escape(p.name)}${p.id === v.me ? ` <small>(${t.you})</small>` : ''}</span>` +
+      `<span class="name">${who(p)}${p.id === v.me ? ` <small>(${t.you})</small>` : ''}</span>` +
       `<span class="marks">${all.map((x) => `<small>${x}</small>`).join('')}</span>`;
     return `<li>${
       action
@@ -183,9 +189,7 @@ function waiting(v: View) {
   );
   if (!missing.length) return '';
   return `<p class="waiting">${
-    missing.length > 3
-      ? t.waitingForMany(missing.length)
-      : t.waitingFor(missing.map((p) => escape(p.name)))
+    missing.length > 3 ? t.waitingForMany(missing.length) : t.waitingFor(missing.map(who))
   }</p>`;
 }
 
@@ -195,7 +199,7 @@ const roleCard = (v: View) => {
   const mate = role === 'mole' && v.players.find((p) => p.role === 'mole' && p.id !== v.me);
   return (
     `<div class="role-art">${roleArt[role]}</div><h2>${t.roles[role]}</h2><p>${t.roleTexts[role]}</p>` +
-    (mate ? `<p>${t.mate(escape(mate.name))}</p>` : '')
+    (mate ? `<p>${t.mate(who(mate))}</p>` : '')
   );
 };
 
@@ -249,7 +253,7 @@ function statements(v: View, { claims, news, gnome, bees, liars }: Day) {
         .filter((x) => plotOf(x.claim) === place)
         .map(
           (x) =>
-            `<li><b>${nameOf(v, x.player)}</b> ${statementText(v, x.claim)}${liars?.includes(x.player) ? ` <em>${t.lied}</em>` : ''}</li>`,
+            `<li>${nameOf(v, x.player)} ${statementText(v, x.claim)}${liars?.includes(x.player) ? ` <em>${t.lied}</em>` : ''}</li>`,
         );
       const counted = bees.find((x) => x.plot === place);
       const loudly = place !== null && place === loud;
@@ -312,7 +316,7 @@ function lobby(v: View) {
   const people = v.players.map((p) => {
     const ready = p.ready && p.id !== v.host ? ` <small class="ready">✓ ${t.isReady}</small>` : '';
     const content = (mark: string) =>
-      `${plot(p.garden, 'fine')}<span class="name">${escape(p.name)} <small>${mark}</small>${ready}</span>`;
+      `${plot(p.garden, 'fine')}<span class="name">${who(p)} <small>${mark}</small>${ready}</span>`;
     if (p.id === v.me)
       return `<li class="own">${button('design', `${content(t.you)}${pencil}${t.garden.design}`)}</li>`;
     return (
@@ -509,13 +513,13 @@ function claimForm(v: View) {
   const acts = (['watered', 'watched', 'guarded', 'stole', 'bees', 'home'] as const)
     .filter((x) => needs[x] === null || v.roles.includes(needs[x]))
     .map((x) => chip('draftType', x, t.acts[x], x === type));
-  const plots = v.players.map((p) => chip('draftPlot', p.id, escape(p.name), p.id === plot));
+  const plots = v.players.map((p) => chip('draftPlot', p.id, who(p), p.id === plot));
   const answers =
     type === 'watered'
       ? [chip('draftAnswer', 0, t.heardSomebody, answer === 0)]
       : v.players
           .filter((p) => p.id !== v.me)
-          .map((p) => chip('draftAnswer', p.id, escape(p.name), p.id === answer));
+          .map((p) => chip('draftAnswer', p.id, who(p), p.id === answer));
   return (
     chips(t.iDid, acts) +
     (type && type !== 'home' ? chips(t.where, plots) : '') +
@@ -566,9 +570,7 @@ function meetingScreen(v: View) {
   const votesFor = (id: number | null) => v.players.filter((p) => p.vote === id);
   const voters = (id: number | null) => {
     const list = votesFor(id);
-    return list.length
-      ? `${t.votesFor(list.length)}: ${list.map((p) => escape(p.name)).join(', ')}`
-      : '';
+    return list.length ? `${t.votesFor(list.length)}: ${list.map(who).join(', ')}` : '';
   };
   const nobody = voters(null);
   return (
@@ -608,14 +610,16 @@ const verdictScreen = (v: View) => {
 
 function overScreen(v: View) {
   const winner = sure(v.winner);
-  const thief = escape(v.players.find((p) => p.role === 'thief')?.name ?? '');
+  const thief = v.players.find((p) => p.role === 'thief');
   const people = v.players.map(
     (p) =>
-      `<li class="${p.role === 'mole' ? 'is-mole' : ''}">${plot(p.garden, p.plot)}<span class="name">${escape(p.name)} <small>${t.roles[sure(p.role)]}</small></span></li>`,
+      `<li class="${p.role === 'mole' ? 'is-mole' : ''}">${plot(p.garden, p.plot)}<span class="name">${who(p)} <small>${t.roles[sure(p.role)]}</small></span></li>`,
   );
   return (
     `<div class="over"><div class="hero">${winner === 'moles' ? roleArt.mole : roleArt.gardener}</div><h1>${t.won[winner]}</h1><p class="lead">${t.wonText[winner]}</p>` +
-    (v.thiefWon === null ? '' : `<p class="lead">${t.thiefEnd(thief, v.thiefWon)}</p>`) +
+    (v.thiefWon === null || !thief
+      ? ''
+      : `<p class="lead">${t.thiefEnd(who(thief), v.thiefWon)}</p>`) +
     `<section class="sheet"><h2>${t.whoWasWho}</h2><ul class="people">${people.join('')}</ul></section>` +
     (v.host === v.me
       ? button('again', t.again, 'class="go"')

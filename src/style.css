@@ -390,6 +390,54 @@ summary {
   }
 }
 
+/* Names have the colour of the house, once for paper and once for the dark. The real colours of the houses
+   are too pale to read, and white is grey on paper. tests/check.ts checks the contrast. */
+[data-colour='red'] {
+  --on-paper: #c4201a;
+  --in-the-dark: #ff9583;
+}
+[data-colour='blue'] {
+  --on-paper: #1a5fb4;
+  --in-the-dark: #7cc4ff;
+}
+[data-colour='yellow'] {
+  --on-paper: #865e00;
+  --in-the-dark: #ffd94a;
+}
+[data-colour='purple'] {
+  --on-paper: #6b2fa8;
+  --in-the-dark: #cdaeff;
+}
+[data-colour='green'] {
+  --on-paper: #1f7030;
+  --in-the-dark: #8fe08a;
+}
+[data-colour='pink'] {
+  --on-paper: #c2187a;
+  --in-the-dark: #ff9fd6;
+}
+[data-colour='brown'] {
+  --on-paper: #6b3a1c;
+  --in-the-dark: #dcb48c;
+}
+[data-colour='white'] {
+  --on-paper: #5c6672;
+  --in-the-dark: #ffffff;
+}
+.who {
+  overflow-wrap: anywhere;
+}
+:is(.sheet, .colony) .who {
+  color: var(--on-paper);
+}
+body:is([data-phase='roles'], [data-phase='night']) :is(.colony, .waiting) .who {
+  color: var(--in-the-dark);
+}
+/* On the yellow of what is chosen, not every colour can be read */
+body [aria-pressed='true'] .who.who {
+  color: inherit;
+}
+
 /* Gardens */
 .garden {
   background: linear-gradient(var(--garden-top), var(--garden-low) 45%);
@@ -576,7 +624,7 @@ svg.icon {
   color: var(--ready);
   white-space: nowrap;
 }
-.is-mole .name {
+.is-mole small {
   color: var(--bad);
 }
 .options {
@@ -843,7 +891,7 @@ main > section > .hint {
   padding: 10px 0;
   border-top: 2px dashed var(--line);
 }
-.protocol .statements li {
+.protocol :is(.statements, .votes) li {
   display: block;
 }
 .statements em {
