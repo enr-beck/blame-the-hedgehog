@@ -54,7 +54,7 @@ To try it alone, open a round and add at least three computer players.
 | `npm run icons` | Draws the app icons again from `scripts/icon.svg` |
 | `npm run format` | Formats the code |
 
-Every push is checked. Publishing is started by hand, see [Publishing](#publishing). The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.md).
+Every push is checked, and every merge to `main` is published, see [Publishing](#publishing). The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.md).
 
 | File | Content |
 |---|---|
@@ -83,7 +83,7 @@ Every push is checked. Publishing is started by hand, see [Publishing](#publishi
 
 ## Publishing
 
-The game needs its own server, GitHub Pages cannot run it. The game server keeps rounds only in memory and writes no log, so **every update ends all rounds that are being played**. That is why nothing is published by a push, only by hand: Actions → CI → Run workflow, on `main`.
+The game needs its own server, GitHub Pages cannot run it. The game server keeps rounds only in memory and writes no log, so **every update ends all rounds that are being played**. Every merge to `main` is published once the checks pass, except when only Markdown files other than the changelogs change. By hand: Actions → CI → Run workflow, on `main`.
 
 The game then runs at <https://blame-the-hedgehog.softcapgames.com/>, behind the Caddy of [quadrant-reign](https://github.com/enr-beck/quadrant-reign). Setting it up, once:
 

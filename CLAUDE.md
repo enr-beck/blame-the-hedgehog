@@ -14,7 +14,7 @@ Always a prefix and a descriptive English name in kebab-case: `<prefix>/<what-it
 - `docs/` for documentation only
 - `chore/` for dependencies, build and CI
 
-This also applies to Claude sessions: use such a name instead of a preassigned one like `claude/project-thread-…`. Never commit directly to `main`: it is what gets published. Publishing is started by hand and ends all rounds that are being played, so only do it when asked.
+This also applies to Claude sessions: use such a name instead of a preassigned one like `claude/project-thread-…`. Never commit directly to `main`: every push there is published once the checks pass, and that ends all rounds that are being played. So only merge when asked.
 
 ## Language
 
