@@ -1,8 +1,8 @@
 name: CI
 
-# Checks every push, except those that only change Markdown files other than the changelogs. Publishing is
-# started by hand (Actions → CI → Run workflow, on main), because it ends all rounds that are being played. It
-# publishes exactly the build that was checked, see "Publishing" in README.md, and takes these settings
+# Checks every push, except those that only change Markdown files other than the changelogs. On main,
+# the game is then published, which ends all rounds that are being played. Run workflow on main does the same by
+# hand. It publishes exactly the build that was checked, see "Publishing" in README.md, and takes these settings
 # (Settings → Secrets and variables → Actions). Without GAME_HOST, the game is only checked.
 #   variable GAME_HOST         address of the server
 #   secret   GAME_SSH_KEY      private key of the user deploy-blame-the-hedgehog
@@ -88,20 +88,20 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       - name: Save build for the server
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.GAME_HOST != ''
+        if: github.ref == 'refs/heads/main' && vars.GAME_HOST != ''
         run: |
           echo "$GITHUB_SHA" > dist/version.txt
           cp -r dist-server dist/server
           tar -czf release.tgz -C dist .
       - uses: actions/upload-artifact@v7
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.GAME_HOST != ''
+        if: github.ref == 'refs/heads/main' && vars.GAME_HOST != ''
         with:
           name: release
           path: release.tgz
           retention-days: 1
 
   server:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.GAME_HOST != ''
+    if: github.ref == 'refs/heads/main' && vars.GAME_HOST != ''
     needs: [check, browser]
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -8,7 +8,7 @@ A party game about lying for four to eight friends who talk to each other anyway
 
 - **Nobody drops out:** the first vote only bans for one night, so that nobody has to watch for long.
 - **Statements at the same time:** a mole has to lie without knowing who will contradict it. That gives everyone something to talk about.
-- **Rounds only in memory:** no database and hardly any personal data. The price is that an update ends all rounds, so publishing is started by hand.
+- **Rounds only in memory:** no database and hardly any personal data. The price is that an update ends all rounds. Every merge to `main` is published anyway, so that the game and its page on the website are always up to date.
 - **Name:** *Der Igel war’s* and *Blame the Hedgehog* since 2026-12-31. The first name, *Maulwurf* and *Mole*, was already taken by similar party games. The hedgehog is the excuse everybody uses. The repository is still called `maulwurf`.
 - **Own server only:** GitHub Pages cannot run the game server.
 
