@@ -2,12 +2,13 @@
 
 What players notice in Blame the Hedgehog, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
-## [0.1.8] - 2026-12-31 17:32 UTC - More room in the lobby
+## [0.1.8] - 2026-12-31 17:48 UTC - More room in the lobby
 
 ### Changed
 
 - On wide screens, the lobby and the start screen use two columns, so that you hardly need to scroll. ([#15](https://github.com/enr-beck/blame-the-hedgehog/pull/15))
-- In the lobby, the button for adding computer players is now above the list and stays in its place. ([#15](https://github.com/enr-beck/blame-the-hedgehog/pull/15))
+- In the lobby, you now choose how many places there are. Computer players take whatever is still free at the start. ([#15](https://github.com/enr-beck/blame-the-hedgehog/pull/15))
+- During the round, every plot shows whether it belongs to a computer player. ([#15](https://github.com/enr-beck/blame-the-hedgehog/pull/15))
 
 ## [0.1.7] - 2026-12-31 16:57 UTC - How hard will it be?
 

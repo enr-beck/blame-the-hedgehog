@@ -38,6 +38,7 @@ const round = (phase: View['phase'], role: Role, more: Partial<View> = {}): View
   me: 0,
   host: 0,
   minutes: 4,
+  size: NAMES.length,
   players: NAMES.map((_, id) => player(id, id ? {} : { role })),
   night: 1,
   left: 45_000,

@@ -88,6 +88,8 @@ export interface View {
   me: number;
   host: number;
   minutes: Minutes;
+  /* How many play. Computer players take the places that are still free at the start. */
+  size: number;
   players: PlayerView[];
   /* The current night, counted from 1 */
   night: number;
@@ -121,11 +123,12 @@ export type ClientMessage =
   | { type: 'join'; code: string; key: string; name: string }
   | { type: 'remove'; id: number }
   | { type: 'minutes'; minutes: Minutes }
+  | { type: 'size'; size: number }
   | { type: 'role'; role: OptionalRole; on: boolean }
   | { type: 'pick'; id: number | null }
   | { type: 'vote'; id: number | null }
   | { type: 'claim'; claim: Claim | null }
-  | { type: 'addBot' | 'start' | 'ready' | 'again' | 'leave' };
+  | { type: 'start' | 'ready' | 'again' | 'leave' };
 export const PROBLEMS = [
   'unknown',
   'full',
@@ -171,7 +174,7 @@ function readClaim(x: unknown): Claim | null | undefined {
 export function readClientMessage(text: string): ClientMessage | undefined {
   const x = parse(text);
   if (!isRecord(x)) return;
-  const { type, code, key, id, minutes } = x;
+  const { type, code, key, id, minutes, size } = x;
   switch (type) {
     case 'create':
     case 'join': {
@@ -196,11 +199,12 @@ export function readClientMessage(text: string): ClientMessage | undefined {
       const known = MINUTES.find((m) => m === minutes);
       return known && { type, minutes: known };
     }
+    case 'size':
+      return isId(size) && size >= MIN_PLAYERS && size <= MAX_PLAYERS ? { type, size } : undefined;
     case 'role': {
       const role = OPTIONAL_ROLES.find((r) => r === x.role);
       return role && typeof x.on === 'boolean' ? { type, role, on: x.on } : undefined;
     }
-    case 'addBot':
     case 'start':
     case 'ready':
     case 'again':

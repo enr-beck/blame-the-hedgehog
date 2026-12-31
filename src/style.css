@@ -455,10 +455,6 @@ body:is(
   flex: none;
   border-radius: 10px;
 }
-.adding {
-  display: grid;
-  gap: 8px;
-}
 .people .name {
   flex: 1;
   font-weight: 600;

@@ -93,8 +93,12 @@ const de = {
   invite: 'Einladung kopieren',
   copied: 'Kopiert',
   inviteText: (link: string) => `Komm in unsere Kleingartenkolonie: ${link}`,
-  addBot: 'Computerspieler dazu',
-  botNote: 'Computerspieler stimmen ab, reden aber nicht. Gut zum Ausprobieren.',
+  size: 'Plätze',
+  freePlaces: (n: number) =>
+    n === 1
+      ? 'Noch 1 Platz frei. Beim Start übernimmt ihn der Computer.'
+      : `Noch ${n} Plätze frei. Beim Start übernimmt sie der Computer.`,
+  botNote: 'Computerspieler stimmen ab, reden aber nicht.',
   bot: 'Computer',
   remove: (name: string) => `${name} entfernen`,
   meetingLength: 'Vereinstreffen',
@@ -124,7 +128,6 @@ const de = {
   } satisfies Record<OptionalRole, string>,
   possibleRoles: (names: string[]) => `In dieser Runde möglich: ${and(names)}.`,
   begin: 'Spiel beginnen',
-  tooFew: (n: number) => (n === 1 ? 'Es fehlt noch 1 Person.' : `Es fehlen noch ${n} Leute.`),
   waitForHost: (name: string) => `${name} beginnt das Spiel.`,
   leave: 'Runde verlassen',
   you: 'du',

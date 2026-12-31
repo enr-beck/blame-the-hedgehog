@@ -19,7 +19,8 @@ It is available in English and German and starts in the preferred language of yo
 | Gnome thief (one or none)                    | Steals the garden gnome of a plot. Belongs to the colony                      |
 | Gardener (everyone else)                     | Waters a plot and hears whether somebody else is there                        |
 
-- Whoever opens the round chooses the special roles: neighbour, warden, gnome thief and beekeeper, at first only the first two. The thief needs the neighbour, otherwise nobody could recognise them.
+- Whoever opens the round chooses how many play, from four to eight. Computer players take the places that are still free at the start.
+- They also choose the special roles: neighbour, warden, gnome thief and beekeeper, at first only the first two. The thief needs the neighbour, otherwise nobody could recognise them.
 - Nobody knows which of the chosen roles are in the game, except that there is always a neighbour. There is room for 2 special roles, 3 with five people or more and 4 with seven or more. Thief and beekeeper are there if there is room for all chosen ones, otherwise they are drawn. Otherwise it would be enough to count who claims to have which one.
 - Every night a hedgehog rustles at a random plot. Gardeners take it for a person, so hearing somebody is no proof.
 - In the morning everyone learns which plot was wrecked, or whether the warden chased a mole away.
@@ -43,7 +44,7 @@ npm install
 npm run dev
 ```
 
-To try it alone, open a round and add at least three computer players.
+To try it alone, open a round and start it. Computer players take the free places.
 
 | Command | What it does |
 |---|---|

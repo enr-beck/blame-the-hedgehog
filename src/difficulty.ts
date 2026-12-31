@@ -10,7 +10,7 @@ export const chanceKey = (roles: readonly OptionalRole[]) =>
   OPTIONAL_ROLES.filter((r) => roles.includes(r)).join('+') || 'none';
 
 export function difficulty(roles: readonly OptionalRole[], players: number): Level {
-  /* Before enough people are there, it is about the smallest round */
+  /* Other numbers count as the nearest one that can be played */
   const count = Math.min(MAX_PLAYERS, Math.max(MIN_PLAYERS, players));
   const chance = sure(CHANCES[chanceKey(roles)]?.[count - MIN_PLAYERS]);
   return chance >= 65 ? 'easy' : chance >= 45 ? 'medium' : chance >= 30 ? 'hard' : 'veryHard';

@@ -406,7 +406,7 @@ for (let i = 0; i < 300; i++) {
       );
       /* Nothing may slip in unnoticed when somebody extends the view */
       const allowed =
-        'code phase me host minutes players night left ruined limit moles pick matePick blocked days winner roles places loot thiefWon'.split(
+        'code phase me host minutes players night left ruined limit moles size pick matePick blocked days winner roles places loot thiefWon'.split(
           ' ',
         );
       assert.ok(Object.keys(view).every((key) => allowed.includes(key)));
@@ -433,6 +433,9 @@ for (let i = 0; i < 300; i++) {
     { type: 'pick', id: '1' },
     { type: 'pick' },
     { type: 'minutes', minutes: 3 },
+    { type: 'size', size: 3 },
+    { type: 'size', size: 9 },
+    { type: 'size', size: 4.5 },
     { type: 'role', role: 'mole', on: false },
     { type: 'role', role: 'thief' },
     { type: 'win' },

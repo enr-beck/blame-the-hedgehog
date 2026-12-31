@@ -89,8 +89,12 @@ const en: Texts = {
   invite: 'Copy invitation',
   copied: 'Copied',
   inviteText: (link) => `Join our allotment colony: ${link}`,
-  addBot: 'Add a computer player',
-  botNote: 'Computer players vote but do not talk. Good for trying things out.',
+  size: 'Places',
+  freePlaces: (n) =>
+    n === 1
+      ? '1 place is still free. The computer takes it at the start.'
+      : `${n} places are still free. The computer takes them at the start.`,
+  botNote: 'Computer players vote but do not talk.',
   bot: 'computer',
   remove: (name) => `Remove ${name}`,
   meetingLength: 'Club meeting',
@@ -119,7 +123,6 @@ const en: Texts = {
   },
   possibleRoles: (names) => `Possible in this round: ${and(names)}.`,
   begin: 'Start the game',
-  tooFew: (n) => (n === 1 ? '1 more person needed.' : `${n} more people needed.`),
   waitForHost: (name) => `${name} starts the game.`,
   leave: 'Leave the round',
   you: 'you',

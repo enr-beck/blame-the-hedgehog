@@ -136,6 +136,7 @@ function colony(
       gnomeGone(v, p.id) ? t.gnomeGone : '',
       hasHive(v, p.id) ? t.hive : '',
       p.dismissed ? t.dismissed : p.banned ? t.banned : p.warned ? t.warned : '',
+      p.bot ? t.bot : '',
       p.online ? '' : p.standIn ? t.standIn : t.offline,
       /* Only moles see this, so that they do not forget each other */
       mine(v).role === 'mole' && p.role === 'mole' && p.id !== v.me ? t.isMate : '',
@@ -286,7 +287,7 @@ function protocol(v: View, open = false) {
 function lobby(v: View) {
   const isHost = v.host === v.me;
   const people = v.players.map((p, i) => {
-    const marks = [p.id === v.me ? t.you : '', p.bot ? t.bot : '', p.online ? '' : t.offline];
+    const marks = [p.id === v.me ? t.you : '', p.online ? '' : t.offline];
     return (
       `<li>${plot(i, 'fine')}<span class="name">${escape(p.name)} <small>${marks.filter(Boolean).join(', ')}</small></span>` +
       (isHost && p.id !== v.me
@@ -299,7 +300,6 @@ function lobby(v: View) {
       '</li>'
     );
   });
-  const missing = MIN_PLAYERS - v.players.length;
   const lengths = MINUTES.map((m) =>
     button(
       'minutes',
@@ -307,25 +307,36 @@ function lobby(v: View) {
       `class="small" data-id="${m}" aria-pressed="${m === v.minutes}"`,
     ),
   );
-  /* On top, so that it does not move down with every new player. For the same reason it stays when all places
-     are taken, otherwise the next click would hit the list. */
-  const full = v.players.length >= MAX_PLAYERS;
-  const adding = isHost
-    ? `<div class="adding">${button('addBot', t.addBot, full ? 'disabled' : '')}${full ? '' : `<p class="hint">${t.botNote}</p>`}</div>`
-    : '';
+  /* On top, so that they do not move down with every new player */
+  const sizes = Array.from(
+    { length: MAX_PLAYERS - MIN_PLAYERS + 1 },
+    (_, i) => MIN_PLAYERS + i,
+  ).map((n) =>
+    button(
+      'size',
+      String(n),
+      `class="small" data-id="${n}" aria-pressed="${n === v.size}" ${n < v.players.length ? 'disabled' : ''}`,
+    ),
+  );
+  const free = v.size - v.players.length;
   /* Two columns on wide screens, one below the other on phones */
   return (
     `<div class="lobby"><div class="column"><p class="big-code" aria-label="${t.code}">${v.code}</p>${button('invite', t.invite)}` +
-    `<section class="sheet"><h2>${t.lobby} <small>${v.players.length}/${MAX_PLAYERS}</small></h2>${adding}<ul class="people">${people.join('')}</ul></section>` +
+    `<section class="sheet"><h2>${t.lobby} <small>${v.players.length}/${v.size}</small></h2>` +
+    (isHost
+      ? `<div class="lengths" role="group" aria-label="${t.size}"><span>${t.size}</span>${sizes.join('')}</div>`
+      : '') +
+    `<ul class="people">${people.join('')}</ul>` +
+    (free > 0 ? `<p class="hint">${t.freePlaces(free)} ${t.botNote}</p>` : '') +
+    '</section>' +
     /* Whoever was invited has time to read while waiting */
     howToPlay(!isHost) +
     '</div><div class="column">' +
     chooseRoles(v) +
     (isHost
       ? `<div class="lengths" role="group" aria-label="${t.meetingLength}"><span>${t.meetingLength}</span>${lengths.join('')}</div>` +
-        (missing > 0 ? `<p class="waiting">${t.tooFew(missing)}</p>` : '') +
-        button('start', t.begin, `class="go" ${missing > 0 ? 'disabled' : ''}`)
-      : `<p class="waiting">${missing > 0 ? t.tooFew(missing) : t.waitForHost(nameOf(v, v.host))}</p>`) +
+        button('start', t.begin, 'class="go"')
+      : `<p class="waiting">${t.waitForHost(nameOf(v, v.host))}</p>`) +
     button('leave', t.leave, 'class="plain"') +
     '</div></div>'
   );
@@ -334,9 +345,7 @@ function lobby(v: View) {
 /* The host switches them one by one, the others see what is chosen */
 function chooseRoles(v: View) {
   const isHost = v.host === v.me;
-  /* Until enough people are there, it is about the smallest round */
-  const people = Math.max(MIN_PLAYERS, v.players.length);
-  const level = difficulty(v.roles, people);
+  const level = difficulty(v.roles, v.size);
   const items = OPTIONAL_ROLES.filter((r) => isHost || v.roles.includes(r)).map((r) => {
     const on = v.roles.includes(r);
     const content = `<b>${t.roles[r]}</b> <small>${t.optional[r]}</small>`;
@@ -347,9 +356,9 @@ function chooseRoles(v: View) {
     `<section class="sheet"><h2>${t.specialRoles}</h2>` +
     `<ul class="options">${items.join('') || `<li>${t.noSpecialRoles}</li>`}</ul>` +
     (v.roles.length > v.places
-      ? `<p class="too-many">${t.tooManyRoles(v.roles.length, v.places, people)} ${v.roles.includes('neighbour') ? t.neighbourStays : ''}</p>`
+      ? `<p class="too-many">${t.tooManyRoles(v.roles.length, v.places, v.size)} ${v.roles.includes('neighbour') ? t.neighbourStays : ''}</p>`
       : `<p class="hint">${t.rolesHint(v.places)}</p>`) +
-    `<div class="difficulty"><p>${t.difficulty(people)} <b>${t.levels[level]}</b></p>` +
+    `<div class="difficulty"><p>${t.difficulty(v.size)} <b>${t.levels[level]}</b></p>` +
     `<span class="meter" aria-hidden="true">${LEVELS.map((_, i) => `<i class="${i <= LEVELS.indexOf(level) ? 'on' : ''}"></i>`).join('')}</span>` +
     `<p class="hint">${t.difficultyHint}</p></div></section>`
   );
@@ -677,9 +686,10 @@ function act(element: HTMLElement) {
       if (role) connection?.send({ type: 'role', role, on: !view?.roles.includes(role) });
       return;
     }
+    case 'size':
+      return connection?.send({ type: 'size', size: sure(id) });
     case 'minutes':
       return connection?.send({ type: 'minutes', minutes: sure(MINUTES.find((m) => m === id)) });
-    case 'addBot':
     case 'start':
     case 'ready':
     case 'again':

@@ -2,12 +2,13 @@
 
 Was sich für Spieler in „Der Igel war’s“ ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
-## [0.1.8] - 2026-12-31 17:32 UTC - Mehr Platz in der Lobby
+## [0.1.8] - 2026-12-31 17:48 UTC - Mehr Platz in der Lobby
 
 ### Geändert
 
 - Auf breiten Bildschirmen stehen Lobby und Startbildschirm jetzt in zwei Spalten, sodass du kaum noch scrollen musst.
-- In der Lobby steht „Computerspieler dazu“ jetzt über der Liste und bleibt an seinem Platz.
+- In der Lobby wählst du jetzt, wie viele Plätze es gibt. Was beim Start noch frei ist, übernehmen Computerspieler.
+- Während der Runde steht an jeder Parzelle, ob sie einem Computerspieler gehört.
 
 ## [0.1.7] - 2026-12-31 16:57 UTC - Wie schwer wird es?
 

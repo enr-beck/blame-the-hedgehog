@@ -40,7 +40,8 @@ const third = join(code, 3);
 assert.equal(host.view.players.length, 3);
 
 /* Only the host decides */
-rooms.receive(second, { type: 'addBot' });
+rooms.receive(second, { type: 'size', size: 5 });
+assert.equal(host.view.size, 8);
 rooms.receive(second, { type: 'remove', id: 1 });
 rooms.receive(second, { type: 'role', role: 'thief', on: true });
 assert.deepEqual(host.view.roles, ['neighbour', 'warden']);
@@ -49,9 +50,27 @@ assert.deepEqual(second.view.roles, ['neighbour', 'warden', 'thief']);
 assert.equal(host.view.players.length, 3);
 rooms.receive(host, { type: 'remove', id: 3 });
 assert.equal(third.problem, 'removed');
-rooms.receive(host, { type: 'addBot' });
-rooms.receive(host, { type: 'addBot' });
+
+/* Only as many people as there are places, and never fewer places than people */
+rooms.receive(host, { type: 'size', size: 4 });
+const [fourth, fifth] = [join(code, 4), join(code, 5)];
+assert.equal(join(code, 6).problem, 'full');
+rooms.receive(host, { type: 'size', size: 5 });
+const sixth = join(code, 6, 'Hannelore');
+assert.equal(host.view.players.length, 5);
+rooms.receive(host, { type: 'size', size: 4 });
+assert.equal(host.view.size, 5);
+for (const device of [fourth, fifth, sixth]) rooms.receive(device, { type: 'leave' });
+assert.equal(host.view.players.length, 2);
+
+/* Computer players take the free places at the start */
+rooms.receive(second, { type: 'start' });
+assert.equal(host.view.phase, 'lobby');
 rooms.receive(host, { type: 'start' });
+assert.deepEqual(
+  host.view.players.map((p) => p.bot),
+  [false, false, true, true, true],
+);
 assert.equal(host.view.phase, 'roles');
 assert.equal(join(code, 9).problem, 'running');
 
@@ -77,11 +96,21 @@ assert.equal(reloaded.view.phase, 'over');
 assert.ok(reloaded.view.days.every((day) => day.moves));
 rooms.receive(reloaded, { type: 'again' });
 assert.equal(reloaded.view.phase, 'lobby');
+assert.equal(reloaded.view.players.length, 1, 'their places are free again');
+assert.equal(reloaded.view.size, 5);
 
 rooms.left(reloaded);
 now += KEEP_EMPTY + 1;
 rooms.heartbeat();
 assert.equal(rooms.size, 0);
+
+/* A person may have the name of a computer player, there are still enough of them */
+{
+  const alone = new Device();
+  rooms.receive(alone, { type: 'create', key: keyOf(1), name: 'Hannelore' });
+  rooms.receive(alone, { type: 'start' });
+  assert.equal(new Set(alone.view.players.map((p) => p.name)).size, 8);
+}
 
 /* ---------- Stand-ins ---------- */
 {
@@ -91,6 +120,7 @@ assert.equal(rooms.size, 0);
   let other = join(room, 2);
   const leaver = join(room, 3);
   const extra = join(room, 4);
+  rooms.receive(first, { type: 'size', size: 4 });
   rooms.receive(first, { type: 'start' });
   const all = () => [first, other, leaver, extra];
   const absent = (id: number) => first.view.players.find((p) => p.id === id)!;

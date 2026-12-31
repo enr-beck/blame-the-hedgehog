@@ -3,6 +3,7 @@
 import type { Claim, View } from '../src/messages.ts';
 import { sure } from '../src/sure.ts';
 
+/* Enough for a full round, even if a person has the name of one of them */
 export const BOT_NAMES = [
   'Hannelore',
   'Günther',
@@ -11,6 +12,7 @@ export const BOT_NAMES = [
   'Renate',
   'Manni',
   'Gisela',
+  'Horst',
 ] as const;
 
 const choose = <T>(list: readonly T[], random: () => number) =>

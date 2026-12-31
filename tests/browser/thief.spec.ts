@@ -30,6 +30,7 @@ test('the thief steals a gnome and the bees count', async ({
   await expect(second.locator('.options li')).toHaveCount(1);
   await option('Nachbarin am Fenster').click();
   await option('Dieb').click();
+  await host.getByRole('group', { name: 'Plätze' }).getByText('5').click();
   /* Exactly as many as there is room for, so all of them are there */
   await option('Imkerin').click();
   await expect(host.locator('.too-many')).toHaveText(
