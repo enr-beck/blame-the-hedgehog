@@ -73,7 +73,7 @@ Every push is checked. Publishing is started by hand, see [Publishing](#publishi
 | `src/pwa.ts`, `src/service-worker.ts` | Installable app, offline copy and notice about new versions |
 | `src/address.ts` | Address of the game, imprint and privacy notice |
 | `public/softcap-splash.js` | The intro of Soft Cap Games, an unchanged copy from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand) |
-| `scripts/website.ts`, `scripts/website-texts.ts` | What [softcapgames.com](https://github.com/enr-beck/softcapgames-website) says about the game. The website fetches it from the published game every night |
+| `scripts/website.ts`, `scripts/website-texts.ts` | What [softcapgames.com](https://github.com/enr-beck/softcapgames-website) says about the game. The website fetches it from the published game, right after publishing and every night |
 | `deploy/` | Setup of the server, and publishing there |
 | `planning/` | Goal and phases, draft for the privacy notice, backlog, known problems of the environment |
 
@@ -104,6 +104,7 @@ The game then runs at <https://blame-the-hedgehog.softcapgames.com/>, behind the
    | `GAME_HOST` | variable | address of the server |
    | `GAME_SSH_KEY` | secret | content of `deploy_key`, delete the file afterwards |
    | `GAME_KNOWN_HOSTS` | secret | output of `ssh-keyscan -t ed25519 <server>`; compare the fingerprint with the known one first |
+   | `WEBSITE_TOKEN` | secret | starts the update of softcapgames.com right after publishing, see [there](https://github.com/enr-beck/softcapgames-website#pages-of-the-games). Without it, the website fetches the page about the game at night |
 
 4. **Privacy:** the notice on the website has to cover the game before anyone else plays it. The draft is in [planning/privacy.md](planning/privacy.md).
 5. Actions → CI → Run workflow, on `main`.
