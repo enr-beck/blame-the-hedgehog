@@ -42,6 +42,10 @@ assert.equal(host.view.players.length, 3);
 /* Only the host decides */
 rooms.receive(second, { type: 'addBot' });
 rooms.receive(second, { type: 'remove', id: 1 });
+rooms.receive(second, { type: 'role', role: 'thief', on: true });
+assert.deepEqual(host.view.roles, ['neighbour', 'warden']);
+rooms.receive(host, { type: 'role', role: 'thief', on: true });
+assert.deepEqual(second.view.roles, ['neighbour', 'warden', 'thief']);
 assert.equal(host.view.players.length, 3);
 rooms.receive(host, { type: 'remove', id: 3 });
 assert.equal(third.problem, 'removed');

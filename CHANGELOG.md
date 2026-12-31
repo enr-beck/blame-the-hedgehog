@@ -2,6 +2,15 @@
 
 What players notice in Blame the Hedgehog, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.4] - 2026-12-31 15:06 UTC - The gnome thief
+
+<!-- highlight -->
+
+### Added
+
+- The gnome thief belongs to the colony, but has something to hide. So whoever lies need not be a mole. ([#9](https://github.com/enr-beck/maulwurf/pull/9))
+- Before the start you choose the special roles one by one: neighbour, warden and gnome thief. ([#9](https://github.com/enr-beck/maulwurf/pull/9))
+
 ## [0.1.3] - 2026-12-31 05:37 UTC - Nobody is missing any more
 
 <!-- highlight -->

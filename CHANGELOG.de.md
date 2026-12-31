@@ -2,6 +2,13 @@
 
 Was sich für Spieler in „Der Igel war’s“ ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.4] - 2026-12-31 15:06 UTC - Der Gartenzwerg-Dieb
+
+### Neu
+
+- Der Gartenzwerg-Dieb gehört zur Kolonie, hat aber etwas zu verbergen. Wer lügt, muss also kein Maulwurf sein.
+- Vor dem Start wählt ihr die besonderen Rollen einzeln: Nachbarin, Platzwart und Gartenzwerg-Dieb.
+
 ## [0.1.3] - 2026-12-31 05:37 UTC - Niemand fehlt mehr
 
 ### Neu

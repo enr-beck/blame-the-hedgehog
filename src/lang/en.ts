@@ -40,7 +40,8 @@ const en: Texts = {
     '<b>In the morning</b> everyone states where they were and what they noticed. Lying is allowed. All statements are revealed at the same time.',
     '<b>At the club meeting</b> you look for contradictions. Did somebody hear nobody at a plot, although another one claims to have been there? Then one of them is lying. After that, you vote.',
     'Careful: every night a <b>hedgehog</b> rustles somewhere. Whoever waters there takes it for a person.',
-    'There is always a neighbour. Nobody knows whether there is a second one or a warden.',
+    'Whoever opens the round chooses the <b>special roles</b>. If the neighbour is chosen, there is at least one. Nobody knows whether there is a second one or a warden.',
+    'The <b>gnome thief</b> belongs to the colony, but steals garden gnomes at night. They win as well if the colony wins, they have enough gnomes and were never banned. So whoever lies need not be a mole.',
     'Whoever gets the most votes is <b>banned for one night</b>. The <b>second time</b> they lose their plot, and their role is revealed. A ban is also a test: if somebody digs anyway, it was not them.',
     'If that hits an innocent, their garden runs wild. This counts for the moles. They still keep playing.',
     'The colony wins once all moles have lost their plots, or if it holds out until the garden show after night 8. The moles win once enough gardens are wrecked: 3, or 4 with seven people or more.',
@@ -58,6 +59,15 @@ const en: Texts = {
   remove: (name) => `Remove ${name}`,
   meetingLength: 'Club meeting',
   minutes: (n) => `${n} min`,
+  specialRoles: 'Special roles',
+  noSpecialRoles: 'None, only moles and gardeners.',
+  rolesHint: 'Without special roles, the moles have it easier. With the thief, too.',
+  optional: {
+    neighbour: 'One is certainly there, maybe two.',
+    warden: 'Maybe there is one.',
+    thief: 'Is certainly there. Needs the neighbour.',
+  },
+  possibleRoles: (names) => `Possible in this round: ${and(names)}.`,
   begin: 'Start the game',
   tooFew: (n) => (n === 1 ? '1 more person needed.' : `${n} more people needed.`),
   waitForHost: (name) => `${name} starts the game.`,
@@ -73,6 +83,7 @@ const en: Texts = {
     neighbour: 'Neighbour at the window',
     warden: 'Warden',
     gardener: 'Gardener',
+    thief: 'Gnome thief',
   },
   roleTexts: {
     mole: 'At night you wreck a plot and smell who else was there. By day, of course, it was not you.',
@@ -82,7 +93,11 @@ const en: Texts = {
       'At night you guard a plot. Nobody can dig there. You cannot guard the same one twice in a row.',
     gardener:
       'At night you water a plot and hear whether somebody else is there. But it could also be the hedgehog.',
+    thief:
+      'You belong to the colony, but steal garden gnomes at night. There is one in every garden. In the morning everyone sees where it is missing.',
   },
+  thiefGoal: (n) =>
+    `You win as well if the colony wins, you have ${n} gnomes and you are never banned.`,
   yourRole: 'Your role',
   secret: 'Keep it to yourself.',
   mate: (name) => `${name} is a mole, too. You only dig together.`,
@@ -96,6 +111,7 @@ const en: Texts = {
     neighbour: 'Which plot do you watch?',
     warden: 'Which plot do you guard?',
     gardener: 'Which plot do you water?',
+    thief: 'Where do you steal a gnome?',
   },
   dismissedMole: 'You may not dig any more. But you can still sneak around the colony.',
   stayHome: 'Nowhere tonight',
@@ -116,6 +132,8 @@ const en: Texts = {
     chased: (plot) => `The warden chased a mole away. Plot: ${plot}.`,
     quiet: 'It was a quiet night.',
   },
+  stolen: (plot) => `A garden gnome is missing. Plot: ${plot}.`,
+  gnomeGone: 'gnome gone',
   bannedThen: (name) => `${name} was banned.`,
   onlyYou: 'Only you know:',
   report: {
@@ -125,6 +143,10 @@ const en: Texts = {
     watched: (plot, who) =>
       `You watched a plot: ${plot}. ${who === null ? 'Nobody was there.' : `You recognised somebody there: ${who}.`}`,
     guarded: (plot) => `You kept guard. Plot: ${plot}.`,
+    stole: (plot, got) =>
+      got
+        ? `You stole the garden gnome. Plot: ${plot}.`
+        : `You wanted to steal a gnome. Plot: ${plot}. It was already gone, or the warden kept guard.`,
     mole: (plot, who) =>
       `You were at this plot: ${plot}. ${who === null ? 'You smelled nobody else there.' : `You also smelled somebody there: ${who}.`}`,
   },
@@ -132,6 +154,7 @@ const en: Texts = {
   claims: 'What do you say?',
   claimsHint: 'Everyone decides at the same time. Then you see what the others said.',
   moleHint: 'Make something up. Watch out for people who could contradict you.',
+  thiefHint: 'You can own up or make something up. If you are banned, your extra win is gone.',
   sayTruth: 'Say exactly that',
   sayOther: 'Say something else',
   saySomething: 'Say this',
@@ -143,6 +166,7 @@ const en: Texts = {
     watered: 'watered',
     watched: 'watched',
     guarded: 'kept guard',
+    stole: 'stole a gnome',
     home: 'slept at home',
   },
   where: 'Where?',
@@ -160,6 +184,7 @@ const en: Texts = {
     watched: (who) =>
       who === null ? 'watched: nobody there' : `watched and recognised somebody: ${who}`,
     guarded: 'kept guard',
+    stole: 'claims to have only stolen a gnome',
   },
   lied: 'lied',
   hedgehog: (plot) => `The hedgehog was here: ${plot}.`,
@@ -193,6 +218,10 @@ const en: Texts = {
 
   won: { colony: 'The colony is saved', moles: 'All dug up' },
   wonText: { colony: 'The moles have lost.', moles: 'The moles have won.' },
+  thiefEnd: (name, won) =>
+    won
+      ? `${name} wins as well, with stolen gnomes and without a single ban.`
+      : `${name} did not manage the extra win as the gnome thief.`,
   whoWasWho: 'Who was who?',
   whatHappened: 'What really happened',
   moved: (name, plot) => (plot === null ? `${name}: nowhere` : `${name} → ${plot}`),

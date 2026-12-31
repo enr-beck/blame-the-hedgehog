@@ -2,7 +2,14 @@
 import assert from 'node:assert/strict';
 import { botClaim, botPick, botVote } from '../server/bots.ts';
 import { Game, limitFor, molesFor } from '../server/game.ts';
-import { MAX_PLAYERS, MIN_PLAYERS, NIGHTS, readClientMessage, type Role } from '../src/messages.ts';
+import {
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+  NIGHTS,
+  type OptionalRole,
+  readClientMessage,
+  type Role,
+} from '../src/messages.ts';
 
 let now = 0;
 /* A game in its first night with these roles, the ids start at 1 */
@@ -171,6 +178,97 @@ for (let n = MIN_PLAYERS; n <= MAX_PLAYERS; n++) {
   assert.equal(game.nights[1]!.verdict!.player, null);
 }
 
+/* ---------- Special roles ---------- */
+for (const roles of [
+  [],
+  ['neighbour'],
+  ['warden'],
+  ['neighbour', 'thief'],
+  ['neighbour', 'warden', 'thief'],
+] as OptionalRole[][])
+  for (let i = 0; i < 100; i++) {
+    const game = new Game();
+    const size = MIN_PLAYERS + (i % 5);
+    for (let p = 0; p < size; p++) game.add(`P${p}`);
+    for (const role of ['neighbour', 'warden', 'thief'] as const)
+      game.choose(role, roles.includes(role));
+    game.start();
+    const count = (role: Role) => game.players.filter((p) => p.role === role).length;
+    assert.equal(game.players.length, size);
+    assert.equal(count('mole'), molesFor(size));
+    assert.equal(count('thief'), roles.includes('thief') ? 1 : 0);
+    assert.equal(count('neighbour') > 0, roles.includes('neighbour'));
+    if (!roles.includes('warden')) assert.equal(count('warden'), 0);
+    game.choose('warden', !roles.includes('warden'));
+    assert.deepEqual(game.view(1, 'TEST').roles, roles, 'nothing changes during the round');
+  }
+{
+  /* The thief needs the neighbour */
+  const game = new Game();
+  game.choose('thief', true);
+  assert.ok(game.roles.has('thief'));
+  game.choose('neighbour', false);
+  assert.ok(!game.roles.has('thief'));
+  game.choose('thief', true);
+  assert.ok(!game.roles.has('thief'));
+}
+
+/* ---------- Thief ---------- */
+const THIEF: Role[] = ['mole', 'neighbour', 'warden', 'thief', 'gardener'];
+const gone = (game: Game) => game.nights.at(-1)!.gnome;
+{
+  const game = begin(...THIEF);
+  game.pick(4, 4);
+  assert.equal(game.find(4)!.pick, undefined, 'not the own gnome');
+  night(game, { 2: 5, 3: 1, 4: 5 });
+  assert.equal(gone(game), 5);
+  assert.deepEqual(report(game, 2), { type: 'watched', plot: 5, who: 4 });
+  assert.deepEqual(report(game, 4), { type: 'stole', plot: 5 });
+  assert.equal(game.view(1, 'TEST').days[0]!.gnome, 5, 'everyone sees where it is missing');
+  accuse(game, null);
+  allReady(game);
+  night(game, { 4: 5 });
+  assert.equal(gone(game), null, 'only one gnome in every garden');
+  accuse(game, null);
+  allReady(game);
+  night(game, { 1: 2, 3: 1, 4: 1 });
+  assert.equal(gone(game), null, 'the warden is there');
+  accuse(game, null);
+  allReady(game);
+  /* The mole and the thief at the same plot */
+  night(game, { 1: 3, 4: 3 });
+  assert.deepEqual(news(game), { type: 'dug', plot: 3 });
+  assert.equal(gone(game), 3);
+  game.claim(4, { type: 'stole', plot: 3 });
+  accuse(game, 1);
+  allReady(game);
+  night(game, {});
+  assert.equal(game.view(4, 'TEST').thiefWon, null);
+  accuse(game, 1);
+  assert.equal(game.winner, 'colony');
+  assert.equal(game.view(1, 'TEST').thiefWon, true);
+  assert.ok(!game.view(1, 'TEST').days[3]!.liars!.includes(4), 'owning up is no lie');
+}
+for (const [picks, banned] of [
+  [[5, 1], true],
+  [[5], false],
+] as const) {
+  /* Banned once, or not enough gnomes: no extra win */
+  const game = begin(...THIEF);
+  for (const plot of picks) {
+    night(game, { 4: plot });
+    accuse(game, null);
+    allReady(game);
+  }
+  for (const id of [...(banned ? [4] : []), 1, 1]) {
+    night(game, {});
+    accuse(game, id);
+    if (game.phase !== 'over') allReady(game);
+  }
+  assert.equal(game.winner, 'colony');
+  assert.equal(game.view(4, 'TEST').thiefWon, false);
+}
+
 /* ---------- Two moles ---------- */
 {
   const game = begin(...SEVEN);
@@ -234,6 +332,7 @@ for (let i = 0; i < 300; i++) {
   const game = new Game();
   const count = MIN_PLAYERS + (i % (MAX_PLAYERS - MIN_PLAYERS + 1));
   for (let p = 0; p < count; p++) game.add(`P${p}`);
+  if (i % 2) game.choose('thief', true);
   game.start();
   while (game.phase !== 'over') {
     const { phase } = game;
@@ -259,18 +358,19 @@ for (let i = 0; i < 300; i++) {
       assert.ok(
         view.days.every((day) =>
           Object.keys(day).every((key) =>
-            'news report claims liars banned verdict moves hedgehog'.split(' ').includes(key),
+            'news gnome report claims liars banned verdict moves hedgehog'.split(' ').includes(key),
           ),
         ),
       );
       assert.ok(view.days.every((day) => day.moves === null));
+      assert.equal(view.thiefWon, null);
       assert.equal(
         view.pick,
         game.phase === 'night' ? (me.pick ?? (me.pick === null ? null : undefined)) : undefined,
       );
       /* Nothing may slip in unnoticed when somebody extends the view */
       const allowed =
-        'code phase me host minutes players night left ruined limit moles pick matePick blocked days winner'.split(
+        'code phase me host minutes players night left ruined limit moles pick matePick blocked days winner roles loot thiefWon'.split(
           ' ',
         );
       assert.ok(Object.keys(view).every((key) => allowed.includes(key)));
@@ -297,6 +397,8 @@ for (let i = 0; i < 300; i++) {
     { type: 'pick', id: '1' },
     { type: 'pick' },
     { type: 'minutes', minutes: 3 },
+    { type: 'role', role: 'mole', on: false },
+    { type: 'role', role: 'thief' },
     { type: 'win' },
     { type: 'claim' },
     { type: 'claim', claim: { type: 'mole' } },

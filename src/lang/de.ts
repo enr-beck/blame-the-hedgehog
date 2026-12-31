@@ -1,4 +1,4 @@
-import type { Role } from '../messages.ts';
+import type { OptionalRole, Role } from '../messages.ts';
 
 const and = (names: string[]) =>
   names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} und ${names.at(-1)}`;
@@ -42,7 +42,8 @@ const de = {
     '<b>Am Morgen</b> sagt jeder aus, wo er war und was er bemerkt hat. Lügen ist erlaubt. Alle Aussagen werden gleichzeitig aufgedeckt.',
     '<b>Beim Vereinstreffen</b> sucht ihr nach Widersprüchen. Hat jemand an einer Parzelle niemanden gehört, obwohl ein anderer dort gewesen sein will? Dann lügt einer von beiden. Danach stimmt ihr ab.',
     'Vorsicht: Jede Nacht raschelt irgendwo ein <b>Igel</b>. Wer dort gießt, hält ihn für einen Menschen.',
-    'Eine Nachbarin ist immer dabei. Ob es eine zweite oder einen Platzwart gibt, weiß niemand.',
+    'Wer die Runde eröffnet, wählt die <b>besonderen Rollen</b>. Ist die Nachbarin gewählt, gibt es mindestens eine. Ob es eine zweite oder einen Platzwart gibt, weiß niemand.',
+    'Der <b>Gartenzwerg-Dieb</b> gehört zur Kolonie, klaut aber nachts Zwerge. Er gewinnt zusätzlich, wenn die Kolonie gewinnt, er genug Zwerge hat und nie Gartenverbot bekam. Wer lügt, muss also kein Maulwurf sein.',
     'Wer die meisten Stimmen bekommt, hat <b>eine Nacht Gartenverbot</b>. Beim <b>zweiten Mal</b> wird die Parzelle gekündigt und die Rolle aufgedeckt. Ein Verbot ist auch ein Test: Wird trotzdem gegraben, war es die Person nicht.',
     'Trifft die Kündigung jemand Unschuldigen, verwildert der Garten. Das zählt für die Maulwürfe. Mitspielen darf man trotzdem weiter.',
     'Die Kolonie gewinnt, wenn allen Maulwürfen gekündigt ist oder sie bis zur Gartenschau nach der 8. Nacht durchhält. Die Maulwürfe gewinnen, wenn genug Gärten verwüstet sind: 3, ab sieben Leuten 4.',
@@ -60,6 +61,15 @@ const de = {
   remove: (name: string) => `${name} entfernen`,
   meetingLength: 'Vereinstreffen',
   minutes: (n: number) => `${n} Min.`,
+  specialRoles: 'Besondere Rollen',
+  noSpecialRoles: 'Keine, nur Maulwürfe und Gartenfreunde.',
+  rolesHint: 'Ohne besondere Rollen haben es die Maulwürfe leichter, mit dem Dieb auch.',
+  optional: {
+    neighbour: 'Eine ist sicher dabei, vielleicht auch zwei.',
+    warden: 'Vielleicht ist einer dabei.',
+    thief: 'Ist sicher dabei. Braucht die Nachbarin.',
+  } satisfies Record<OptionalRole, string>,
+  possibleRoles: (names: string[]) => `In dieser Runde möglich: ${and(names)}.`,
   begin: 'Spiel beginnen',
   tooFew: (n: number) => (n === 1 ? 'Es fehlt noch 1 Person.' : `Es fehlen noch ${n} Leute.`),
   waitForHost: (name: string) => `${name} beginnt das Spiel.`,
@@ -75,6 +85,7 @@ const de = {
     neighbour: 'Nachbarin am Fenster',
     warden: 'Platzwart',
     gardener: 'Gartenfreund',
+    thief: 'Gartenzwerg-Dieb',
   } satisfies Record<Role, string>,
   roleTexts: {
     mole: 'Nachts verwüstest du eine Parzelle und riechst, wer noch dort war. Am Tag warst du es natürlich nicht.',
@@ -84,7 +95,11 @@ const de = {
       'Nachts bewachst du eine Parzelle. Dort kann niemand graben. Zweimal hintereinander dieselbe geht nicht.',
     gardener:
       'Nachts gießt du eine Parzelle und hörst, ob noch jemand dort ist. Es könnte aber auch der Igel sein.',
+    thief:
+      'Du gehörst zur Kolonie, klaust nachts aber Gartenzwerge. In jedem Garten steht einer. Am Morgen sehen alle, wo er fehlt.',
   } satisfies Record<Role, string>,
+  thiefGoal: (n: number) =>
+    `Du gewinnst zusätzlich, wenn die Kolonie gewinnt, du ${n} Zwerge hast und nie Gartenverbot bekommst.`,
   yourRole: 'Deine Rolle',
   secret: 'Behalte sie für dich.',
   mate: (name: string) => `${name} ist auch ein Maulwurf. Ihr grabt nur gemeinsam.`,
@@ -98,6 +113,7 @@ const de = {
     neighbour: 'Welche Parzelle beobachtest du?',
     warden: 'Welche Parzelle bewachst du?',
     gardener: 'Welche Parzelle gießt du?',
+    thief: 'Wo klaust du einen Zwerg?',
   } satisfies Record<Role, string>,
   dismissedMole: 'Graben darfst du nicht mehr. Aber du kannst noch durch die Kolonie schleichen.',
   stayHome: 'Heute nirgendwohin',
@@ -118,6 +134,8 @@ const de = {
     chased: (plot: string) => `Der Platzwart hat einen Maulwurf vertrieben. Parzelle: ${plot}.`,
     quiet: 'Heute Nacht blieb es ruhig.',
   },
+  stolen: (plot: string) => `Ein Gartenzwerg fehlt. Parzelle: ${plot}.`,
+  gnomeGone: 'Zwerg weg',
   bannedThen: (name: string) => `${name} hatte Gartenverbot.`,
   onlyYou: 'Nur du weißt:',
   report: {
@@ -127,6 +145,10 @@ const de = {
     watched: (plot: string, who: string | null) =>
       `Du hast eine Parzelle beobachtet: ${plot}. ${who === null ? 'Dort war niemand.' : `Dort hast du jemanden erkannt: ${who}.`}`,
     guarded: (plot: string) => `Du hast aufgepasst. Parzelle: ${plot}.`,
+    stole: (plot: string, got: boolean) =>
+      got
+        ? `Du hast den Gartenzwerg geklaut. Parzelle: ${plot}.`
+        : `Du wolltest einen Zwerg klauen. Parzelle: ${plot}. Er war schon weg, oder der Platzwart hat aufgepasst.`,
     mole: (plot: string, who: string | null) =>
       `Du warst auf dieser Parzelle: ${plot}. ${who === null ? 'Sonst hast du dort niemanden gerochen.' : `Dort hast du auch jemanden gerochen: ${who}.`}`,
   },
@@ -134,6 +156,8 @@ const de = {
   claims: 'Was sagst du aus?',
   claimsHint: 'Alle legen sich gleichzeitig fest. Danach seht ihr, was die anderen gesagt haben.',
   moleHint: 'Denk dir etwas aus. Pass auf, wer dir widersprechen könnte.',
+  thiefHint:
+    'Du kannst gestehen oder dir etwas ausdenken. Mit Gartenverbot ist dein Extrasieg weg.',
   sayTruth: 'Genau so aussagen',
   sayOther: 'Etwas anderes sagen',
   saySomething: 'So aussagen',
@@ -145,6 +169,7 @@ const de = {
     watered: 'gegossen',
     watched: 'beobachtet',
     guarded: 'aufgepasst',
+    stole: 'einen Zwerg geklaut',
     home: 'zu Hause geschlafen',
   },
   where: 'Wo?',
@@ -163,6 +188,7 @@ const de = {
     watched: (who: string | null) =>
       who === null ? 'hat zugesehen: niemand da' : `hat zugesehen und jemanden erkannt: ${who}`,
     guarded: 'hat aufgepasst',
+    stole: 'will nur einen Zwerg geklaut haben',
   },
   lied: 'gelogen',
   hedgehog: (plot: string) => `Der Igel war hier: ${plot}.`,
@@ -199,6 +225,10 @@ const de = {
     colony: 'Die Maulwürfe haben verloren.',
     moles: 'Die Maulwürfe haben gewonnen.',
   },
+  thiefEnd: (name: string, won: boolean) =>
+    won
+      ? `${name} gewinnt zusätzlich, mit geklauten Zwergen und ohne ein einziges Gartenverbot.`
+      : `${name} hat als Gartenzwerg-Dieb keinen Extrasieg geschafft.`,
   whoWasWho: 'Wer war wer?',
   whatHappened: 'Was wirklich geschah',
   moved: (name: string, plot: string | null) =>

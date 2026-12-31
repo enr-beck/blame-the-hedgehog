@@ -15,7 +15,10 @@ export type Minutes = (typeof MINUTES)[number];
 /* After this many nights the garden show begins, and the colony has made it */
 export const NIGHTS = 8;
 
-export type Role = 'mole' | 'neighbour' | 'warden' | 'gardener';
+export type Role = 'mole' | 'neighbour' | 'warden' | 'gardener' | 'thief';
+/* The host chooses which of them may be in the game. Moles and gardeners always are. */
+export const OPTIONAL_ROLES = ['neighbour', 'warden', 'thief'] as const;
+export type OptionalRole = (typeof OPTIONAL_ROLES)[number];
 export type Phase = 'lobby' | 'roles' | 'night' | 'claims' | 'meeting' | 'verdict' | 'over';
 export type Side = 'colony' | 'moles';
 
@@ -27,7 +30,9 @@ export type Claim =
   | { type: 'watered'; plot: number; heard: boolean }
   /* In the dark, only one person can be recognised. null: nobody there */
   | { type: 'watched'; plot: number; who: number | null }
-  | { type: 'guarded'; plot: number };
+  | { type: 'guarded'; plot: number }
+  /* Whether there was anything to steal is in "gnome" of that day */
+  | { type: 'stole'; plot: number };
 export interface Verdict {
   /* null: the meeting could not agree */
   player: number | null;
@@ -38,6 +43,8 @@ export interface Verdict {
 /* One night and the day after it */
 export interface Day {
   news: News;
+  /* The plot whose garden gnome is gone since that night */
+  gnome: number | null;
   /* The truth about myself. For a mole "watched" means who else was at the same plot. */
   report: Claim | null;
   /* What everyone said about it. null: says nothing. Not there until everyone has decided. */
@@ -86,6 +93,12 @@ export interface View {
   /* This many ruined plots, and the moles win */
   limit: number;
   moles: number;
+  /* Which optional roles the host has chosen. Not which of them are really there. */
+  roles: OptionalRole[];
+  /* This many gnomes, and the thief wins as well, if the colony wins and never banned them */
+  loot: number;
+  /* Whether the thief did it. Only once the game is over, and only if there was one */
+  thiefWon: boolean | null;
   /* Where I go tonight. undefined: not decided, null: nowhere */
   pick?: number | null;
   /* Where my fellow mole goes tonight */
@@ -102,6 +115,7 @@ export type ClientMessage =
   | { type: 'join'; code: string; key: string; name: string }
   | { type: 'remove'; id: number }
   | { type: 'minutes'; minutes: Minutes }
+  | { type: 'role'; role: OptionalRole; on: boolean }
   | { type: 'pick'; id: number | null }
   | { type: 'vote'; id: number | null }
   | { type: 'claim'; claim: Claim | null }
@@ -142,7 +156,7 @@ function readClaim(x: unknown): Claim | null | undefined {
   const { type, plot, heard, who } = x;
   if (type === 'home') return { type };
   if (!isId(plot)) return;
-  if (type === 'guarded') return { type, plot };
+  if (type === 'guarded' || type === 'stole') return { type, plot };
   if (type === 'watered' && typeof heard === 'boolean') return { type, plot, heard };
   if (type === 'watched' && (who === null || isId(who))) return { type, plot, who };
   return;
@@ -175,6 +189,10 @@ export function readClientMessage(text: string): ClientMessage | undefined {
     case 'minutes': {
       const known = MINUTES.find((m) => m === minutes);
       return known && { type, minutes: known };
+    }
+    case 'role': {
+      const role = OPTIONAL_ROLES.find((r) => r === x.role);
+      return role && typeof x.on === 'boolean' ? { type, role, on: x.on } : undefined;
     }
     case 'addBot':
     case 'start':

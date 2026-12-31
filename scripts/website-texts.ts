@@ -37,6 +37,10 @@ export const WEBSITE: Record<LanguageId, WebsiteTexts> = {
         text: 'The mole wrecks a garden, the neighbour watches from her window, the warden guards a plot, and gardeners prick up their ears while watering.',
       },
       {
+        title: 'Not every liar is a mole',
+        text: 'The gnome thief belongs to the colony, but has something to hide. They win as well if nobody ever bans them.',
+      },
+      {
         title: 'All statements at the same time',
         text: 'In the morning everyone says where they were. The mole has to lie without knowing who will contradict it.',
       },
@@ -71,8 +75,8 @@ export const WEBSITE: Record<LanguageId, WebsiteTexts> = {
       caption: 'At the club meeting you look for the contradiction',
     },
     roles: {
-      title: 'Four roles',
-      text: 'Nobody knows which of them are in the game. There is always a mole and a neighbour.',
+      title: 'Five roles',
+      text: 'Before each round you choose which special roles may be there. Whether a warden or a second neighbour really is, nobody knows.',
     },
   },
   de: {
@@ -87,6 +91,10 @@ export const WEBSITE: Record<LanguageId, WebsiteTexts> = {
       {
         title: 'Nachts haben alle etwas zu tun',
         text: 'Der Maulwurf verwüstet einen Garten, die Nachbarin beobachtet vom Fenster aus, der Platzwart bewacht eine Parzelle, und die Gartenfreunde spitzen beim Gießen die Ohren.',
+      },
+      {
+        title: 'Nicht jeder Lügner ist ein Maulwurf',
+        text: 'Der Gartenzwerg-Dieb gehört zur Kolonie, hat aber etwas zu verbergen. Er gewinnt zusätzlich, wenn er nie Gartenverbot bekommt.',
       },
       {
         title: 'Alle Aussagen gleichzeitig',
@@ -123,8 +131,8 @@ export const WEBSITE: Record<LanguageId, WebsiteTexts> = {
       caption: 'Beim Vereinstreffen sucht ihr den Widerspruch',
     },
     roles: {
-      title: 'Vier Rollen',
-      text: 'Welche davon im Spiel sind, weiß niemand. Ein Maulwurf und eine Nachbarin sind immer dabei.',
+      title: 'Fünf Rollen',
+      text: 'Vor jeder Runde wählt ihr, welche besonderen Rollen dabei sein dürfen. Ob es wirklich einen Platzwart oder eine zweite Nachbarin gibt, weiß niemand.',
     },
   },
 };
