@@ -67,6 +67,7 @@ Every push is checked, and every merge to `main` is published, see [Publishing](
 | `src/index.html`, `src/style.css` | The page and all colours, for day and night |
 | `src/main.ts` | Start screen and entry point |
 | `src/game.ts`, `src/art.ts` | The round on the page, and all drawings |
+| `src/garden.ts` | What players can choose for their garden |
 | `src/rules.ts` | “How to play”, on the start screen, in the lobby and during the round |
 | `src/messages.ts`, `src/connection.ts` | What the devices and the server tell each other, and the connection, which comes back by itself |
 | `src/sure.ts` | For values that have to be there |

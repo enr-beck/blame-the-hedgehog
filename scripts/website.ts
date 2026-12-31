@@ -6,6 +6,7 @@ import path from 'node:path';
 import { chromium, type Locator, type Page } from '@playwright/test';
 import { preview } from 'vite';
 import { highlights, parseChangelog } from '../src/changelog.ts';
+import type { Garden } from '../src/garden.ts';
 import { type LanguageId, LANGUAGES } from '../src/lang/index.ts';
 import type { Claim, Day, PlayerView, Role, ServerMessage, View } from '../src/messages.ts';
 import { WEBSITE } from './website-texts.ts';
@@ -17,10 +18,19 @@ const ROLES: Role[] = ['mole', 'neighbour', 'warden', 'gardener', 'thief', 'beek
 /* ---------- An invented round, so that the pictures are the same every time ---------- */
 
 const NAMES = ['Alma', 'Hannelore', 'Günther', 'Uschi', 'Detlef', 'Renate'];
+const GARDENS: Garden[] = [
+  { colour: 'yellow', house: 'wagon', fence: 'hedge', bed: 'pumpkins', extra: 'tree' },
+  { colour: 'pink', house: 'cabin', fence: 'pickets', bed: 'tulips', extra: 'washing' },
+  { colour: 'red', house: 'cabin', fence: 'lattice', bed: 'carrots', extra: 'none' },
+  { colour: 'blue', house: 'leanTo', fence: 'lattice', bed: 'sunflowers', extra: 'parasol' },
+  { colour: 'purple', house: 'aFrame', fence: 'wall', bed: 'cabbages', extra: 'scarecrow' },
+  { colour: 'green', house: 'wagon', fence: 'pickets', bed: 'tomatoes', extra: 'pinwheel' },
+];
 const RUINED = 2;
 const player = (id: number, more: Partial<PlayerView> = {}): PlayerView => ({
   id,
   name: NAMES[id]!,
+  garden: GARDENS[id]!,
   bot: false,
   online: true,
   standIn: false,
