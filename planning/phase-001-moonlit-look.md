@@ -21,11 +21,13 @@ Out of scope: the other two drafts, which are in the backlog as skins.
 - [x] Drawings in `src/art.ts`, colours and layout in `src/style.css`
 - [x] App icon and manifests
 - [x] Both changelogs
-- [ ] Website
+- [x] Texts and pictures for the website in `scripts/website.ts`
+- [ ] Website: tile and page, can only go live after the game is published
 
 ## Status log
 
 - 2026-12-31: Phase created, look built into the game, all checks and browser tests pass.
+- 2026-12-31: The game brings its page for the website, checked with a local build of the website.
 
 ## Open items
 
