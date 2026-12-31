@@ -22,12 +22,13 @@ Out of scope: the other two drafts, which are in the backlog as skins.
 - [x] App icon and manifests
 - [x] Both changelogs
 - [x] Texts and pictures for the website in `scripts/website.ts`
-- [ ] Website: tile and page, can only go live after the game is published
+- [x] Website: tile and page
 
 ## Status log
 
 - 2026-12-31: Phase created, look built into the game, all checks and browser tests pass.
 - 2026-12-31: The game brings its page for the website, checked with a local build of the website.
+- 2026-12-31: Renamed to *Blame the Hedgehog*, with the hedgehog on the start screen and as the app icon. Game published for the first time, website entry merged. Phase done.
 
 ## Open items
 

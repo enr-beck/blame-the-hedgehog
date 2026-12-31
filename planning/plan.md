@@ -18,4 +18,4 @@ One file per phase, created with the skill `new-phase`. Small changes need none.
 
 | No. | File | Goal | Status |
 |---|---|---|---|
-| 001 | [phase-001-moonlit-look.md](phase-001-moonlit-look.md) | New look for the start screen, “What’s new?” and the round | in progress |
+| 001 | [phase-001-moonlit-look.md](phase-001-moonlit-look.md) | New look for the start screen, “What’s new?” and the round | done |
