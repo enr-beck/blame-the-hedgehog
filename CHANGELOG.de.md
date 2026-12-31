@@ -2,6 +2,13 @@
 
 Was sich für Spieler in „Der Igel war’s“ ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.14] - 2026-12-31 21:02 UTC - Untergrund
+
+### Neu
+
+- Das Spiel hat ein drittes Aussehen: Untergrund, ein Schnitt durch die Erde mit Wurzeln, Gängen und Höhlen, auch am Tag dunkel. Du wählst es auf dem Startbildschirm, nur für dein Gerät.
+- Darin siehst du auch, was unter den Gärten liegt, und unter „Was ist neu?“ liegen ältere Versionen tiefer in der Erde.
+
 ## [0.1.13] - 2026-12-31 20:32 UTC - Das Schwarze Brett
 
 ### Neu

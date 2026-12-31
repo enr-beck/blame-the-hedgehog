@@ -1,7 +1,7 @@
 /* "What's new?": the versions from the changelog, page by page and grouped by day. */
 import german from '../CHANGELOG.de.md?raw';
 import english from '../CHANGELOG.md?raw';
-import { changelogScene, hillIcon } from './art.ts';
+import { hillIcon } from './art.ts';
 import {
   entryHtml,
   type Kind,
@@ -32,8 +32,6 @@ let fresh = new Set<string>();
 
 if (!seenVersion()) markRead(CHANGELOGS.en);
 
-$('changelog-scene').innerHTML = changelogScene;
-
 /* The button on the start screen */
 export function drawUnread() {
   const count = unread(versions()).length;
@@ -56,7 +54,12 @@ const timeOf = (date: Date) =>
 const icon = (kind: Kind, name = '') =>
   `<span class="kind ${kind}" ${name ? `role="img" aria-label="${name}"` : 'aria-hidden="true"'}><svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[kind]}</svg></span>`;
 
-function versionHtml({ version, time, title, groups }: Version, open: boolean) {
+/* Underground, older versions lie deeper. The first ones get darker faster, because there will be many. */
+const depth = (n: number) => `${Math.round((1 - 0.88 ** Math.max(n, 0)) * 100)}%`;
+const layer = (n: number) => `style="--depth: ${depth(n)}; --above: ${depth(n - 1)}"`;
+
+/* The newest version is number 0 */
+function versionHtml({ version, time, title, groups }: Version, n: number) {
   const isFresh = fresh.has(version);
   const icons = groups.map(({ kind, name }) => icon(kind, name)).join('');
   const lists = groups.map(
@@ -64,7 +67,7 @@ function versionHtml({ version, time, title, groups }: Version, open: boolean) {
       `<h5 class="${kind}">${icon(kind)}${name}</h5><ul>${entries.map((x) => `<li>${entryHtml(x)}</li>`).join('')}</ul>`,
   );
   return (
-    `<div class="step">${hillIcon}<details lang="${source()}" class="${isFresh ? 'fresh' : ''}" ${open ? 'open' : ''}>` +
+    `<div class="step" ${layer(n)}>${hillIcon}<details lang="${source()}" class="${isFresh ? 'fresh' : ''}" ${n ? '' : 'open'}>` +
     `<summary><div><h4>${entryHtml(title)}</h4><p>` +
     (isFresh ? `<b lang="${language}">${texts.changelog.unread}</b>` : '') +
     `<time datetime="${time}">${timeOf(new Date(time))}</time><span>${version}</span><span class="kinds">${icons}</span></p></div></summary>` +
@@ -77,15 +80,15 @@ function draw() {
   const pages = Math.ceil(all.length / PER_PAGE);
   const start = page * PER_PAGE;
   /* By the day where the player is, not the one in UTC */
-  const days: { name: string; list: string }[] = [];
+  const days: { name: string; first: number; list: string }[] = [];
   all.slice(start, start + PER_PAGE).forEach((v, i) => {
     const name = dayName(new Date(v.time));
     let day = days.at(-1);
-    if (day?.name !== name) days.push((day = { name, list: '' }));
-    day.list += versionHtml(v, start + i === 0);
+    if (day?.name !== name) days.push((day = { name, first: start + i, list: '' }));
+    day.list += versionHtml(v, start + i);
   });
   $('versions').innerHTML = days
-    .map(({ name, list }) => `<section><h3>${name}</h3>${list}</section>`)
+    .map(({ name, first, list }) => `<section ${layer(first)}><h3>${name}</h3>${list}</section>`)
     .join('');
   $('pages').hidden = pages < 2;
   $('page').textContent = texts.changelog.page(page + 1, pages);

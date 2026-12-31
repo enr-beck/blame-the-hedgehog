@@ -172,7 +172,10 @@ function colony(
     ].filter(Boolean);
     const isChosen = chosen === p.id;
     const content =
-      plot(p.garden, p.plot, hasThief(v) && !gnomeGone(v, p.id)) +
+      plot(p.garden, p.plot, {
+        gnome: hasThief(v) && !gnomeGone(v, p.id),
+        mole: isChosen && action === 'pick' && mine(v).role === 'mole',
+      }) +
       `<span class="name">${who(p)}${p.id === v.me ? ` <small>(${t.you})</small>` : ''}</span>` +
       `<span class="marks">${all.map((x, i) => `<small ${i === 0 && p.plot !== 'fine' ? 'class="stamp"' : ''}>${x}</small>`).join('')}</span>`;
     return `<li data-number="${numberOf(v, p.id)}">${

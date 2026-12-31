@@ -503,8 +503,13 @@ body:is(
 
 .skins {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px 10px;
+}
+.skins button {
+  padding: 6px 4px;
+  font-size: 15px;
+  line-height: 1.25;
 }
 .skins span {
   grid-column: 1 / -1;
@@ -973,6 +978,9 @@ footer {
   border-radius: 22px;
   background: var(--sheet);
   color: var(--ink);
+}
+#deeper {
+  display: none;
 }
 #changelog h2 {
   margin-bottom: 52px;

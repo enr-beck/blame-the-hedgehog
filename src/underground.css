@@ -1,0 +1,451 @@
+/* The skin "underground": a cut through the soil. Only the top of every view is above the ground and shows
+   whether it is day or night, everything below is dark at any time. It lies on top of src/style.css. */
+:root[data-skin='underground'] {
+  --display: 'Lilita One', system-ui, sans-serif;
+  --burrow: #2c1609;
+  color-scheme: dark;
+  /* The grass and the layers are as wide as the window, which is a little more than the page if there is a scroll bar */
+  overflow-x: hidden;
+
+  /* With #start, because the moonlight has colours of its own for some views, with as much specificity */
+  body:has(#start) {
+    color-scheme: dark;
+    --sky: #8fd8ee;
+    --on-sky: #241207;
+    --ground: #643a20;
+    --text: #fff3de;
+    --grass: #6db83f;
+    --window: #d5eef2;
+    --garden-top: #8fd8ee;
+    --garden-low: #8fd8ee;
+    --plot: #4a2a16;
+    --plot-line: #2c1609;
+    --edge: #3a2010;
+    --button: #835130;
+    --go: #ff9a3d;
+    --go-ink: #2a1408;
+    --go-edge: #b45a10;
+    --mark: #ff9a3d;
+    --mark-edge: #b45a10;
+    --focus: #8fd8ee;
+
+    --sheet: #fff3de;
+    --ink: #2a1408;
+    --soft: #6b4d35;
+    --line: #e3cba6;
+    --bad: #a3321f;
+    --private: #ffe39a;
+    --added: #a9d86e;
+    --changed: #8fd8ee;
+    --fixed: #ffd23f;
+    background: var(--ground);
+    font-family: Nunito, system-ui, sans-serif;
+    font-weight: 500;
+    /* The display font only has one weight */
+    font-synthesis: none;
+  }
+  body:has(#start):is([data-phase='roles'], [data-phase='night']) {
+    --sky: #232a63;
+    --on-sky: #fff3de;
+    --grass: #3f7d4f;
+    --window: #ffd75e;
+    --garden-top: #232a63;
+    --garden-low: #232a63;
+  }
+  body:has(#start):is(:not([data-phase]), [data-phase='start']) {
+    --ground: #4a2915;
+  }
+  /* Whoever sits up here is still in the daylight */
+  body:has(#start):is([data-phase='lobby'], [data-phase='over']) {
+    --surface: 72px;
+    background:
+      radial-gradient(ellipse 9px 8px at 50% 0, var(--grass) 96%, transparent) 50%
+        calc(var(--surface) + 10px) / 18px 8px repeat-x,
+      linear-gradient(
+        var(--sky) var(--surface),
+        var(--grass) 0 calc(var(--surface) + 10px),
+        var(--ground) 0
+      );
+  }
+  body:has(#start)[data-phase='over'] {
+    --surface: 178px;
+  }
+
+  h1,
+  h2,
+  .clock,
+  .big-code,
+  .plot .name,
+  button.go,
+  #versions h4 {
+    font-family: var(--display);
+    font-weight: 400;
+  }
+  h2 {
+    font-size: 23px;
+    line-height: 1.15;
+  }
+  button {
+    font-weight: 800;
+  }
+  button,
+  select,
+  input {
+    border-radius: 12px;
+  }
+  button.go {
+    font-size: 21px;
+  }
+  button.plain {
+    font-weight: 500;
+  }
+  button[aria-pressed='true'],
+  .notice,
+  .lost {
+    color: #2a1408;
+  }
+  input {
+    border: 3px solid #8a5732;
+    background: #fff6e6;
+    color: #2a1408;
+  }
+  select {
+    border-color: #a9784f;
+  }
+  .sheet {
+    border-radius: 18px;
+  }
+  .sheet:not(.designer) {
+    box-shadow: none;
+  }
+
+  /* Dark burrows: whatever is only about this night. Everything to compare is on light ground. */
+  .task,
+  .news,
+  .role {
+    --sheet: var(--burrow);
+    --ink: #fff3de;
+    --soft: #ffbe80;
+  }
+  :is(.task, .news, .role) :focus-visible {
+    --focus: #8fd8ee;
+  }
+  .private {
+    --ink: #2a1408;
+    color: var(--ink);
+  }
+
+  /* Names: light on the soil, in burrows and on plots */
+  .who,
+  .colony .who,
+  :is(.task, .news, .role) .who {
+    color: var(--in-the-dark);
+  }
+  .sheet:not(.task, .news, .role) .who,
+  .sheet .private .who {
+    color: var(--on-paper);
+  }
+  /* On the brown and the orange of a button, not every colour can be read */
+  .actions button .who.who,
+  .colony [aria-pressed='true'] .who.who,
+  .sheet [aria-pressed='true'] .who.who {
+    color: inherit;
+  }
+
+  /* Start screen: the title is in the soil, and what follows as well */
+  #hero svg {
+    height: 480px;
+  }
+  .title {
+    height: auto;
+    min-height: 464px;
+    padding: 172px 4px 0;
+    gap: 0;
+    grid-template-rows: 306px auto;
+  }
+  .title h1 {
+    max-width: 270px;
+    font-size: 50px;
+    text-shadow: 0 5px 0 var(--burrow);
+  }
+  .title .lead {
+    justify-self: center;
+    max-width: 460px;
+    font-size: 18px;
+    font-weight: 800;
+    text-align: center;
+  }
+  .start > .sheet,
+  .start .column > .sheet {
+    --sheet: transparent;
+    --ink: #fff3de;
+    --soft: #f0d9ba;
+    --button: #835130;
+    --line: #a9784f;
+  }
+  .start > .sheet {
+    padding: 0;
+  }
+  .start > .sheet :is(button, input):not(.go, [aria-pressed='true']) {
+    --edge: #2c1609;
+  }
+  .start > .sheet :focus-visible,
+  .start .column > .sheet:is(:focus-within, :focus-visible) {
+    --focus: #8fd8ee;
+  }
+  .start .column > .sheet {
+    --sheet: #643a20;
+    border-radius: 12px;
+  }
+  .start summary {
+    font-weight: 800;
+  }
+
+  /* Lobby and end */
+  .designer > .garden {
+    /* As high as the lower drawings of the other looks */
+    width: min(100%, 38dvh);
+  }
+  .big-code {
+    font-size: 66px;
+  }
+  .result {
+    align-self: start;
+  }
+  /* Being ready must not look like the button that asks for it */
+  .lobby > .column > [data-do='ready'][aria-pressed='true'] {
+    --edge: #5d8a2e;
+    background: #a9d86e;
+  }
+  .meter i {
+    background: #e3cba6;
+  }
+  .meter .on {
+    background: var(--bad);
+  }
+
+  /* The round: the sky with the grass at the lower edge */
+  .bar {
+    padding-bottom: 32px;
+    color: var(--on-sky);
+    /* Without the last pixel, where the sky would shine through below the soil */
+    clip-path: inset(0 -100vmax 1px);
+  }
+  .bar::before,
+  .bar::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: calc(50% - 50vw);
+    width: 100vw;
+    height: 10px;
+    background: radial-gradient(ellipse 9px 8px at 50% 0, var(--grass) 96%, transparent) 50% 0 /
+      18px 10px var(--ground);
+  }
+  .bar::before {
+    bottom: 10px;
+    height: 8px;
+    background: var(--grass);
+  }
+  .bar h1 {
+    font-size: 31px;
+  }
+  .state {
+    font-weight: 800;
+  }
+  .clock {
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    box-shadow: none;
+    font-size: 38px;
+    line-height: 1;
+  }
+  .clock:not([data-clock]) {
+    display: none;
+  }
+  .clock.short {
+    color: #a02412;
+  }
+  :is([data-phase='roles'], [data-phase='night']) .clock.short {
+    color: #ffa28f;
+  }
+  .role .role-art {
+    border-radius: 18px 18px 0 0;
+    background: radial-gradient(ellipse at 50% 100%, #b07a4c 20%, #6b3f22 75%);
+  }
+  .news .garden {
+    border-radius: 18px 18px 0 0;
+  }
+  .badge {
+    font-weight: 800;
+  }
+
+  /* The plots */
+  .plot {
+    border-width: 2px;
+    border-radius: 12px;
+    box-shadow: 0 4px 0 var(--burrow);
+    font-weight: 500;
+  }
+  button.plot[aria-pressed='true'] {
+    box-shadow:
+      0 0 0 2px var(--mark),
+      0 6px 0 var(--mark-edge);
+  }
+  /* Only the drawing fades, so that the text can still be read */
+  button.plot:disabled {
+    opacity: 1;
+    background: #54311b;
+  }
+  button.plot:disabled > svg {
+    opacity: 0.4;
+  }
+  .plot .name {
+    font-size: 19px;
+    line-height: 1.25;
+  }
+  .plot .name small {
+    font-family: Nunito, system-ui, sans-serif;
+    font-size: 15px;
+  }
+  .plot .marks small {
+    font-weight: 800;
+  }
+  .statements > div {
+    border-top-style: solid;
+  }
+
+  /* What's new? Every version is a layer, and the deeper, the darker */
+  body:has(#changelog:not([hidden])) {
+    --ground: #351c0c;
+  }
+  #changelog-scene svg {
+    background: none;
+  }
+  #changelog-back {
+    border-radius: 12px;
+    background: #4a2915;
+    color: #fff3de;
+  }
+  #changelog h2,
+  #deeper {
+    max-width: calc(50% + 40px);
+    color: #241207;
+    text-shadow: none;
+  }
+  #changelog h2 {
+    margin: 0;
+    font-size: 36px;
+    line-height: 1;
+  }
+  #deeper {
+    display: block;
+    margin-top: -12px;
+    font-weight: 800;
+  }
+  #versions {
+    margin-top: 26px;
+  }
+  #versions section,
+  .step {
+    --soil: color-mix(in srgb, #8a5530, #351c0c var(--depth));
+    position: relative;
+    background: var(--soil);
+    /* The layer goes on to both sides of the column */
+    box-shadow: 0 0 0 100vmax var(--soil);
+    clip-path: inset(0 -100vmax);
+  }
+  /* The layer above sags into this one */
+  #versions section + section::before,
+  .step + .step::before {
+    content: '';
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: auto;
+    left: calc(50% - 50vw);
+    width: 100vw;
+    height: 14px;
+    border: 0;
+    background: radial-gradient(
+        ellipse 130px 14px at 50% 0,
+        color-mix(in srgb, #8a5530, #351c0c var(--above)) 97%,
+        transparent
+      )
+      50% 0 / 260px 14px;
+  }
+  .step {
+    display: block;
+    padding: 6px 0 10px;
+  }
+  .step + .step {
+    margin-top: -1px;
+    padding-top: 20px;
+  }
+  h3 + .step::before,
+  .step .hill {
+    display: none;
+  }
+  #versions h3 {
+    margin: 0;
+    padding: 12px 0 0;
+    font-size: 17px;
+    font-weight: 800;
+  }
+  #versions section + section h3 {
+    padding-top: 26px;
+  }
+  #versions details {
+    margin: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--text);
+    box-shadow: none;
+  }
+  #versions summary {
+    padding: 6px 0;
+  }
+  #versions details > div {
+    padding: 0 0 8px;
+  }
+  #versions h4 {
+    font-size: 25px;
+    line-height: 1.1;
+  }
+  #versions summary p {
+    font-weight: 800;
+  }
+  #versions summary b {
+    color: #2a1408;
+  }
+  #unread {
+    color: #2a1408;
+  }
+  #versions h5 {
+    color: inherit;
+    font-weight: 800;
+  }
+  .kind {
+    color: #241207;
+  }
+  #pages {
+    margin-top: 12px;
+  }
+  /* Below the designer, the page stays where it is */
+  @media (max-width: 899px) {
+    &:has(.designer) {
+      overflow: hidden;
+    }
+  }
+  @media (min-width: 900px) {
+    .start > .title {
+      padding-left: 0;
+    }
+    .designer {
+      box-shadow: none;
+    }
+  }
+}

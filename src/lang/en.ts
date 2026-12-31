@@ -12,7 +12,12 @@ const en: Texts = {
     language: 'Language',
     version: (v) => `Version ${v}`,
   },
-  skins: { title: 'Look', moonlight: 'Moonlight', noticeboard: 'Notice board' },
+  skins: {
+    title: 'Look',
+    moonlight: 'Moonlight',
+    noticeboard: 'Notice board',
+    underground: 'Underground',
+  },
   yourName: 'Your name',
   create: 'Open a new round',
   code: 'Code of the round',
@@ -335,6 +340,7 @@ const en: Texts = {
 
   changelog: {
     title: 'What’s new?',
+    deeper: 'The deeper, the older.',
     back: 'Back',
     unread: 'Unread',
     unreadCount: (n) => `${n} unread`,
