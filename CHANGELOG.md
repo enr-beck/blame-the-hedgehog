@@ -2,6 +2,12 @@
 
 What players notice in Blame the Hedgehog, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.15] - 2026-12-31 21:30 UTC - Fields keep their height
+
+### Fixed
+
+- On wide screens, the fields and buttons for your name and the code keep their height when you open “How to play” on the start screen. ([#22](https://github.com/enr-beck/blame-the-hedgehog/pull/22))
+
 ## [0.1.14] - 2026-12-31 21:02 UTC - Underground
 
 <!-- highlight -->
