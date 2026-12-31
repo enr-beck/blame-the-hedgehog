@@ -1,6 +1,6 @@
 # Blame the Hedgehog
 
-[![CI](https://github.com/enr-beck/maulwurf/actions/workflows/ci.yml/badge.svg)](https://github.com/enr-beck/maulwurf/actions/workflows/ci.yml)
+[![CI](https://github.com/enr-beck/blame-the-hedgehog/actions/workflows/ci.yml/badge.svg)](https://github.com/enr-beck/blame-the-hedgehog/actions/workflows/ci.yml)
 
 A party game about lying, for four to eight people, each on their own device. At night, one of you digs up the allotments. At the club meeting, nobody did it. Similar to Werewolf, but nobody drops out and the server is the narrator. The German title is *Der Igel war’s*.
 
