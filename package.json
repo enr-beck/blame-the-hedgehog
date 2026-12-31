@@ -21,7 +21,10 @@
     "simulate": "node tests/simulate.ts"
   },
   "dependencies": {
-    "@fontsource/fredoka": "^6.0.0"
+    "@fontsource/barlow": "^6.0.2",
+    "@fontsource/barlow-condensed": "^6.0.2",
+    "@fontsource/fredoka": "^6.0.0",
+    "@fontsource/kalam": "^6.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

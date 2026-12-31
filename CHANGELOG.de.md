@@ -2,6 +2,12 @@
 
 Was sich für Spieler in „Der Igel war’s“ ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.13] - 2026-12-31 20:32 UTC - Das Schwarze Brett
+
+### Neu
+
+- Das Spiel hat ein zweites Aussehen: das Schwarze Brett des Vereins, mit Emailschild, angepinnten Zetteln, Stempeln und handgeschriebenen Aussagen. Du wählst es auf dem Startbildschirm, nur für dein Gerät.
+
 ## [0.1.12] - 2026-12-31 19:57 UTC - Namen in Hausfarbe
 
 ### Geändert

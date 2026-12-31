@@ -17,6 +17,7 @@
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <link rel="stylesheet" href="./fonts.css" />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./noticeboard.css" />
   </head>
   <body>
     <!-- The intro of Soft Cap Games. First and not as a module, so that the game does not flash up before it -->
@@ -65,6 +66,11 @@
           <label for="language" data-t="start.language"></label>
           <select id="language"></select>
         </p>
+        <div id="skins" class="skins" role="group" aria-labelledby="skins-title">
+          <span id="skins-title" data-t="skins.title"></span>
+          <button type="button" data-use="moonlight" data-t="skins.moonlight"></button>
+          <button type="button" data-use="noticeboard" data-t="skins.noticeboard"></button>
+        </div>
       </div>
       <footer>
         <span id="version"></span>

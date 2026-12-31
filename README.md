@@ -6,7 +6,7 @@ A party game about lying, for four to eight people, each on their own device. At
 
 You need to talk to each other, a voice chat is enough. This is a prototype to find out whether it is fun.
 
-It is available in English and German and starts in the preferred language of your browser. It can be installed as an app, but playing needs a connection to the game server.
+It is available in English and German and starts in the preferred language of your browser. Everyone chooses between two looks for their own device, moonlight and notice board. It can be installed as an app, but playing needs a connection to the game server.
 
 ## Rules
 
@@ -65,7 +65,8 @@ Every push is checked, and every merge to `main` is published, see [Publishing](
 
 | File | Content |
 |---|---|
-| `src/index.html`, `src/style.css` | The page and all colours, for day and night |
+| `src/index.html`, `src/style.css` | The page and the moonlit look, with all colours for day and night |
+| `src/skin.ts`, `src/noticeboard.css` | The choice of the look, and the notice board, which lies on top of `src/style.css` |
 | `src/main.ts` | Start screen and entry point |
 | `src/game.ts`, `src/art.ts` | The round on the page, and all drawings |
 | `src/garden.ts` | What players can choose for their garden |

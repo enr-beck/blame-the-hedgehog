@@ -381,6 +381,16 @@ export const startScene = svg(
     `<path d="M0 394q200-12 400 0t405-6 395 6 400-4v31H0z" fill="var(--ground)"/>${paw(741, 362)}${paw(859, 362, -1)}${at(884, 326, 0.5, hedgehog)}`,
   wide,
 );
+/* The same two on the enamel sign of the club */
+export const signScene = svg(
+  280,
+  164,
+  at(20, 4, 1, body) +
+    `<path d="M0 164q26-34 66-30 54 12 108 0 40-4 66 30z" fill="#8a5732"/><path d="M174 134q40-4 66 30h-70q14-14 4-30z" fill="#6a4023"/>` +
+    paw(72, 142) +
+    paw(168, 142, -1) +
+    at(196, 94, 0.42, hedgehog),
+);
 export const changelogScene = svg(
   1600,
   190,

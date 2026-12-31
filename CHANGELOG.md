@@ -2,6 +2,14 @@
 
 What players notice in Blame the Hedgehog, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.13] - 2026-12-31 20:32 UTC - The notice board
+
+<!-- highlight -->
+
+### Added
+
+- The game has a second look: the notice board of the club, with an enamel sign, pinned notes, stamps and handwritten statements. You choose it on the start screen, only for your own device. ([#20](https://github.com/enr-beck/blame-the-hedgehog/pull/20))
+
 ## [0.1.12] - 2026-12-31 19:57 UTC - Names in the colour of the house
 
 ### Changed
