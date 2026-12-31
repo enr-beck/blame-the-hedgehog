@@ -19,7 +19,12 @@ const de = {
     language: 'Sprache',
     version: (v: string) => `Version ${v}`,
   },
-  skins: { title: 'Aussehen', moonlight: 'Mondnacht', noticeboard: 'Schwarzes Brett' },
+  skins: {
+    title: 'Aussehen',
+    moonlight: 'Mondnacht',
+    noticeboard: 'Schwarzes Brett',
+    underground: 'Untergrund',
+  },
   yourName: 'Dein Name',
   create: 'Neue Runde eröffnen',
   code: 'Code der Runde',
@@ -351,6 +356,7 @@ const de = {
 
   changelog: {
     title: 'Was ist neu?',
+    deeper: 'Je tiefer, desto älter.',
     back: 'Zurück',
     unread: 'Ungelesen',
     unreadCount: (n: number) => `${n} ungelesen`,

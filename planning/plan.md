@@ -24,3 +24,4 @@ One file per phase, created with the skill `new-phase`. Small changes need none.
 | 003 | [phase-003-beekeeper.md](phase-003-beekeeper.md) | A role with facts for everyone, and drawing roles by lot | done |
 | 004 | [phase-004-own-garden.md](phase-004-own-garden.md) | Players design the picture of their garden | done |
 | 005 | [phase-005-notice-board.md](phase-005-notice-board.md) | A second look to choose from | done |
+| 006 | [phase-006-underground.md](phase-006-underground.md) | A third look, a cut through the soil | done |

@@ -109,6 +109,32 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
         contrast(text!, ground) >= 4.5,
         `Notice board, ${colour}: ${text} on ${ground} is hard to read`,
       );
+
+  /* Underground, names are on light paper, or directly on the soil and in burrows */
+  const underground = read('src/underground.css');
+  const find = (what: RegExp) => {
+    const value = what.exec(underground)?.[1];
+    assert.ok(value, `src/underground.css: ${what.source} is missing`);
+    return value;
+  };
+  const light = ['sheet', 'private'].map((name) => find(new RegExp(`--${name}: (#[0-9a-f]{6});`)));
+  const soil = ['burrow', 'ground', 'plot'].map((name) =>
+    find(new RegExp(`--${name}: (#[0-9a-f]{6});`)),
+  );
+  soil.push(find(/button\.plot:disabled \{[^}]*background: (#[0-9a-f]{6});/));
+  for (const [, colour, onPaper, inTheDark] of css.matchAll(
+    /\[data-colour='(\w+)'\] \{\s*--on-paper: (#\w{6});\s*--in-the-dark: (#\w{6});/g,
+  ))
+    for (const [text, places] of [
+      /* The buttons on paper have the colour from src/style.css */
+      [onPaper!, [...light, chip!]],
+      [inTheDark!, soil],
+    ] as const)
+      for (const ground of places)
+        assert.ok(
+          contrast(text, ground) >= 4.5,
+          `Underground, ${colour}: ${text} on ${ground} is hard to read`,
+        );
 }
 
 /* ---------- Names that have to match in several files ---------- */

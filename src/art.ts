@@ -111,7 +111,7 @@ const FENCES: Record<Garden['fence'], (width: number, y: number) => string> = {
 };
 const fence = FENCES.pickets;
 
-/* Behind the bed, the origin is between the feet. All colours have to stand out from every fence, by day and
+/* Behind the bed, or underground behind the crops, the origin is between the feet. All colours have to stand out from every fence, by day and
    by night: no white because of the pickets, no dark green because of the hedge, no blue and no dark brown. */
 const EXTRAS: Record<Garden['extra'], string> = {
   none: '',
@@ -155,8 +155,79 @@ const gnome =
   `<circle cy="-22" r="7" fill="#f3c7a2"/><path d="M-8-22q0 15 8 17 8-2 8-17-8 6-16 0z" fill="#fffdf4"/><circle cy="-21" r="2.200" fill="#e8956f"/>` +
   `<path d="M-9-24Q-5-34 1-44 6-34 9-24q-9-4-18 0z" fill="#d9604a"/><path d="M1-44Q6-34 9-24q-3-2-6-2 1-9-2-18z" fill="#b34a37"/>`;
 
-/* The gnome is only there if somebody may steal it */
+/* ---------- Underground: the same gardens, but cut open so that the soil below them is seen ---------- */
+
+let isCutOpen = false;
+/* From now on, all gardens are drawn like that. Only the skin decides it, see src/skin.ts. */
+export const cutOpen = (on: boolean) => {
+  isCutOpen = on;
+};
+
+const roots =
+  '<path d="M0 0v15m0-9l-6 8m6-5l6 7" stroke="#e2c9a0" stroke-width="2.200" stroke-linecap="round" fill="none"/>';
+/* What grows on the ground, and what is below it. The origin is where it comes out of the soil. */
+const CUT_CROPS: Record<Garden['bed'], string> = {
+  cabbages: `${at(0, 7, 1, roots)}<path d="M-9 0q-1-13 9-13T9 0z" fill="#4f8a38"/><path d="M-5 0q0-9 5-9t4 9z" fill="#a9d86e"/>`,
+  carrots: `<path d="M0 0l-7-12M0 0v-16M0 0l7-12" stroke="#3f8d33" stroke-width="3.500" stroke-linecap="round"/><path d="M-6 6H6L0 32z" fill="#f58a34"/><path d="M0 6h6L0 32z" fill="#d96a18"/>`,
+  sunflowers: `${at(0, 7, 1, roots)}<path d="M0 0v-15" stroke="#3f8d33" stroke-width="3.500"/><circle cy="-19" r="7" fill="#ffcf45"/><circle cy="-19" r="3" fill="#6d4423"/>`,
+  tomatoes: `${at(0, 7, 1, roots)}${at(0, -8, 1.1, CROPS.tomatoes)}`,
+  pumpkins: `${at(0, 7, 1, roots)}${at(0, -6, 1.1, CROPS.pumpkins)}`,
+  tulips: `<path d="M0 8c-9 8-6 16 0 16s9-8 0-16z" fill="#e8cf9e"/><path d="M0 8c9 8 6 16 0 16 4-5 3-11 0-16z" fill="#c9a56c"/><path d="M-3 24l-2 5m5-5v6m3-6l2 5" stroke="#e2c9a0" stroke-width="1.800" stroke-linecap="round"/>${at(0, -8, 1.1, CROPS.tulips)}`,
+};
+const stones = (n: number, width: number, top: number, height: number, seed = 0) =>
+  times(
+    n,
+    (i) =>
+      `<ellipse cx="${Math.round(scatter(i + seed, 12.9898) * width)}" cy="${Math.round(top + scatter(i + seed, 78.233) * height)}" rx="${4 + (i % 4) * 2}" ry="${3 + (i % 3)}" fill="${i % 2 ? '#8d6a4c' : '#a98a68'}" opacity=".55"/>`,
+  );
+/* The edge of the grass hangs over the soil */
+const turf = (width: number, y: number) =>
+  `<path d="M0 ${y}h${width}v9${times(Math.ceil(width / 14), () => 'q-7 6-14 0')}z" fill="var(--grass)"/>`;
+const burrow = '#2c1609';
+const soil = (width: number, y: number, height: number) =>
+  `<path d="M0 ${y}h${width}v${height}H0z" fill="#7b4a2a"/>`;
+
+function drawCutGarden(
+  garden: Garden,
+  state: PlayerView['plot'],
+  { gnome: hasGnome, mole }: Extras,
+  viewBox: string,
+) {
+  const seed = PARTS.colour.indexOf(garden.colour);
+  const below = {
+    fine: times(4, (i) => at(91 + i * 21, 62, 1, CUT_CROPS[garden.bed])),
+    ruined:
+      `<path d="M98 142q-10-40 18-78h16q-22 40-8 78z" fill="${burrow}"/>${at(94, 66, 0.8, hill)}${at(150, 66, 0.85, hill)}` +
+      `<path d="M110 62h26l-4 10h-18z" fill="${burrow}"/>`,
+    vacated: `<path d="M86 56l68 30M152 56L84 86" stroke="#d3b083" stroke-width="6" stroke-linecap="round"/>`,
+  }[state];
+  return (
+    `<svg viewBox="${viewBox}" aria-hidden="true" class="garden">` +
+    stars(9, 170, 34, seed * 9) +
+    cloud(76 + ((seed * 37) % 60), 16) +
+    FENCES[garden.fence](170, 44) +
+    soil(170, 62, 80) +
+    `<path d="M0 104q40-10 90 0t80-4v42H0z" fill="#643a20"/>${stones(6, 80, 80, 56, seed * 7)}${stones(4, 170, 108, 30, seed * 5)}` +
+    turf(170, 58) +
+    at(121, 60, 1, EXTRAS[garden.extra]) +
+    at(10, 62, 0.98, house(garden)) +
+    below +
+    (hasGnome ? at(75, 66, 0.8, gnome) : '') +
+    (mole
+      ? `<path d="M0 142v-22q60 8 104-8 30-12 66 4v26z" fill="${burrow}"/>${at(40, 74, 0.42, body)}`
+      : '') +
+    '</svg>'
+  );
+}
+
+/* The gnome is only there if somebody may steal it. The mole is only drawn underground, and only for a mole:
+   it is on its way there. */
+interface Extras {
+  gnome?: boolean;
+  mole?: boolean;
+}
 const wholeGarden = '0 0 170 112';
+const wholeCutGarden = '0 0 170 142';
 function drawGarden(garden: Garden, state: PlayerView['plot'], hasGnome: boolean, viewBox: string) {
   /* So that the sky is not the same everywhere */
   const seed = PARTS.colour.indexOf(garden.colour);
@@ -176,8 +247,10 @@ function drawGarden(garden: Garden, state: PlayerView['plot'], hasGnome: boolean
     '</svg>'
   );
 }
-export const plot = (garden: Garden, state: PlayerView['plot'], hasGnome = false) =>
-  drawGarden(garden, state, hasGnome, wholeGarden);
+export const plot = (garden: Garden, state: PlayerView['plot'], extras: Extras = {}) =>
+  isCutOpen
+    ? drawCutGarden(garden, state, extras, wholeCutGarden)
+    : drawGarden(garden, state, !!extras.gnome, wholeGarden);
 
 /* Where to look when choosing one part */
 const CLOSE_UP: Record<Part, string> = {
@@ -187,13 +260,19 @@ const CLOSE_UP: Record<Part, string> = {
   bed: '72 52 94 58',
   extra: '78 14 84 60',
 };
-export const closeUp = (garden: Garden, part: Part) =>
-  drawGarden(
-    part === 'fence' ? { ...garden, extra: 'none' } : garden,
-    'fine',
-    false,
-    CLOSE_UP[part],
-  );
+const CUT_CLOSE_UP: Record<Part, string> = {
+  colour: '-2 0 78 74',
+  house: '-2 0 78 74',
+  fence: '78 18 92 56',
+  bed: '78 40 92 56',
+  extra: '79 12 84 60',
+};
+export function closeUp(garden: Garden, part: Part) {
+  const shown = part === 'fence' ? { ...garden, extra: 'none' as const } : garden;
+  return isCutOpen
+    ? drawCutGarden(shown, 'fine', {}, CUT_CLOSE_UP[part])
+    : drawGarden(shown, 'fine', false, CLOSE_UP[part]);
+}
 
 /* Only the house, to recognise a plot in a list */
 export const hutIcon = (garden: Garden) =>
@@ -215,6 +294,7 @@ export const dice = svg(
 /* What happened at night, above the news. The drawing says no more than the text.
    On a phone only the middle is seen, so everything that matters is there. */
 export function newsArt(type: News['type'], garden: Garden = PLAIN) {
+  if (isCutOpen) return cutNewsArt(type, garden);
   const scene =
     type === 'quiet'
       ? times(11, (i) => at(-10 + i * 82, 88 + (i % 2) * 8, 0.95, hut(i)))
@@ -232,6 +312,31 @@ export function newsArt(type: News['type'], garden: Garden = PLAIN) {
       cloud(700, 14) +
       FENCES[garden.fence](860, 42) +
       meadow(860) +
+      scene,
+    'class="garden wide" preserveAspectRatio="xMidYMax slice"',
+  );
+}
+
+function cutNewsArt(type: News['type'], garden: Garden) {
+  const scene =
+    type === 'quiet'
+      ? times(11, (i) => at(-10 + i * 82, 72, 0.95, hut(i)))
+      : at(560, 68, 1, EXTRAS[garden.extra]) +
+        at(273, 70, 1.2, house(garden)) +
+        (type === 'dug'
+          ? `<path d="M396 118q-6-30 20-48h20q-16 26-8 48z" fill="${burrow}"/>${at(380, 74, 0.95, hill)}${at(452, 74, 1, hill)}${at(506, 74, 0.7, hill)}`
+          : times(4, (i) => at(376 + i * 28, 70, 1.1, CUT_CROPS[garden.bed])) +
+            at(504, 74, 0.7, hill));
+  return svg(
+    860,
+    118,
+    cloud(120, 18) +
+      cloud(450, 20) +
+      cloud(700, 14) +
+      FENCES[garden.fence](860, 52) +
+      soil(860, 70, 48) +
+      stones(26, 860, 88, 26) +
+      turf(868, 66) +
       scene,
     'class="garden wide" preserveAspectRatio="xMidYMax slice"',
   );
@@ -398,5 +503,48 @@ export const changelogScene = svg(
     fence(1600, 146) +
     at(905, 164, 1.1, hut(2)) +
     `<path d="M0 162q400-10 800 0t800-2v30H0z" fill="var(--ground)"/>`,
+  wide,
+);
+
+/* A cut through the colony: the houses above, and the mole in its burrow. On a phone, 605 to 995 is seen. */
+const bone = `<path d="M0 0h70" stroke="#e9dcc0" stroke-width="10" stroke-linecap="round"/><g fill="#e9dcc0"><circle cx="-2" cy="-6" r="8"/><circle cx="-2" cy="6" r="8"/><circle cx="72" cy="-6" r="8"/><circle cx="72" cy="6" r="8"/></g>`;
+export const tunnelScene = svg(
+  1600,
+  480,
+  `<path d="M0 0h1600v160H0z" fill="#8fd8ee"/><circle cx="665" cy="52" r="24" fill="#ffd23f"/>` +
+    `<path d="M815 56q10-18 28-8 18-12 28 8zM905 34q7-12 18-5 13-8 18 5zM240 60q10-18 28-8 18-12 28 8zM1290 44q10-18 28-8 18-12 28 8z" fill="#fff"/>` +
+    `<path d="M0 128q200-34 400-8t400 0 400-6 400 8v40H0z" fill="#a9dc7c"/>` +
+    [36, 166, 296, 426, 536, 631, 725, 819, 912, 1040, 1150, 1290, 1420, 1530]
+      .map((x, i) => at(x, 150, 1.1, hut(i + 3)))
+      .join('') +
+    `<path d="M0 148h1600v332H0z" fill="#8a5530"/><path d="M0 232q200-22 400-4t400-2 400 6 400-8v256H0z" fill="#6b3f22"/>` +
+    `<path d="M0 446q200-20 400-6t400-4 400 6 400-8v46H0z" fill="var(--ground)"/>${stones(80, 1600, 178, 270)}` +
+    turf(1610, 146) +
+    [120, 270, 400, 510, 705, 800, 1010, 1120, 1260, 1390, 1500]
+      .map((x, i) => at(x, 152, 1, i % 3 === 1 ? roots.replace('M0 0', 'M0 7') : CUT_CROPS.carrots))
+      .join('') +
+    /* The way up, and the burrow */
+    `<path d="M911 150q26 60-6 108-20 30-20 56h-66q8-56 40-90 22-30 8-74z" fill="${burrow}"/>${at(891, 152, 1.3, hill)}` +
+    `<path d="M660 458q-34-100 60-134 80-22 160-2 100 26 74 136-150 26-294 0z" fill="${burrow}"/>` +
+    at(330, 350, 1, `<g transform="rotate(-18)">${bone}</g>`) +
+    at(1230, 330, 1, `<g transform="rotate(14)">${bone}</g>`) +
+    `<g class="rising">${at(689, 304, 1.04, body)}</g>` +
+    `<path d="M640 480q30-40 105-34 60 8 116 0 74-4 104 34z" fill="#8a5732"/><path d="M861 446q74-4 104 34h-84q6-20-20-34z" fill="#6a4023"/>` +
+    paw(735, 456) +
+    paw(851, 456, -1) +
+    at(872, 396, 0.46, hedgehog),
+  wide,
+);
+export const molehillScene = svg(
+  1600,
+  190,
+  `<path d="M0 0h1600v190H0z" fill="#8fd8ee"/><path d="M0 152q200-30 400-8t400 0 400-6 400 0v52H0z" fill="#a9dc7c"/>` +
+    at(
+      846,
+      62,
+      0.66,
+      `${body}<path d="M10 180q24-40 90-38t90 38z" fill="#8a5732"/>${paw(52, 142)}${paw(148, 142, -1)}`,
+    ) +
+    `<path d="M0 180h1600v10H0z" fill="#8a5530"/>${turf(1610, 172)}`,
   wide,
 );

@@ -7,3 +7,7 @@
 @import '@fontsource/barlow-condensed/latin-700.css';
 @import '@fontsource/kalam/latin-400.css';
 @import '@fontsource/kalam/latin-700.css';
+/* Underground, see src/underground.css. It has the same rule */
+@import '@fontsource/lilita-one/latin-400.css';
+@import '@fontsource/nunito/latin-500.css';
+@import '@fontsource/nunito/latin-800.css';

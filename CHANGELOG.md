@@ -2,6 +2,15 @@
 
 What players notice in Blame the Hedgehog, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.14] - 2026-12-31 21:02 UTC - Underground
+
+<!-- highlight -->
+
+### Added
+
+- The game has a third look: underground, a cut through the soil with roots, tunnels and burrows, dark even by day. You choose it on the start screen, only for your own device. ([#21](https://github.com/enr-beck/blame-the-hedgehog/pull/21))
+- In this look, you see below the gardens, and in “What’s new?” older versions lie deeper in the soil. ([#21](https://github.com/enr-beck/blame-the-hedgehog/pull/21))
+
 ## [0.1.13] - 2026-12-31 20:32 UTC - The notice board
 
 <!-- highlight -->

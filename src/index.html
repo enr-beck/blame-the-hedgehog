@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="./fonts.css" />
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./noticeboard.css" />
+    <link rel="stylesheet" href="./underground.css" />
   </head>
   <body>
     <!-- The intro of Soft Cap Games. First and not as a module, so that the game does not flash up before it -->
@@ -70,6 +71,7 @@
           <span id="skins-title" data-t="skins.title"></span>
           <button type="button" data-use="moonlight" data-t="skins.moonlight"></button>
           <button type="button" data-use="noticeboard" data-t="skins.noticeboard"></button>
+          <button type="button" data-use="underground" data-t="skins.underground"></button>
         </div>
       </div>
       <footer>
@@ -86,6 +88,8 @@
       <div id="changelog-scene" class="scene"></div>
       <button type="button" id="changelog-back" data-t="changelog.back"></button>
       <h2 data-t="changelog.title"></h2>
+      <!-- Only underground, where the versions are layers of the soil -->
+      <p id="deeper" data-t="changelog.deeper"></p>
       <div id="versions"></div>
       <nav id="pages">
         <button type="button" id="newer" data-t="changelog.newer"></button>
