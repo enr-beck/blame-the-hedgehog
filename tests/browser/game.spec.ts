@@ -39,8 +39,8 @@ test('a whole game', async ({ browser, contextOptions, baseURL }, info) => {
     await page.getByRole('button', { name: 'Mitspielen' }).click();
     await expect(page.locator('.people li')).toHaveCount(i + 2);
   }
-  await host.getByRole('button', { name: 'Computerspieler dazu' }).click();
-  await expect(host.locator('.people li')).toHaveCount(5);
+  await host.getByRole('group', { name: 'Plätze' }).getByText('5').click();
+  await expect(host.locator('.lobby')).toContainText('Noch 1 Platz frei.');
   await shot(host, '2-lobby');
   await host.getByRole('button', { name: 'Spiel beginnen' }).click();
 

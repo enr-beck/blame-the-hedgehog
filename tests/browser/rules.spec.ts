@@ -35,12 +35,10 @@ test('the rules are at hand during the round', async ({
   await expect(rules).toHaveAttribute('open');
   await expect(host.locator('#game [data-keep=rules]')).not.toHaveAttribute('open');
 
-  /* Every new player draws the lobby anew */
+  /* Every change draws the lobby anew */
   await guest.locator('#game').getByText('Wer lügt?').click();
-  for (let i = 3; i <= 5; i++) {
-    await host.getByRole('button', { name: 'Computerspieler dazu' }).click();
-    await expect(guest.locator('.people li')).toHaveCount(i);
-  }
+  await host.getByRole('group', { name: 'Plätze' }).getByText('5').click();
+  await expect(guest.locator('.lobby')).toContainText('2/5');
   await expect(guest.locator('#game .more[open]')).toHaveCount(1);
   await expectToFit(guest);
   await guest.screenshot({ path: info.outputPath('lobby.png'), fullPage: true });

@@ -39,10 +39,8 @@ test('signals and stand-ins', async ({ page, browser, contextOptions, baseURL },
   await other.getByLabel('Dein Name').fill('Maximiliane-Lu');
   await other.getByRole('button', { name: 'Mitspielen' }).click();
   await expect(page.locator('.people li')).toHaveCount(2);
-  for (let i = 3; i <= 4; i++) {
-    await page.getByRole('button', { name: 'Computerspieler dazu' }).click();
-    await expect(page.locator('.people li')).toHaveCount(i);
-  }
+  await page.getByRole('group', { name: 'Plätze' }).getByText('4').click();
+  await expect(page.locator('.lobby')).toContainText('2/4');
   const before = (await signals(page)).length;
   await page.getByRole('button', { name: 'Spiel beginnen' }).click();
   await expect(page.getByRole('heading', { name: 'Deine Rolle' })).toBeVisible();

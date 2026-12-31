@@ -64,6 +64,8 @@ export class Game {
   players: Player[] = [];
   phase: Phase = 'lobby';
   minutes: Minutes = 4;
+  /* How many places there are. Whoever starts the game fills the free ones (server/rooms.ts). */
+  size = MAX_PLAYERS;
   /* The thief makes the game harder to see through, so the first round does without */
   roles = new Set<OptionalRole>(['neighbour', 'warden']);
   nights: Night[] = [];
@@ -82,7 +84,7 @@ export class Game {
   /* ---------- Lobby ---------- */
 
   add(name: string, bot = false) {
-    if (this.phase !== 'lobby' || this.players.length >= MAX_PLAYERS) return;
+    if (this.phase !== 'lobby' || this.players.length >= this.size) return;
     const player: Player = {
       id: this.#nextId++,
       name,
@@ -96,6 +98,10 @@ export class Game {
   }
   remove(id: number) {
     if (this.phase === 'lobby') this.players = this.players.filter((p) => p.id !== id);
+  }
+  /* Never fewer places than people */
+  resize(size: number) {
+    if (this.phase === 'lobby' && size >= this.players.length) this.size = size;
   }
   /* The first one who is there. If they lose their connection, the next one takes over. */
   get host() {
@@ -146,7 +152,7 @@ export class Game {
   }
   again() {
     if (this.phase !== 'over') return;
-    this.players = this.players.filter((p) => p.online);
+    this.players = this.players.filter((p) => p.online && !p.bot);
     for (const player of this.players) Object.assign(player, fresh());
     this.nights = [];
     this.winner = null;
@@ -425,6 +431,7 @@ export class Game {
       me: id,
       host: this.host,
       minutes: this.minutes,
+      size: this.size,
       players,
       night: this.nights.length + (phase === 'night' || phase === 'roles' ? 1 : 0),
       left: this.#deadline === null ? null : Math.max(0, this.#deadline - this.#now()),
@@ -432,7 +439,7 @@ export class Game {
       limit: this.limit,
       moles: molesFor(this.players.length),
       roles: OPTIONAL_ROLES.filter((r) => this.roles.has(r)),
-      places: placesFor(this.players.length),
+      places: placesFor(playing ? this.players.length : this.size),
       loot: lootFor(this.players.length),
       thiefWon: over ? this.#thiefWon : null,
       ...(phase === 'night' && me.pick !== undefined && { pick: me.pick }),

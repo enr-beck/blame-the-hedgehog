@@ -13,6 +13,7 @@ test('moles recognise each other', async ({ browser, contextOptions, baseURL }, 
     await page.getByRole('button', { name: code ? 'Mitspielen' : 'Neue Runde' }).click();
     code = (await page.locator('.big-code').textContent())!;
   }
+  await pages[0]!.getByRole('group', { name: 'Plätze' }).getByText('7').click();
   await pages[0]!.getByRole('button', { name: 'Spiel beginnen' }).click();
   const roles: (string | null)[] = [];
   for (const page of pages) roles.push(await page.locator('.role h2').textContent());

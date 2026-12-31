@@ -1,10 +1,5 @@
 /* The rooms: which connection plays for whom in which game. Everything is only in memory. */
-import {
-  type ClientMessage,
-  MAX_PLAYERS,
-  type Problem,
-  type ServerMessage,
-} from '../src/messages.ts';
+import type { ClientMessage, Problem, ServerMessage } from '../src/messages.ts';
 import { BOT_NAMES, botClaim, botPick, botVote } from './bots.ts';
 import { Game } from './game.ts';
 import { sure } from '../src/sure.ts';
@@ -79,7 +74,10 @@ export class Rooms {
         this.#leave(member);
         break;
       case 'start':
-        if (isHost) game.start();
+        if (isHost && game.phase === 'lobby') {
+          fillUp(game);
+          game.start();
+        }
         break;
       case 'again':
         if (isHost) this.#again(room);
@@ -90,11 +88,9 @@ export class Rooms {
       case 'role':
         if (isHost) game.choose(message.role, message.on);
         break;
-      case 'addBot': {
-        const name = BOT_NAMES.find((bot) => !game.players.some((p) => sameName(p.name, bot)));
-        if (isHost && name) game.add(name, true);
+      case 'size':
+        if (isHost) game.resize(message.size);
         break;
-      }
       case 'remove':
         if (isHost && game.phase === 'lobby' && message.id !== id) this.#remove(room, message.id);
     }
@@ -168,7 +164,7 @@ export class Rooms {
         refuse('running');
         return;
       }
-      if (game.players.length >= MAX_PLAYERS) {
+      if (game.players.length >= game.size) {
         refuse('full');
         return;
       }
@@ -273,4 +269,9 @@ export class Rooms {
   }
 }
 
+/* Computer players take the places that are still free */
+function fillUp(game: Game) {
+  const free = BOT_NAMES.filter((bot) => !game.players.some((p) => sameName(p.name, bot)));
+  for (const name of free.slice(0, game.size - game.players.length)) game.add(name, true);
+}
 const sameName = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
