@@ -1,0 +1,220 @@
+import type { Role } from '../messages.ts';
+
+const and = (names: string[]) =>
+  names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} und ${names.at(-1)}`;
+
+const de = {
+  locale: 'de-DE',
+  name: 'Deutsch',
+  title: 'Maulwurf',
+  subtitle:
+    'Einer von euch gräbt nachts die Kolonie um. Beim Vereinstreffen will es keiner gewesen sein.',
+  start: {
+    language: 'Sprache',
+    version: (v: string) => `Version ${v}`,
+  },
+  yourName: 'Dein Name',
+  create: 'Neue Runde eröffnen',
+  code: 'Code der Runde',
+  join: 'Mitspielen',
+  or: 'oder',
+  rejoin: (code: string, name: string) => `Zurück in Runde ${code} als ${name}`,
+  connecting: 'Verbinde …',
+  lost: 'Verbindung verloren. Ich versuche es weiter …',
+  problems: {
+    unknown: 'Diese Runde gibt es nicht. Stimmt der Code?',
+    full: 'Diese Runde ist schon voll.',
+    running: 'Diese Runde läuft schon. Frag nach der nächsten.',
+    name: 'So heißt dort schon jemand. Nimm einen anderen Namen.',
+    busy: 'Gerade laufen zu viele Runden. Versuch es später noch einmal.',
+    removed: 'Du wurdest aus der Runde genommen.',
+    ended:
+      'Diese Runde gibt es nicht mehr. Vielleicht wurde das Spiel gerade aktualisiert, dann lade die Seite neu.',
+    replaced: 'Du spielst jetzt in einem anderen Fenster weiter.',
+  },
+  needName: 'Gib zuerst deinen Namen ein.',
+  needCode: 'Der Code besteht aus vier Buchstaben.',
+
+  howTo: 'So wird gespielt',
+  rules: [
+    'Ihr seid 4 bis 8 Leute, jeder am eigenen Gerät. Redet dabei miteinander, am besten im Voice-Chat.',
+    '<b>Nachts</b> geht jeder heimlich zu einer Parzelle. Der Maulwurf verwüstet sie, die anderen passen auf und sammeln Hinweise.',
+    '<b>Am Morgen</b> sagt jeder aus, wo er war und was er bemerkt hat. Lügen ist erlaubt. Alle Aussagen werden gleichzeitig aufgedeckt.',
+    '<b>Beim Vereinstreffen</b> sucht ihr nach Widersprüchen. Hat jemand an einer Parzelle niemanden gehört, obwohl ein anderer dort gewesen sein will? Dann lügt einer von beiden. Danach stimmt ihr ab.',
+    'Vorsicht: Jede Nacht raschelt irgendwo ein <b>Igel</b>. Wer dort gießt, hält ihn für einen Menschen.',
+    'Eine Nachbarin ist immer dabei. Ob es eine zweite oder einen Platzwart gibt, weiß niemand.',
+    'Wer die meisten Stimmen bekommt, hat <b>eine Nacht Gartenverbot</b>. Beim <b>zweiten Mal</b> wird die Parzelle gekündigt und die Rolle aufgedeckt. Ein Verbot ist auch ein Test: Wird trotzdem gegraben, war es die Person nicht.',
+    'Trifft die Kündigung jemand Unschuldigen, verwildert der Garten. Das zählt für die Maulwürfe. Mitspielen darf man trotzdem weiter.',
+    'Die Kolonie gewinnt, wenn allen Maulwürfen gekündigt ist oder sie bis zur Gartenschau nach der 8. Nacht durchhält. Die Maulwürfe gewinnen, wenn genug Gärten verwüstet sind: 3, ab sieben Leuten 4.',
+    'Ab sieben Leuten gibt es zwei Maulwürfe. Sie kennen sich und graben nur gemeinsam: Hat einer Gartenverbot, wartet der andere.',
+  ],
+
+  lobby: 'Wer macht mit?',
+  invite: 'Einladung kopieren',
+  copied: 'Kopiert',
+  inviteText: (link: string) => `Komm in unsere Kleingartenkolonie: ${link}`,
+  addBot: 'Computerspieler dazu',
+  botNote: 'Computerspieler stimmen ab, reden aber nicht. Gut zum Ausprobieren.',
+  bot: 'Computer',
+  remove: (name: string) => `${name} entfernen`,
+  meetingLength: 'Vereinstreffen',
+  minutes: (n: number) => `${n} Min.`,
+  begin: 'Spiel beginnen',
+  tooFew: (n: number) => (n === 1 ? 'Es fehlt noch 1 Person.' : `Es fehlen noch ${n} Leute.`),
+  waitForHost: (name: string) => `${name} beginnt das Spiel.`,
+  leave: 'Runde verlassen',
+  you: 'du',
+  offline: 'weg',
+
+  roles: {
+    mole: 'Maulwurf',
+    neighbour: 'Nachbarin am Fenster',
+    warden: 'Platzwart',
+    gardener: 'Gartenfreund',
+  } satisfies Record<Role, string>,
+  roleTexts: {
+    mole: 'Nachts verwüstest du eine Parzelle und riechst, wer noch dort war. Am Tag warst du es natürlich nicht.',
+    neighbour:
+      'Nachts beobachtest du eine Parzelle und erkennst höchstens eine Person, die dort war. Dich selbst sieht niemand.',
+    warden:
+      'Nachts bewachst du eine Parzelle. Dort kann niemand graben. Zweimal hintereinander dieselbe geht nicht.',
+    gardener:
+      'Nachts gießt du eine Parzelle und hörst, ob noch jemand dort ist. Es könnte aber auch der Igel sein.',
+  } satisfies Record<Role, string>,
+  yourRole: 'Deine Rolle',
+  secret: 'Behalte sie für dich.',
+  mate: (name: string) => `${name} ist auch ein Maulwurf. Ihr grabt nur gemeinsam.`,
+  understood: 'Verstanden',
+  waitingFor: (names: string[]) => `Warten auf ${and(names)}`,
+  waitingForMany: (n: number) => `Warten auf ${n} Leute`,
+
+  night: (n: number) => `Nacht ${n}`,
+  nightTasks: {
+    mole: 'Welche Parzelle gräbst du um?',
+    neighbour: 'Welche Parzelle beobachtest du?',
+    warden: 'Welche Parzelle bewachst du?',
+    gardener: 'Welche Parzelle gießt du?',
+  } satisfies Record<Role, string>,
+  dismissedMole: 'Graben darfst du nicht mehr. Aber du kannst noch durch die Kolonie schleichen.',
+  stayHome: 'Heute nirgendwohin',
+  mateGoes: (plot: string) => `${plot}: Dorthin will der andere Maulwurf.`,
+  mateStays: 'Der andere Maulwurf bleibt heute im Bau.',
+  mateBanned: 'Der andere Maulwurf hat Gartenverbot. Heute wird nicht gegraben.',
+  done: 'Fertig',
+  isDone: 'Fertig. Du kannst es dir noch anders überlegen.',
+  bannedNight: 'Du hast Gartenverbot und bleibst heute zu Hause.',
+  blocked: 'letzte Nacht bewacht',
+  chosen: 'dein Ziel',
+  mateMark: 'Ziel des anderen Maulwurfs',
+  isMate: 'auch Maulwurf',
+
+  meeting: (n: number) => `Vereinstreffen, Tag ${n}`,
+  news: {
+    dug: (plot: string) => `Heute Nacht wurde umgegraben: ${plot}.`,
+    chased: (plot: string) => `Der Platzwart hat einen Maulwurf vertrieben. Parzelle: ${plot}.`,
+    quiet: 'Heute Nacht blieb es ruhig.',
+  },
+  bannedThen: (name: string) => `${name} hatte Gartenverbot.`,
+  onlyYou: 'Nur du weißt:',
+  report: {
+    home: 'Du warst zu Hause und hast nichts erfahren.',
+    watered: (plot: string, heard: boolean) =>
+      `Du hast gegossen. Parzelle: ${plot}. ${heard ? 'Da war noch jemand, oder der Igel.' : 'Sonst war niemand dort.'}`,
+    watched: (plot: string, who: string | null) =>
+      `Du hast eine Parzelle beobachtet: ${plot}. ${who === null ? 'Dort war niemand.' : `Dort hast du jemanden erkannt: ${who}.`}`,
+    guarded: (plot: string) => `Du hast aufgepasst. Parzelle: ${plot}.`,
+    mole: (plot: string, who: string | null) =>
+      `Du warst auf dieser Parzelle: ${plot}. ${who === null ? 'Sonst hast du dort niemanden gerochen.' : `Dort hast du auch jemanden gerochen: ${who}.`}`,
+  },
+
+  claims: 'Was sagst du aus?',
+  claimsHint: 'Alle legen sich gleichzeitig fest. Danach seht ihr, was die anderen gesagt haben.',
+  moleHint: 'Denk dir etwas aus. Pass auf, wer dir widersprechen könnte.',
+  sayTruth: 'Genau so aussagen',
+  sayOther: 'Etwas anderes sagen',
+  saySomething: 'So aussagen',
+  sayNothing: 'Nichts sagen',
+  said: 'Deine Aussage steht.',
+  noClaim: 'Du musst heute nichts aussagen.',
+  iDid: 'Ich habe …',
+  acts: {
+    watered: 'gegossen',
+    watched: 'beobachtet',
+    guarded: 'aufgepasst',
+    home: 'zu Hause geschlafen',
+  },
+  where: 'Wo?',
+  heardWhat: 'War noch jemand dort?',
+  sawWhom: 'Wen hast du erkannt?',
+  heardNobody: 'Niemand',
+  heardSomebody: 'Jemand',
+  statements: 'Aussagen',
+  at: (plot: string) => `Parzelle: ${plot}`,
+  elsewhere: 'Ohne Parzelle',
+  statement: {
+    home: 'war zu Hause',
+    silent: 'sagt nichts',
+    watered: (heard: boolean): string =>
+      heard ? 'hat gegossen und jemanden gehört' : 'hat gegossen und niemanden gehört',
+    watched: (who: string | null) =>
+      who === null ? 'hat zugesehen: niemand da' : `hat zugesehen und jemanden erkannt: ${who}`,
+    guarded: 'hat aufgepasst',
+  },
+  lied: 'gelogen',
+  hedgehog: (plot: string) => `Der Igel war hier: ${plot}.`,
+
+  vote: 'Wer bekommt Gartenverbot?',
+  voteHint: 'Beim zweiten Mal folgt die Kündigung.',
+  nobody: 'Niemand',
+  noVote: 'Maulwürfe mit Kündigung dürfen nicht mehr abstimmen. Mitreden schon.',
+  warned: 'einmal verwarnt',
+  banned: 'Gartenverbot',
+  dismissed: 'gekündigt',
+  votesFor: (n: number) => (n === 1 ? '1 Stimme' : `${n} Stimmen`),
+  hasVotedNobody: 'für niemand',
+
+  verdict: 'Beschluss',
+  verdictNone: 'Ihr konntet euch nicht einigen. Niemand bekommt Gartenverbot.',
+  verdictBan: (name: string) => `${name} hat für die nächste Nacht Gartenverbot.`,
+  verdictDismissed: (name: string, role: string, mole: boolean) =>
+    mole
+      ? `Kündigung für ${name}. Volltreffer: ${role}!`
+      : `Kündigung für ${name}. Leider unschuldig: ${role}. Der Garten verwildert.`,
+  votes: 'Stimmen',
+  toNight: 'Gute Nacht',
+
+  ruined: (n: number, limit: number) => `${n} von ${limit} Gärten verwüstet`,
+  moles: (n: number) => (n === 1 ? '1 Maulwurf' : `${n} Maulwürfe`),
+  plotRuined: 'verwüstet',
+  plotVacated: 'geräumt',
+  plotOf: (name: string) => `Parzelle von ${name}`,
+  protocol: 'Protokoll',
+
+  won: { colony: 'Die Kolonie ist gerettet', moles: 'Alles umgegraben' },
+  wonText: {
+    colony: 'Die Maulwürfe haben verloren.',
+    moles: 'Die Maulwürfe haben gewonnen.',
+  },
+  whoWasWho: 'Wer war wer?',
+  whatHappened: 'Was wirklich geschah',
+  moved: (name: string, plot: string | null) =>
+    plot === null ? `${name}: nirgendwo` : `${name} → ${plot}`,
+  own: 'eigene Parzelle',
+  again: 'Noch eine Runde',
+
+  changelog: {
+    title: 'Was ist neu?',
+    back: 'Zurück',
+    unread: 'Ungelesen',
+    unreadCount: (n: number) => `${n} ungelesen`,
+    today: 'Heute',
+    yesterday: 'Gestern',
+    newer: 'Neuere',
+    older: 'Ältere',
+    page: (n: number, all: number) => `Seite ${n} von ${all}`,
+  },
+  update: { text: 'Es gibt eine neue Version.', reload: 'Neu laden' },
+  legal: { imprint: 'Impressum', privacy: 'Datenschutz' },
+};
+export default de;
+export type Texts = typeof de;

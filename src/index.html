@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mole</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="A party game about lying, for four to eight people. Who digs up the allotments at night?"
+    />
+    <!-- vite.config.ts fills in the version -->
+    <meta name="version" content="" />
+    <meta name="theme-color" content="#cfe0a8" />
+    <!-- src/i18n.ts switches to the manifest of the chosen language -->
+    <link rel="manifest" id="manifest" href="./manifest.en.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="./fonts.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- The intro of Soft Cap Games. First and not as a module, so that the game does not flash up before it -->
+    <script vite-ignore src="./softcap-splash.js"></script>
+
+    <div id="update" role="status" hidden>
+      <span data-t="update.text"></span>
+      <button type="button" id="reload" data-t="update.reload"></button>
+    </div>
+
+    <main id="start" class="start">
+      <div id="hero" class="hero"></div>
+      <h1 data-t="title"></h1>
+      <p class="lead" data-t="subtitle"></p>
+      <div class="sheet">
+        <p id="notice" class="notice" role="alert" hidden></p>
+        <button type="button" id="rejoin" hidden></button>
+        <label><span data-t="yourName"></span><input id="name" autocomplete="nickname" /></label>
+        <div id="creating"><button type="button" id="create" data-t="create"></button></div>
+        <p id="or" class="or" data-t="or"></p>
+        <div id="joining">
+          <label
+            ><span data-t="code"></span
+            ><input
+              id="code"
+              class="code"
+              maxlength="4"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+          /></label>
+          <button type="button" id="join" data-t="join"></button>
+        </div>
+      </div>
+      <details class="sheet">
+        <summary data-t="howTo"></summary>
+        <ul id="rules" class="rules"></ul>
+      </details>
+      <button type="button" id="whats-new">
+        <span data-t="changelog.title"></span> <b id="unread" hidden></b>
+      </button>
+      <p class="language">
+        <label for="language" data-t="start.language"></label>
+        <select id="language"></select>
+      </p>
+      <footer>
+        <span id="version"></span>
+        <a data-legal="imprint" target="_blank" rel="noopener"></a>
+        <a data-legal="privacy" target="_blank" rel="noopener"></a>
+      </footer>
+    </main>
+
+    <main id="game" hidden></main>
+    <p id="spoken" class="unseen" aria-live="polite"></p>
+
+    <main id="changelog" hidden>
+      <button type="button" id="changelog-back" data-t="changelog.back"></button>
+      <h2 data-t="changelog.title"></h2>
+      <div id="versions"></div>
+      <nav id="pages">
+        <button type="button" id="newer" data-t="changelog.newer"></button>
+        <span id="page" aria-live="polite"></span>
+        <button type="button" id="older" data-t="changelog.older"></button>
+      </nav>
+    </main>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

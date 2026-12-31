@@ -1,0 +1,19 @@
+# Plan
+
+## Goal
+
+A party game about lying for four to eight friends who talk to each other anyway. It is set in the allotments of Parzelle 17. The first question is whether a real round is fun, everything else comes after that.
+
+## Decisions
+
+- **Nobody drops out:** the first vote only bans for one night, so that nobody has to watch for long.
+- **Statements at the same time:** a mole has to lie without knowing who will contradict it. That gives everyone something to talk about.
+- **Rounds only in memory:** no database and hardly any personal data. The price is that an update ends all rounds, so publishing is started by hand.
+- **Own server only:** GitHub Pages cannot run the game server.
+
+## Phase index
+
+One file per phase, created with the skill `new-phase`. Small changes need none.
+
+| No. | File | Goal | Status |
+|---|---|---|---|

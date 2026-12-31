@@ -1,0 +1,213 @@
+import type { Texts } from './de.ts';
+
+const and = (names: string[]) =>
+  names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+
+const en: Texts = {
+  locale: 'en-GB',
+  name: 'English',
+  title: 'Mole',
+  subtitle: 'One of you digs up the allotments at night. At the club meeting, nobody did it.',
+  start: {
+    language: 'Language',
+    version: (v) => `Version ${v}`,
+  },
+  yourName: 'Your name',
+  create: 'Open a new round',
+  code: 'Code of the round',
+  join: 'Join',
+  or: 'or',
+  rejoin: (code, name) => `Back to round ${code} as ${name}`,
+  connecting: 'Connecting …',
+  lost: 'Connection lost. Still trying …',
+  problems: {
+    unknown: 'There is no such round. Is the code right?',
+    full: 'This round is already full.',
+    running: 'This round has already started. Ask for the next one.',
+    name: 'Somebody there already has this name. Choose another one.',
+    busy: 'There are too many rounds right now. Try again later.',
+    removed: 'You were taken out of the round.',
+    ended: 'This round no longer exists. The game may just have been updated, so reload the page.',
+    replaced: 'You are now playing in another window.',
+  },
+  needName: 'Enter your name first.',
+  needCode: 'The code has four letters.',
+
+  howTo: 'How to play',
+  rules: [
+    'You are 4 to 8 people, each on their own device. Talk to each other, best in a voice chat.',
+    '<b>At night</b> everyone secretly goes to a plot. The mole wrecks it, the others keep watch and collect clues.',
+    '<b>In the morning</b> everyone states where they were and what they noticed. Lying is allowed. All statements are revealed at the same time.',
+    '<b>At the club meeting</b> you look for contradictions. Did somebody hear nobody at a plot, although another one claims to have been there? Then one of them is lying. After that, you vote.',
+    'Careful: every night a <b>hedgehog</b> rustles somewhere. Whoever waters there takes it for a person.',
+    'There is always a neighbour. Nobody knows whether there is a second one or a warden.',
+    'Whoever gets the most votes is <b>banned for one night</b>. The <b>second time</b> they lose their plot, and their role is revealed. A ban is also a test: if somebody digs anyway, it was not them.',
+    'If that hits an innocent, their garden runs wild. This counts for the moles. They still keep playing.',
+    'The colony wins once all moles have lost their plots, or if it holds out until the garden show after night 8. The moles win once enough gardens are wrecked: 3, or 4 with seven people or more.',
+    'With seven people or more there are two moles. They know each other and only dig together: while one is banned, the other one waits.',
+  ],
+
+  lobby: 'Who is in?',
+  invite: 'Copy invitation',
+  copied: 'Copied',
+  inviteText: (link) => `Join our allotment colony: ${link}`,
+  addBot: 'Add a computer player',
+  botNote: 'Computer players vote but do not talk. Good for trying things out.',
+  bot: 'computer',
+  remove: (name) => `Remove ${name}`,
+  meetingLength: 'Club meeting',
+  minutes: (n) => `${n} min`,
+  begin: 'Start the game',
+  tooFew: (n) => (n === 1 ? '1 more person needed.' : `${n} more people needed.`),
+  waitForHost: (name) => `${name} starts the game.`,
+  leave: 'Leave the round',
+  you: 'you',
+  offline: 'away',
+
+  roles: {
+    mole: 'Mole',
+    neighbour: 'Neighbour at the window',
+    warden: 'Warden',
+    gardener: 'Gardener',
+  },
+  roleTexts: {
+    mole: 'At night you wreck a plot and smell who else was there. By day, of course, it was not you.',
+    neighbour:
+      'At night you watch a plot and recognise one person at most who was there. Nobody ever sees you.',
+    warden:
+      'At night you guard a plot. Nobody can dig there. You cannot guard the same one twice in a row.',
+    gardener:
+      'At night you water a plot and hear whether somebody else is there. But it could also be the hedgehog.',
+  },
+  yourRole: 'Your role',
+  secret: 'Keep it to yourself.',
+  mate: (name) => `${name} is a mole, too. You only dig together.`,
+  understood: 'Got it',
+  waitingFor: (names) => `Waiting for ${and(names)}`,
+  waitingForMany: (n) => `Waiting for ${n} people`,
+
+  night: (n) => `Night ${n}`,
+  nightTasks: {
+    mole: 'Which plot do you dig up?',
+    neighbour: 'Which plot do you watch?',
+    warden: 'Which plot do you guard?',
+    gardener: 'Which plot do you water?',
+  },
+  dismissedMole: 'You may not dig any more. But you can still sneak around the colony.',
+  stayHome: 'Nowhere tonight',
+  mateGoes: (plot) => `${plot}: that is where the other mole wants to go.`,
+  mateStays: 'The other mole stays in the burrow tonight.',
+  mateBanned: 'The other mole is banned. No digging tonight.',
+  done: 'Done',
+  isDone: 'Done. You can still change your mind.',
+  bannedNight: 'You are banned and stay at home tonight.',
+  blocked: 'guarded last night',
+  chosen: 'your choice',
+  mateMark: 'the other mole goes here',
+  isMate: 'also a mole',
+
+  meeting: (n) => `Club meeting, day ${n}`,
+  news: {
+    dug: (plot) => `Dug up last night: ${plot}.`,
+    chased: (plot) => `The warden chased a mole away. Plot: ${plot}.`,
+    quiet: 'It was a quiet night.',
+  },
+  bannedThen: (name) => `${name} was banned.`,
+  onlyYou: 'Only you know:',
+  report: {
+    home: 'You stayed at home and learned nothing.',
+    watered: (plot, heard) =>
+      `You did some watering. Plot: ${plot}. ${heard ? 'Somebody else was there, or the hedgehog.' : 'Nobody else was there.'}`,
+    watched: (plot, who) =>
+      `You watched a plot: ${plot}. ${who === null ? 'Nobody was there.' : `You recognised somebody there: ${who}.`}`,
+    guarded: (plot) => `You kept guard. Plot: ${plot}.`,
+    mole: (plot, who) =>
+      `You were at this plot: ${plot}. ${who === null ? 'You smelled nobody else there.' : `You also smelled somebody there: ${who}.`}`,
+  },
+
+  claims: 'What do you say?',
+  claimsHint: 'Everyone decides at the same time. Then you see what the others said.',
+  moleHint: 'Make something up. Watch out for people who could contradict you.',
+  sayTruth: 'Say exactly that',
+  sayOther: 'Say something else',
+  saySomething: 'Say this',
+  sayNothing: 'Say nothing',
+  said: 'Your statement stands.',
+  noClaim: 'You do not have to make a statement today.',
+  iDid: 'I …',
+  acts: {
+    watered: 'watered',
+    watched: 'watched',
+    guarded: 'kept guard',
+    home: 'slept at home',
+  },
+  where: 'Where?',
+  heardWhat: 'Was somebody else there?',
+  sawWhom: 'Whom did you recognise?',
+  heardNobody: 'Nobody',
+  heardSomebody: 'Somebody',
+  statements: 'Statements',
+  at: (plot) => `Plot: ${plot}`,
+  elsewhere: 'Without a plot',
+  statement: {
+    home: 'was at home',
+    silent: 'says nothing',
+    watered: (heard) => (heard ? 'watered and heard somebody' : 'watered and heard nobody'),
+    watched: (who) =>
+      who === null ? 'watched: nobody there' : `watched and recognised somebody: ${who}`,
+    guarded: 'kept guard',
+  },
+  lied: 'lied',
+  hedgehog: (plot) => `The hedgehog was here: ${plot}.`,
+
+  vote: 'Who gets banned?',
+  voteHint: 'The second time, they lose their plot.',
+  nobody: 'Nobody',
+  noVote: 'Moles without a plot may no longer vote. But you can still talk.',
+  warned: 'warned once',
+  banned: 'banned',
+  dismissed: 'lost their plot',
+  votesFor: (n) => (n === 1 ? '1 vote' : `${n} votes`),
+  hasVotedNobody: 'for nobody',
+
+  verdict: 'Decision',
+  verdictNone: 'You could not agree. Nobody is banned.',
+  verdictBan: (name) => `${name} is banned for the next night.`,
+  verdictDismissed: (name, role, mole) =>
+    mole
+      ? `${name} loses the plot. Bullseye: ${role}!`
+      : `${name} loses the plot. Innocent, sadly: ${role}. The garden runs wild.`,
+  votes: 'Votes',
+  toNight: 'Good night',
+
+  ruined: (n, limit) => `${n} of ${limit} gardens wrecked`,
+  moles: (n) => (n === 1 ? '1 mole' : `${n} moles`),
+  plotRuined: 'wrecked',
+  plotVacated: 'vacated',
+  plotOf: (name) => `${name}'s plot`,
+  protocol: 'Minutes',
+
+  won: { colony: 'The colony is saved', moles: 'All dug up' },
+  wonText: { colony: 'The moles have lost.', moles: 'The moles have won.' },
+  whoWasWho: 'Who was who?',
+  whatHappened: 'What really happened',
+  moved: (name, plot) => (plot === null ? `${name}: nowhere` : `${name} → ${plot}`),
+  own: 'own plot',
+  again: 'Another round',
+
+  changelog: {
+    title: 'What’s new?',
+    back: 'Back',
+    unread: 'Unread',
+    unreadCount: (n) => `${n} unread`,
+    today: 'Today',
+    yesterday: 'Yesterday',
+    newer: 'Newer',
+    older: 'Older',
+    page: (n, all) => `Page ${n} of ${all}`,
+  },
+  update: { text: 'There is a new version.', reload: 'Reload' },
+  legal: { imprint: 'Imprint', privacy: 'Privacy' },
+};
+
+export default en;

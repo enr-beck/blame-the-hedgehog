@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-server/
+test-results/
+playwright-report/
+deploy_key*
+.env*
+.DS_Store

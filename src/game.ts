@@ -1,0 +1,590 @@
+/* The round on the page. Shows whatever the server says: every view is drawn anew, and all clicks arrive
+   in "act". The rules are in server/game.ts. */
+import { mole, plot, roleArt } from './art.ts';
+import { Connection } from './connection.ts';
+import { texts as t } from './i18n.ts';
+import {
+  type Claim,
+  type Day,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+  MINUTES,
+  type PlayerView,
+  type Problem,
+  type View,
+} from './messages.ts';
+import { load, loadTab, save, saveTab } from './store.ts';
+import { $, show } from './view.ts';
+import { sure } from './sure.ts';
+
+const app = $('game');
+const spoken = $('spoken');
+
+/* ---------- What this device remembers ---------- */
+
+export interface Seat {
+  code: string;
+  key: string;
+  name: string;
+}
+function readSeat(x: unknown): Seat | undefined {
+  if (typeof x !== 'object' || x === null) return;
+  const { code, key, name } = x as Record<string, unknown>;
+  if (typeof code === 'string' && typeof key === 'string' && typeof name === 'string')
+    return { code, key, name };
+  return;
+}
+/* The one in this tab comes back by itself. The other one helps after closing the tab. */
+export const tabSeat = () => readSeat(loadTab('seat'));
+export const lastSeat = () => readSeat(load('seat'));
+function keepSeat(seat: Seat | null) {
+  saveTab('seat', seat);
+  save('seat', seat);
+}
+
+/* ---------- State ---------- */
+
+let connection: Connection | undefined;
+let view: View | undefined;
+let viewAt = 0;
+let lost = false;
+/* What the start screen does when the round is over for this device */
+let goHome: (notice: string) => void = () => {};
+let lastPhase = '';
+/* The statement that is being put together. undefined: not started */
+let draft: { type?: Claim['type']; plot?: number; answer?: number | null } | undefined;
+
+export function enter(seat: { code?: string; key: string; name: string }) {
+  connection = new Connection({
+    ...seat,
+    onView(next) {
+      view = next;
+      viewAt = Date.now();
+      lost = false;
+      keepSeat({ code: next.code, key: seat.key, name: seat.name });
+      history.replaceState(null, '', `#${next.code}`);
+      draw();
+    },
+    onProblem(problem: Problem) {
+      const ended = problem === 'unknown' && view;
+      connection = view = undefined;
+      /* The other window still needs what is kept for all of them */
+      if (problem === 'replaced') saveTab('seat', null);
+      else if (problem === 'unknown' || problem === 'removed') keepSeat(null);
+      draw();
+      goHome(t.problems[ended ? 'ended' : problem]);
+    },
+    onLost() {
+      lost = true;
+      draw();
+    },
+  });
+  draw();
+}
+
+/* ---------- Pieces ---------- */
+
+const escape = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const nameOf = (v: View, id: number) => escape(v.players.find((p) => p.id === id)?.name ?? '?');
+const mine = (v: View) => sure(v.players.find((p) => p.id === v.me));
+const button = (action: string, label: string, more = '') =>
+  `<button data-do="${action}" ${more}>${label}</button>`;
+
+const clock = (v: View) =>
+  v.left === null ? '' : `<span class="clock" role="timer" data-clock></span>`;
+function updateClock() {
+  const element = app.querySelector<HTMLElement>('[data-clock]');
+  if (!element || view?.left == null) return;
+  const seconds = Math.ceil(Math.max(0, view.left - (Date.now() - viewAt)) / 1000);
+  element.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  element.classList.toggle('short', seconds <= 10);
+}
+
+const head = (v: View, title: string) =>
+  `<header class="bar"><div><h1>${title}</h1><p class="state">` +
+  `<span class="hills" aria-hidden="true">${Array.from({ length: v.limit }, (_, i) => `<i class="${i < v.ruined ? 'on' : ''}"></i>`).join('')}</span>` +
+  `${t.ruined(v.ruined, v.limit)} · ${t.moles(v.moles)}</p></div>${clock(v)}</header>`;
+
+/* The colony. With an action, the plots are buttons. */
+function colony(
+  v: View,
+  options: {
+    action?: 'pick' | 'vote';
+    chosen?: number | null | undefined;
+    allowed?: (p: PlayerView) => boolean;
+    marks?: (p: PlayerView) => string[];
+  } = {},
+) {
+  const { action, chosen, allowed = () => true, marks = () => [] } = options;
+  const plots = v.players.map((p, i) => {
+    const all = [
+      p.plot === 'ruined' ? t.plotRuined : p.plot === 'vacated' ? t.plotVacated : '',
+      p.dismissed ? t.dismissed : p.banned ? t.banned : p.warned ? t.warned : '',
+      p.online ? '' : t.offline,
+      /* Only moles see this, so that they do not forget each other */
+      mine(v).role === 'mole' && p.role === 'mole' && p.id !== v.me ? t.isMate : '',
+      ...marks(p),
+    ].filter(Boolean);
+    const isChosen = chosen === p.id;
+    const content =
+      plot(i, p.plot) +
+      `<span class="name">${escape(p.name)}${p.id === v.me ? ` <small>(${t.you})</small>` : ''}</span>` +
+      `<span class="marks">${all.map((x) => `<small>${x}</small>`).join('')}</span>`;
+    return `<li>${
+      action
+        ? `<button class="plot" data-do="${action}" data-id="${p.id}" aria-pressed="${isChosen}" ${allowed(p) ? '' : 'disabled'}>${content}</button>`
+        : `<div class="plot">${content}</div>`
+    }</li>`;
+  });
+  return `<ul class="colony">${plots.join('')}</ul>`;
+}
+
+function waiting(v: View) {
+  const missing = v.players.filter((p) => p.online && !p.ready && p.id !== v.me);
+  if (!missing.length) return '';
+  return `<p class="waiting">${
+    missing.length > 3
+      ? t.waitingForMany(missing.length)
+      : t.waitingFor(missing.map((p) => escape(p.name)))
+  }</p>`;
+}
+
+const roleCard = (v: View) => {
+  const { role } = mine(v);
+  if (!role) return '';
+  const mate = role === 'mole' && v.players.find((p) => p.role === 'mole' && p.id !== v.me);
+  return (
+    `<div class="role-art">${roleArt[role]}</div><h2>${t.roles[role]}</h2><p>${t.roleTexts[role]}</p>` +
+    (mate ? `<p>${t.mate(escape(mate.name))}</p>` : '')
+  );
+};
+
+function newsText(v: View, { news, banned }: Day) {
+  const text = news.type === 'quiet' ? t.news.quiet : t.news[news.type](nameOf(v, news.plot));
+  return banned === null ? text : `${text} ${t.bannedThen(nameOf(v, banned))}`;
+}
+function reportText(v: View, { report }: Day) {
+  if (!report) return '';
+  if (report.type === 'home') return t.report.home;
+  const place = nameOf(v, report.plot);
+  if (report.type === 'watered') return t.report.watered(place, report.heard);
+  if (report.type === 'guarded') return t.report.guarded(place);
+  const who = report.who === null ? null : nameOf(v, report.who);
+  return mine(v).role === 'mole' ? t.report.mole(place, who) : t.report.watched(place, who);
+}
+function statementText(v: View, claim: Claim | null) {
+  if (!claim) return t.statement.silent;
+  if (claim.type === 'home') return t.statement.home;
+  if (claim.type === 'guarded') return t.statement.guarded;
+  if (claim.type === 'watered') return t.statement.watered(claim.heard);
+  return t.statement.watched(claim.who === null ? null : nameOf(v, claim.who));
+}
+/* Sorted by plot, the wrecked one first, because contradictions show up where two were at the same one */
+function statements(v: View, { claims, news, liars }: Day) {
+  if (!claims?.length) return '';
+  const plotOf = (claim: Claim | null) => (claim && 'plot' in claim ? claim.plot : null);
+  const loud = news.type === 'quiet' ? null : news.plot;
+  const places = [...new Set(claims.map((x) => plotOf(x.claim)))].sort(
+    (a, b) => Number(b === loud) - Number(a === loud) || (a ?? 99) - (b ?? 99),
+  );
+  return `<div class="statements">${places
+    .map((place) => {
+      const people = claims
+        .filter((x) => plotOf(x.claim) === place)
+        .map(
+          (x) =>
+            `<li><b>${nameOf(v, x.player)}</b> ${statementText(v, x.claim)}${liars?.includes(x.player) ? ` <em>${t.lied}</em>` : ''}</li>`,
+        );
+      const loudly = place !== null && place === loud;
+      return `<div class="${loudly ? 'loud' : ''}"><h4>${place === null ? t.elsewhere : t.at(nameOf(v, place))}${loudly && news.type === 'dug' ? ` <small>${t.plotRuined}</small>` : ''}</h4><ul>${people.join('')}</ul></div>`;
+    })
+    .join('')}</div>`;
+}
+function verdictText(v: View, { verdict }: Day) {
+  if (!verdict) return '';
+  if (verdict.player === null) return t.verdictNone;
+  const name = nameOf(v, verdict.player);
+  if (verdict.result === 'ban') return t.verdictBan(name);
+  const role = v.players.find((p) => p.id === verdict.player)?.role ?? 'gardener';
+  return t.verdictDismissed(name, t.roles[role], role === 'mole');
+}
+const votesList = (v: View, { verdict }: Day) =>
+  verdict
+    ? `<ul class="votes">${verdict.votes
+        .map(
+          (x) => `<li>${nameOf(v, x.voter)} → ${x.for === null ? t.nobody : nameOf(v, x.for)}</li>`,
+        )
+        .join('')}</ul>`
+    : '';
+
+/* Everything this device has learned so far, because nobody can remember that */
+function protocol(v: View, open = false) {
+  if (!v.days.length) return '';
+  const days = v.days.map((day, i) => {
+    const moves = day.moves
+      ?.map((m) =>
+        t.moved(
+          nameOf(v, m.player),
+          m.plot === null ? null : m.plot === m.player ? t.own : nameOf(v, m.plot),
+        ),
+      )
+      .map((x) => `<li>${x}</li>`)
+      .join('');
+    const report = reportText(v, day);
+    return (
+      `<li><h3>${t.night(i + 1)}</h3><p>${newsText(v, day)}</p>` +
+      (moves
+        ? `<ul class="votes">${moves}</ul>`
+        : report && `<p class="private">${t.onlyYou} ${report}</p>`) +
+      (day.hedgehog === null ? '' : `<p>${t.hedgehog(nameOf(v, day.hedgehog))}</p>`) +
+      statements(v, day) +
+      (day.verdict
+        ? `<p>${verdictText(v, day)}</p>${votesList(v, day).replace('<li>', `<li><b>${t.votes}:</b></li><li>`)}`
+        : '') +
+      '</li>'
+    );
+  });
+  const title = v.phase === 'over' ? t.whatHappened : t.protocol;
+  return `<details class="sheet protocol" data-keep="protocol" ${open ? 'open' : ''}><summary>${title}</summary><ol>${days.join('')}</ol></details>`;
+}
+
+/* ---------- Screens ---------- */
+
+function lobby(v: View) {
+  const isHost = v.host === v.me;
+  const people = v.players.map((p, i) => {
+    const marks = [p.id === v.me ? t.you : '', p.bot ? t.bot : '', p.online ? '' : t.offline];
+    return (
+      `<li>${plot(i, 'fine')}<span class="name">${escape(p.name)} <small>${marks.filter(Boolean).join(', ')}</small></span>` +
+      (isHost && p.id !== v.me
+        ? button(
+            'remove',
+            '×',
+            `class="small" data-id="${p.id}" aria-label="${t.remove(escape(p.name))}"`,
+          )
+        : '') +
+      '</li>'
+    );
+  });
+  const missing = MIN_PLAYERS - v.players.length;
+  const lengths = MINUTES.map((m) =>
+    button(
+      'minutes',
+      t.minutes(m),
+      `class="small" data-id="${m}" aria-pressed="${m === v.minutes}"`,
+    ),
+  );
+  return (
+    `<div class="lobby"><p class="big-code" aria-label="${t.code}">${v.code}</p>${button('invite', t.invite)}` +
+    `<section class="sheet"><h2>${t.lobby} <small>${v.players.length}/${MAX_PLAYERS}</small></h2><ul class="people">${people.join('')}</ul>` +
+    (isHost && v.players.length < MAX_PLAYERS
+      ? `${button('addBot', t.addBot)}<p class="hint">${t.botNote}</p>`
+      : '') +
+    '</section>' +
+    (isHost
+      ? `<div class="lengths" role="group" aria-label="${t.meetingLength}"><span>${t.meetingLength}</span>${lengths.join('')}</div>` +
+        (missing > 0 ? `<p class="waiting">${t.tooFew(missing)}</p>` : '') +
+        button('start', t.begin, `class="go" ${missing > 0 ? 'disabled' : ''}`)
+      : `<p class="waiting">${missing > 0 ? t.tooFew(missing) : t.waitForHost(nameOf(v, v.host))}</p>`) +
+    button('leave', t.leave, 'class="plain"') +
+    '</div>'
+  );
+}
+
+const rolesScreen = (v: View) =>
+  `${head(v, t.yourRole)}<section class="sheet role">${roleCard(v)}<p class="hint">${t.secret}</p>` +
+  (mine(v).ready ? '' : button('ready', t.understood, 'class="go"')) +
+  `</section>${waiting(v)}`;
+
+function nightScreen(v: View) {
+  const me = mine(v);
+  const role = sure(me.role);
+  if (me.banned)
+    return `${head(v, t.night(v.night))}<section class="sheet"><p>${t.bannedNight}</p></section>${colony(v)}${waiting(v)}${protocol(v)}`;
+  const mate = role === 'mole' && v.players.find((p) => p.role === 'mole' && p.id !== v.me);
+  const retired = role === 'mole' && me.dismissed;
+  const hint = retired
+    ? t.dismissedMole
+    : mate && mate.banned
+      ? t.mateBanned
+      : v.matePick === null
+        ? t.mateStays
+        : v.matePick !== undefined
+          ? t.mateGoes(nameOf(v, v.matePick))
+          : t.roleTexts[role];
+  return (
+    head(v, t.night(v.night)) +
+    `<section class="sheet task"><p class="badge">${t.roles[role]}</p><h2>${t.nightTasks[role]}</h2><p>${hint}</p></section>` +
+    colony(v, {
+      action: 'pick',
+      chosen: v.pick,
+      allowed: (p) => p.id !== v.blocked,
+      marks: (p) => [
+        p.id === v.blocked ? t.blocked : '',
+        p.id === v.pick ? t.chosen : '',
+        p.id === v.matePick ? t.mateMark : '',
+      ],
+    }) +
+    `<div class="actions">${button('pick', t.stayHome, `data-id="null" aria-pressed="${v.pick === null}"`)}` +
+    (me.ready
+      ? `<p class="waiting">${t.isDone}</p>`
+      : button('ready', t.done, `class="go" ${v.pick === undefined ? 'disabled' : ''}`)) +
+    `</div>${waiting(v)}${protocol(v)}`
+  );
+}
+
+/* The draft as a statement, once nothing is missing any more. As an answer, 0 is somebody and null nobody. */
+function finished(): Claim | undefined {
+  const { type, plot, answer } = draft ?? {};
+  if (type === 'home') return { type };
+  if (!type || plot === undefined) return;
+  if (type === 'guarded') return { type, plot };
+  if (answer === undefined) return;
+  return type === 'watered' ? { type, plot, heard: answer !== null } : { type, plot, who: answer };
+}
+function claimForm(v: View) {
+  const { type, plot, answer } = draft ?? {};
+  const chips = (title: string, items: string[]) =>
+    `<div class="chips" role="group" aria-label="${title}"><h3>${title}</h3>${items.join('')}</div>`;
+  const chip = (action: string, id: string | number | null, label: string, on: boolean) =>
+    button(action, label, `class="small" data-id="${id}" aria-pressed="${on}"`);
+  const acts = (['watered', 'watched', 'guarded', 'home'] as const).map((x) =>
+    chip('draftType', x, t.acts[x], x === type),
+  );
+  const plots = v.players.map((p) => chip('draftPlot', p.id, escape(p.name), p.id === plot));
+  const answers =
+    type === 'watered'
+      ? [chip('draftAnswer', 0, t.heardSomebody, answer === 0)]
+      : v.players
+          .filter((p) => p.id !== v.me)
+          .map((p) => chip('draftAnswer', p.id, escape(p.name), p.id === answer));
+  return (
+    chips(t.iDid, acts) +
+    (type && type !== 'home' ? chips(t.where, plots) : '') +
+    (type === 'watered' || type === 'watched'
+      ? chips(type === 'watered' ? t.heardWhat : t.sawWhom, [
+          chip('draftAnswer', null, t.heardNobody, answer === null),
+          ...answers,
+        ])
+      : '') +
+    button('sayDraft', t.saySomething, `class="go" ${finished() ? '' : 'disabled'}`)
+  );
+}
+
+function claimsScreen(v: View) {
+  const me = mine(v);
+  const day = sure(v.days.at(-1));
+  const isMole = me.role === 'mole';
+  const form = me.ready
+    ? `<p class="waiting">${day.banned === v.me || (isMole && me.dismissed) ? t.noClaim : t.said}</p>`
+    : `<section class="sheet"><p class="hint">${isMole ? t.moleHint : t.claimsHint}</p>` +
+      (isMole ? '' : button('sayTruth', t.sayTruth, draft ? '' : 'class="go"')) +
+      (isMole || draft ? claimForm(v) : button('sayOther', t.sayOther)) +
+      button('sayNothing', t.sayNothing, 'class="plain"') +
+      '</section>';
+  return (
+    head(v, t.claims) +
+    `<section class="sheet news"><h2>${newsText(v, day)}</h2><p class="private"><b>${t.onlyYou}</b> ${reportText(v, day)}</p></section>` +
+    form +
+    waiting(v) +
+    colony(v) +
+    protocol(v)
+  );
+}
+
+function meetingScreen(v: View) {
+  const me = mine(v);
+  const day = sure(v.days.at(-1));
+  const mayVote = !(me.role === 'mole' && me.dismissed);
+  const votesFor = (id: number | null) => v.players.filter((p) => p.vote === id);
+  const voters = (id: number | null) => {
+    const list = votesFor(id);
+    return list.length
+      ? `${t.votesFor(list.length)}: ${list.map((p) => escape(p.name)).join(', ')}`
+      : '';
+  };
+  const nobody = voters(null);
+  return (
+    head(v, t.meeting(v.night)) +
+    `<section class="sheet news ${day.news.type}"><h2>${newsText(v, day)}</h2>` +
+    `<p class="private"><b>${t.onlyYou}</b> ${reportText(v, day)}</p>` +
+    `<p class="badge">${t.roles[sure(me.role)]}</p></section>` +
+    `<section class="sheet"><h2>${t.statements}</h2>${statements(v, day)}</section>` +
+    `<section><h2 class="question">${mayVote ? t.vote : t.noVote}</h2>${mayVote ? `<p class="hint">${t.voteHint}</p>` : ''}` +
+    colony(v, {
+      ...(mayVote && { action: 'vote' as const }),
+      chosen: me.vote,
+      allowed: (p) => p.id !== v.me && !p.dismissed,
+      marks: (p) => [voters(p.id)],
+    }) +
+    '</section>' +
+    (mayVote
+      ? `<div class="actions">${button('vote', `${t.nobody}${nobody ? ` <small>${nobody}</small>` : ''}`, `data-id="null" aria-pressed="${me.vote === null}"`)}` +
+        (me.ready
+          ? `<p class="waiting">${t.isDone}</p>`
+          : button('ready', t.done, `class="go" ${me.vote === undefined ? 'disabled' : ''}`)) +
+        '</div>'
+      : '') +
+    waiting(v) +
+    protocol(v)
+  );
+}
+
+const verdictScreen = (v: View) => {
+  const day = sure(v.days.at(-1));
+  return (
+    `${head(v, t.verdict)}<section class="sheet news"><h2>${verdictText(v, day)}</h2><h3>${t.votes}</h3>${votesList(v, day)}` +
+    (mine(v).ready ? '' : button('ready', t.toNight, 'class="go"')) +
+    `</section>${waiting(v)}${colony(v)}`
+  );
+};
+
+function overScreen(v: View) {
+  const winner = sure(v.winner);
+  const people = v.players.map(
+    (p, i) =>
+      `<li class="${p.role === 'mole' ? 'is-mole' : ''}">${plot(i, p.plot)}<span class="name">${escape(p.name)} <small>${t.roles[sure(p.role)]}</small></span></li>`,
+  );
+  return (
+    `<div class="over"><div class="hero">${winner === 'moles' ? mole : roleArt.gardener}</div><h1>${t.won[winner]}</h1><p class="lead">${t.wonText[winner]}</p>` +
+    `<section class="sheet"><h2>${t.whoWasWho}</h2><ul class="people">${people.join('')}</ul></section>` +
+    (v.host === v.me
+      ? button('again', t.again, 'class="go"')
+      : `<p class="waiting">${t.waitForHost(nameOf(v, v.host))}</p>`) +
+    protocol(v, true) +
+    button('leave', t.leave, 'class="plain"') +
+    '</div>'
+  );
+}
+
+const SCREENS: Record<View['phase'], (v: View) => string> = {
+  lobby,
+  roles: rolesScreen,
+  night: nightScreen,
+  claims: claimsScreen,
+  meeting: meetingScreen,
+  verdict: verdictScreen,
+  over: overScreen,
+};
+
+function draw() {
+  const phase = view ? `${view.phase} ${view.night}` : 'start';
+  const changed = phase !== lastPhase;
+  /* Drawing anew must not take away the focus or close what was open */
+  const focused = document.activeElement as HTMLElement | null;
+  const focus = focused?.dataset.do && [focused.dataset.do, focused.dataset.id];
+  const open = changed ? null : app.querySelector<HTMLDetailsElement>('details[data-keep]')?.open;
+
+  document.body.dataset.phase = view?.phase ?? 'start';
+  app.innerHTML = view
+    ? (lost ? `<p class="lost" role="status">${t.lost}</p>` : '') + SCREENS[view.phase](view)
+    : connection
+      ? `<p class="lost" role="status">${lost ? t.lost : t.connecting}</p>${button('cancel', t.leave, 'class="plain"')}`
+      : '';
+
+  const details = app.querySelector<HTMLDetailsElement>('details[data-keep]');
+  if (details && open != null) details.open = open;
+  if (focus && !changed) {
+    const [action, id] = focus;
+    app
+      .querySelector<HTMLElement>(
+        `[data-do="${action}"]${id === undefined ? '' : `[data-id="${id}"]`}`,
+      )
+      ?.focus({ preventScroll: true });
+  }
+  if (changed) {
+    lastPhase = phase;
+    draft = undefined;
+    if (connection) show('game');
+    scrollTo(0, 0);
+    if (view)
+      spoken.textContent = [...app.querySelectorAll('h1, .news h2, .task h2')]
+        .map((x) => x.textContent)
+        .join('. ');
+  }
+  updateClock();
+}
+
+/* ---------- Input ---------- */
+
+async function invite(element: HTMLElement) {
+  const text = t.inviteText(location.href);
+  try {
+    await navigator.clipboard.writeText(text);
+    element.textContent = t.copied;
+  } catch {
+    /* Without https there is no clipboard, for example in the own network */
+    prompt(t.invite, text);
+  }
+}
+
+function act(element: HTMLElement) {
+  const { do: action, id: value } = element.dataset;
+  const id = value === undefined || value === 'null' ? null : Number(value);
+  switch (action) {
+    case 'invite':
+      return void invite(element);
+    case 'leave':
+    case 'cancel':
+      connection?.leave();
+      connection = view = undefined;
+      lost = false;
+      keepSeat(null);
+      history.replaceState(null, '', location.pathname);
+      draw();
+      goHome('');
+      return;
+    case 'pick':
+    case 'vote':
+      return connection?.send({ type: action, id });
+    case 'draftType':
+      draft = { ...draft, type: value as Claim['type'] };
+      delete draft.answer;
+      {
+        draw();
+        return;
+      }
+    case 'draftPlot':
+      draft = { ...draft, plot: sure(id) };
+      {
+        draw();
+        return;
+      }
+    case 'draftAnswer':
+      draft = { ...draft, answer: id };
+      {
+        draw();
+        return;
+      }
+    case 'sayOther':
+      draft = {};
+      {
+        draw();
+        return;
+      }
+    case 'sayTruth':
+      return connection?.send({ type: 'claim', claim: view?.days.at(-1)?.report ?? null });
+    case 'sayDraft':
+      return connection?.send({ type: 'claim', claim: finished() ?? null });
+    case 'sayNothing':
+      return connection?.send({ type: 'claim', claim: null });
+    case 'remove':
+      return connection?.send({ type: 'remove', id: sure(id) });
+    case 'minutes':
+      return connection?.send({ type: 'minutes', minutes: sure(MINUTES.find((m) => m === id)) });
+    case 'addBot':
+    case 'start':
+    case 'ready':
+    case 'again':
+      return connection?.send({ type: action });
+  }
+}
+
+export function prepareGame(onHome: (notice: string) => void) {
+  goHome = onHome;
+  app.onclick = (e) => {
+    const element = (e.target as Element).closest<HTMLElement>('[data-do]');
+    if (element) act(element);
+  };
+  setInterval(updateClock, 250);
+}
