@@ -27,7 +27,7 @@ const licenses: Plugin = {
     const own = existsSync(path.join(import.meta.dirname, 'LICENSE'))
       ? `\n\n${read('LICENSE')}`
       : '';
-    const source = [`Mole${own}`, ...parts].join(line) + '\n';
+    const source = [`Blame the Hedgehog${own}`, ...parts].join(line) + '\n';
     this.emitFile({ type: 'asset', fileName: 'licenses.txt', source });
   },
 };

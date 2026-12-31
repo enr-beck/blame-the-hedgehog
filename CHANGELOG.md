@@ -1,6 +1,12 @@
 # Changelog
 
-What players notice in Mole, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
+What players notice in Blame the Hedgehog, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
+
+## [0.1.2] - 2026-12-31 04:27 UTC - It was the hedgehog
+
+### Changed
+
+- The game is now called Blame the Hedgehog. The hedgehog sits next to the mole on the start screen and is the new app icon. ([#3](https://github.com/enr-beck/maulwurf/pull/3))
 
 ## [0.1.1] - 2026-12-31 04:05 UTC - A night at the allotments
 

@@ -6,7 +6,7 @@ const and = (names: string[]) =>
 const de = {
   locale: 'de-DE',
   name: 'Deutsch',
-  title: 'Maulwurf',
+  title: 'Der Igel war’s',
   subtitle:
     'Einer von euch gräbt nachts die Kolonie um. Beim Vereinstreffen will es keiner gewesen sein.',
   start: {

@@ -57,7 +57,7 @@ export const WEBSITE: Record<LanguageId, WebsiteTexts> = {
         text: 'They vote but do not talk. That is enough to look at the game on your own.',
       },
     ],
-    main: 'Start screen: a mole with a straw hat looks out of its hill, behind it the allotments at dusk.',
+    main: 'Start screen: a mole with a straw hat looks out of its hill, next to it sits a startled hedgehog, behind them the allotments at dusk.',
     night: {
       alt: 'Night 1: the mole has chosen the plot of Günther, the moon shows the time left.',
       caption: 'At night everyone secretly goes to a plot',
@@ -109,7 +109,7 @@ export const WEBSITE: Record<LanguageId, WebsiteTexts> = {
         text: 'Sie stimmen ab, reden aber nicht. Das reicht, um das Spiel allein anzusehen.',
       },
     ],
-    main: 'Startbildschirm: Ein Maulwurf mit Strohhut schaut aus seinem Hügel, dahinter die Kleingärten in der Dämmerung.',
+    main: 'Startbildschirm: Ein Maulwurf mit Strohhut schaut aus seinem Hügel, daneben sitzt ein erschrockener Igel, dahinter die Kleingärten in der Dämmerung.',
     night: {
       alt: 'Nacht 1: Der Maulwurf hat die Parzelle von Günther gewählt, der Mond zeigt die übrige Zeit.',
       caption: 'Nachts geht jeder heimlich zu einer Parzelle',

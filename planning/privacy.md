@@ -8,12 +8,12 @@ For the notice on the website (`privacy.sections` in `src/lang/de.json` and `en.
 
 ## German
 
-**Runden in Maulwurf**
+**Runden in „Der Igel war’s“**
 
-Maulwurf spielst du mit anderen über unseren Server. Übertragen werden der Name, den du eingibst, der Code der Runde, deine Spielzüge, Aussagen und Stimmen, ein zufälliger Schlüssel für deinen Platz und technisch bedingt deine IP-Adresse. Deinen Namen, deine Aussagen und das, was nach den Regeln bekannt wird, sehen die anderen in der Runde. Du kannst einen erfundenen Namen nehmen. Der Server hält die Runde nur im Arbeitsspeicher und löscht sie etwa eine Stunde, nachdem alle weg sind. Protokolle führt er nicht. Dein Browser merkt sich Name, Code und Schlüssel, damit du nach einer Unterbrechung zurückkommst. Grundlage ist das berechtigte Interesse, das gemeinsame Spiel zu ermöglichen (Art. 6 Abs. 1 lit. f DSGVO).
+„Der Igel war’s“ spielst du mit anderen über unseren Server. Übertragen werden der Name, den du eingibst, der Code der Runde, deine Spielzüge, Aussagen und Stimmen, ein zufälliger Schlüssel für deinen Platz und technisch bedingt deine IP-Adresse. Deinen Namen, deine Aussagen und das, was nach den Regeln bekannt wird, sehen die anderen in der Runde. Du kannst einen erfundenen Namen nehmen. Der Server hält die Runde nur im Arbeitsspeicher und löscht sie etwa eine Stunde, nachdem alle weg sind. Protokolle führt er nicht. Dein Browser merkt sich Name, Code und Schlüssel, damit du nach einer Unterbrechung zurückkommst. Grundlage ist das berechtigte Interesse, das gemeinsame Spiel zu ermöglichen (Art. 6 Abs. 1 lit. f DSGVO).
 
 ## English
 
-**Rounds in Mole**
+**Rounds in Blame the Hedgehog**
 
-You play Mole with others through our server. Your device sends the name you enter, the code of the round, your moves, statements and votes, a random key for your seat and, for technical reasons, your IP address. The others in the round see your name, your statements and whatever becomes known under the rules. You can use a made-up name. The server keeps the round only in memory and deletes it about an hour after everyone has left. It keeps no logs. Your browser remembers the name, code and key so that you can come back after an interruption. The legal basis is the legitimate interest in making it possible to play together (Art. 6(1)(f) GDPR).
+You play Blame the Hedgehog with others through our server. Your device sends the name you enter, the code of the round, your moves, statements and votes, a random key for your seat and, for technical reasons, your IP address. The others in the round see your name, your statements and whatever becomes known under the rules. You can use a made-up name. The server keeps the round only in memory and deletes it about an hour after everyone has left. It keeps no logs. Your browser remembers the name, code and key so that you can come back after an interruption. The legal basis is the legitimate interest in making it possible to play together (Art. 6(1)(f) GDPR).
