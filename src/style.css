@@ -385,6 +385,14 @@ body:is(
   padding: 12px 0 0 18px;
   list-style: disc;
 }
+.more {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 2px dashed var(--line);
+}
+.goal {
+  font-weight: 600;
+}
 .language {
   display: flex;
   align-items: center;

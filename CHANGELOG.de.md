@@ -2,6 +2,22 @@
 
 Was sich für Spieler in „Der Igel war’s“ ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.6] - 2026-12-31 16:33 UTC - Regeln zur Hand
+
+### Neu
+
+- „So wird gespielt“ lässt sich jetzt auch in der Lobby und während der Runde aufklappen.
+- Bei deiner Rolle steht jetzt auch, wie deine Seite gewinnt.
+- Beim Vereinstreffen erinnert ein Hinweis daran, wen nie jemand bemerkt.
+
+### Geändert
+
+- „So wird gespielt“ beginnt mit den vier wichtigsten Punkten. Alles andere steht sortiert zum Aufklappen darunter.
+
+### Behoben
+
+- In den Regeln stand, dass einer von zweien lügen muss, auch wenn einer davon die Nachbarin war. Die hört aber nie jemand.
+
 ## [0.1.5] - 2026-12-31 16:24 UTC - Die Imkerin
 
 ### Neu

@@ -9,11 +9,13 @@ import {
   MAX_PLAYERS,
   MIN_PLAYERS,
   MINUTES,
+  NIGHTS,
   OPTIONAL_ROLES,
   type PlayerView,
   type Problem,
   type View,
 } from './messages.ts';
+import { howToPlay } from './rules.ts';
 import { load, loadTab, save, saveTab } from './store.ts';
 import { $, show } from './view.ts';
 import { sure } from './sure.ts';
@@ -311,6 +313,8 @@ function lobby(v: View) {
       ? `${button('addBot', t.addBot)}<p class="hint">${t.botNote}</p>`
       : '') +
     '</section>' +
+    /* Whoever was invited has time to read while waiting */
+    howToPlay(!isHost) +
     chooseRoles(v) +
     (isHost
       ? `<div class="lengths" role="group" aria-label="${t.meetingLength}"><span>${t.meetingLength}</span>${lengths.join('')}</div>` +
@@ -340,7 +344,8 @@ function chooseRoles(v: View) {
 
 const rolesScreen = (v: View) =>
   `${head(v, t.yourRole)}<section class="sheet role">${roleCard(v)}` +
-  (mine(v).role === 'thief' ? `<p>${t.thiefGoal(v.loot)}</p>` : '') +
+  `<p class="goal">${mine(v).role === 'mole' ? t.moleGoal(v.limit) : t.colonyGoal(NIGHTS)}</p>` +
+  (mine(v).role === 'thief' ? `<p class="goal">${t.thiefGoal(v.loot)}</p>` : '') +
   `<p class="hint">${t.secret}</p>` +
   (v.roles.length ? `<p class="hint">${t.possibleRoles(v.roles.map((r) => t.roles[r]))}</p>` : '') +
   (mine(v).ready ? '' : button('ready', t.understood, 'class="go"')) +
@@ -458,6 +463,13 @@ function claimsScreen(v: View) {
   );
 }
 
+/* Otherwise true statements look like a contradiction. Who is never noticed is decided in "seenAt" in
+   server/game.ts. */
+const reminder = (v: View) => {
+  const unnoticed = v.roles.filter((r) => r === 'neighbour' || r === 'beekeeper');
+  return `${unnoticed.length ? `${t.unnoticed(unnoticed.map((r) => t.roles[r]))} ` : ''}${t.maybeHedgehog}`;
+};
+
 function meetingScreen(v: View) {
   const me = mine(v);
   const day = sure(v.days.at(-1));
@@ -475,7 +487,7 @@ function meetingScreen(v: View) {
     `<section class="sheet news ${day.news.type}">${newsPicture(v, day)}<h2>${newsText(v, day)}</h2>${beesText(v, day)}` +
     `<p class="private"><b>${t.onlyYou}</b> ${reportText(v, day)}</p>` +
     `<p class="badge">${t.roles[sure(me.role)]}</p></section>` +
-    `<section class="sheet"><h2>${t.statements}</h2>${statements(v, day)}</section>` +
+    `<section class="sheet"><h2>${t.statements}</h2>${statements(v, day)}<p class="hint">${reminder(v)}</p></section>` +
     `<section><h2 class="question">${mayVote ? t.vote : t.noVote}</h2>${mayVote ? `<p class="hint">${t.voteHint}</p>` : ''}` +
     colony(v, {
       ...(mayVote && { action: 'vote' as const }),
@@ -541,19 +553,20 @@ function draw() {
   /* Drawing anew must not take away the focus or close what was open */
   const focused = document.activeElement as HTMLElement | null;
   const focus = focused?.dataset.do && [focused.dataset.do, focused.dataset.id];
-  const open = changed ? null : app.querySelector<HTMLDetailsElement>('details[data-keep]')?.open;
+  const folded = () => app.querySelectorAll<HTMLDetailsElement>('details[data-keep]');
+  const open = new Map(changed ? [] : [...folded()].map((x) => [x.dataset.keep, x.open]));
 
   document.body.dataset.phase = view?.phase ?? 'start';
   app.innerHTML = view
     ? (lost ? `<p class="lost" role="status">${t.lost}</p>` : '') +
       SCREENS[view.phase](view) +
+      (view.phase === 'lobby' ? '' : howToPlay()) +
       button('sound', soundOn() ? t.soundOn : t.soundOff, 'class="plain"')
     : connection
       ? `<p class="lost" role="status">${lost ? t.lost : t.connecting}</p>${button('cancel', t.leave, 'class="plain"')}`
       : '';
 
-  const details = app.querySelector<HTMLDetailsElement>('details[data-keep]');
-  if (details && open != null) details.open = open;
+  for (const x of folded()) x.open = open.get(x.dataset.keep) ?? x.open;
   if (focus && !changed) {
     const [action, id] = focus;
     app

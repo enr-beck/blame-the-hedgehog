@@ -2,6 +2,22 @@
 
 What players notice in Blame the Hedgehog, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.6] - 2026-12-31 16:33 UTC - Rules at hand
+
+### Added
+
+- “How to play” can now also be opened in the lobby and during the round. ([#12](https://github.com/enr-beck/blame-the-hedgehog/pull/12))
+- Your role now also tells you how your side wins. ([#12](https://github.com/enr-beck/blame-the-hedgehog/pull/12))
+- At the club meeting, a note reminds you who is never noticed. ([#12](https://github.com/enr-beck/blame-the-hedgehog/pull/12))
+
+### Changed
+
+- “How to play” starts with the four most important points. Everything else is sorted and folded up below. ([#12](https://github.com/enr-beck/blame-the-hedgehog/pull/12))
+
+### Fixed
+
+- The rules said that one of two people must be lying even if one of them was the neighbour, whom nobody ever hears. ([#12](https://github.com/enr-beck/blame-the-hedgehog/pull/12))
+
 ## [0.1.5] - 2026-12-31 16:24 UTC - The beekeeper
 
 <!-- highlight -->
