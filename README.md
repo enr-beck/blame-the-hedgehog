@@ -49,6 +49,7 @@ To try it alone, open a round and add at least three computer players.
 | `npm run simulate` | Lets bots play thousands of games and shows how often the colony wins |
 | `npm run test:browser` | Builds the game and plays a whole round with four browsers and a bot, on desktop and phone size (once before: `npx playwright install chromium`) |
 | `npm run test:deploy` | Checks publishing on the server, also with Caddy if `CADDY` is the path to it. Needs Linux |
+| `npm run website` | Puts the texts and pictures for softcapgames.com into the build. Run `npm run build` before |
 | `npm run icons` | Draws the app icons again from `scripts/icon.svg` |
 | `npm run format` | Formats the code |
 
@@ -70,6 +71,7 @@ Every push is checked. Publishing is started by hand, see [Publishing](#publishi
 | `src/pwa.ts`, `src/service-worker.ts` | Installable app, offline copy and notice about new versions |
 | `src/address.ts` | Address of the game, imprint and privacy notice |
 | `public/softcap-splash.js` | The intro of Soft Cap Games, an unchanged copy from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand) |
+| `scripts/website.ts`, `scripts/website-texts.ts` | What [softcapgames.com](https://github.com/enr-beck/softcapgames-website) says about the game. The website fetches it from the published game every night |
 | `deploy/` | Setup of the server, and publishing there |
 | `planning/` | Goal and phases, draft for the privacy notice, backlog, known problems of the environment |
 
