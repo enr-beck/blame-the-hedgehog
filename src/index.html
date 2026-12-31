@@ -53,17 +53,19 @@
           <button type="button" id="join" data-t="join"></button>
         </div>
       </div>
-      <details class="sheet">
-        <summary data-t="howTo"></summary>
-        <div id="rules"></div>
-      </details>
-      <button type="button" id="whats-new">
-        <span data-t="changelog.title"></span> <b id="unread" hidden></b>
-      </button>
-      <p class="language">
-        <label for="language" data-t="start.language"></label>
-        <select id="language"></select>
-      </p>
+      <div class="column">
+        <details class="sheet">
+          <summary data-t="howTo"></summary>
+          <div id="rules"></div>
+        </details>
+        <button type="button" id="whats-new">
+          <span data-t="changelog.title"></span> <b id="unread" hidden></b>
+        </button>
+        <p class="language">
+          <label for="language" data-t="start.language"></label>
+          <select id="language"></select>
+        </p>
+      </div>
       <footer>
         <span id="version"></span>
         <a data-legal="imprint" target="_blank" rel="noopener"></a>

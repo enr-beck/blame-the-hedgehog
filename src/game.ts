@@ -307,15 +307,19 @@ function lobby(v: View) {
       `class="small" data-id="${m}" aria-pressed="${m === v.minutes}"`,
     ),
   );
+  /* On top, so that it does not move down with every new player. For the same reason it stays when all places
+     are taken, otherwise the next click would hit the list. */
+  const full = v.players.length >= MAX_PLAYERS;
+  const adding = isHost
+    ? `<div class="adding">${button('addBot', t.addBot, full ? 'disabled' : '')}${full ? '' : `<p class="hint">${t.botNote}</p>`}</div>`
+    : '';
+  /* Two columns on wide screens, one below the other on phones */
   return (
-    `<div class="lobby"><p class="big-code" aria-label="${t.code}">${v.code}</p>${button('invite', t.invite)}` +
-    `<section class="sheet"><h2>${t.lobby} <small>${v.players.length}/${MAX_PLAYERS}</small></h2><ul class="people">${people.join('')}</ul>` +
-    (isHost && v.players.length < MAX_PLAYERS
-      ? `${button('addBot', t.addBot)}<p class="hint">${t.botNote}</p>`
-      : '') +
-    '</section>' +
+    `<div class="lobby"><div class="column"><p class="big-code" aria-label="${t.code}">${v.code}</p>${button('invite', t.invite)}` +
+    `<section class="sheet"><h2>${t.lobby} <small>${v.players.length}/${MAX_PLAYERS}</small></h2>${adding}<ul class="people">${people.join('')}</ul></section>` +
     /* Whoever was invited has time to read while waiting */
     howToPlay(!isHost) +
+    '</div><div class="column">' +
     chooseRoles(v) +
     (isHost
       ? `<div class="lengths" role="group" aria-label="${t.meetingLength}"><span>${t.meetingLength}</span>${lengths.join('')}</div>` +
@@ -323,7 +327,7 @@ function lobby(v: View) {
         button('start', t.begin, `class="go" ${missing > 0 ? 'disabled' : ''}`)
       : `<p class="waiting">${missing > 0 ? t.tooFew(missing) : t.waitForHost(nameOf(v, v.host))}</p>`) +
     button('leave', t.leave, 'class="plain"') +
-    '</div>'
+    '</div></div>'
   );
 }
 
