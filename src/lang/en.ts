@@ -45,6 +45,7 @@ const en: Texts = {
     'If that hits an innocent, their garden runs wild. This counts for the moles. They still keep playing.',
     'The colony wins once all moles have lost their plots, or if it holds out until the garden show after night 8. The moles win once enough gardens are wrecked: 3, or 4 with seven people or more.',
     'With seven people or more there are two moles. They know each other and only dig together: while one is banned, the other one waits.',
+    'If somebody loses their connection, a computer player takes over after 20 seconds until they are back. Whatever it has stated stays.',
   ],
 
   lobby: 'Who is in?',
@@ -63,6 +64,9 @@ const en: Texts = {
   leave: 'Leave the round',
   you: 'you',
   offline: 'away',
+  standIn: 'computer stands in',
+  soundOn: 'Sound and vibration: on',
+  soundOff: 'Sound and vibration: off',
 
   roles: {
     mole: 'Mole',

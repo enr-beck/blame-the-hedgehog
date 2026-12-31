@@ -16,6 +16,8 @@ export interface Member {
 interface Seat {
   id: number;
   member: Member | undefined;
+  /* Since when nobody has been here. Whoever left the round for good was never here. */
+  awaySince: number;
 }
 interface Room {
   code: string;
@@ -28,6 +30,8 @@ interface Room {
 
 export const MAX_ROOMS = 500;
 export const KEEP_EMPTY = 60 * 60 * 1000;
+/* This long the round waits for somebody who lost their connection. Then a computer player stands in. */
+export const STAND_IN_AFTER = 20 * 1000;
 /* Without letters that are easy to mix up */
 const LETTERS = 'ABCDEFGHJKLMNPRSTUVWXYZ';
 
@@ -102,7 +106,7 @@ export class Rooms {
     this.#members.delete(member);
     const seat = sure(room.seats.get(key));
     seat.member = undefined;
-    room.seenAt = this.#now();
+    seat.awaySince = room.seenAt = this.#now();
     const player = room.game.find(seat.id);
     if (player) player.online = false;
     this.#tell(room);
@@ -111,8 +115,9 @@ export class Rooms {
   /* Several times a second: bots, and whether the time is up */
   tick() {
     for (const room of this.#rooms.values()) {
+      const replaced = this.#replaceAbsent(room);
       const moved = this.#moveBots(room);
-      if (room.game.tick() || moved) this.#tell(room);
+      if (room.game.tick() || moved || replaced) this.#tell(room);
     }
   }
   /* Now and then: shows everyone that the connection is alive, and removes abandoned rooms */
@@ -145,6 +150,10 @@ export class Rooms {
     }
     const { game, seats } = room;
     let seat = seats.get(key);
+    /* When everyone was gone, for example because the network failed, the others get time to come back, too */
+    if (seat && ![...seats.values()].some((x) => x.member))
+      for (const other of seats.values())
+        if (other.awaySince > -Infinity) other.awaySince = this.#now();
     if (seat) {
       /* The same player on a new connection, for example after a reload */
       if (seat.member) {
@@ -164,24 +173,31 @@ export class Rooms {
         refuse('name');
         return;
       }
-      seat = { id: sure(game.add(name)).id, member };
+      seat = { id: sure(game.add(name)).id, member, awaySince: 0 };
       seats.set(key, seat);
     }
     seat.member = member;
-    sure(game.find(seat.id)).online = true;
+    const player = sure(game.find(seat.id));
+    player.online = true;
+    player.standIn = false;
     this.#members.set(member, { room, key });
     this.#tell(room);
   }
 
   #leave(member: Member) {
     const { room, key } = sure(this.#members.get(member));
-    const { id } = sure(room.seats.get(key));
+    const seat = sure(room.seats.get(key));
+    const { id } = seat;
     if (room.game.phase === 'lobby') {
       this.#members.delete(member);
       room.seats.delete(key);
       room.game.remove(id);
       if (!room.seats.size) this.#rooms.delete(room.code);
-    } else this.left(member);
+    } else {
+      this.left(member);
+      /* The device forgets its seat, so nobody has to wait */
+      seat.awaySince = -Infinity;
+    }
   }
 
   #remove(room: Room, id: number) {
@@ -200,17 +216,39 @@ export class Rooms {
     for (const [key, seat] of seats) if (!game.find(seat.id)) seats.delete(key);
   }
 
-  #moveBots({ code, game }: Room) {
+  /* While nobody is there, the game waits, and so do the stand-ins */
+  #replaceAbsent({ game, seats }: Room) {
+    if (game.phase === 'lobby' || game.phase === 'over') return false;
+    if (![...seats.values()].some((seat) => seat.member)) return false;
+    let replaced = false;
+    for (const { id, member, awaySince } of seats.values()) {
+      const player = game.find(id);
+      if (!player || member || player.standIn || this.#now() - awaySince < STAND_IN_AFTER) continue;
+      player.standIn = replaced = true;
+    }
+    return replaced;
+  }
+
+  #moveBots({ code, game, seats }: Room) {
+    const someoneThere = [...seats.values()].some((seat) => seat.member);
     const age = this.#now() - game.phaseSince;
     let moved = false;
     for (const [i, bot] of game.players.entries()) {
-      if (!bot.bot || bot.ready || game.phase === 'lobby' || game.phase === 'over') continue;
+      if (
+        !(bot.bot || (bot.standIn && someoneThere)) ||
+        bot.ready ||
+        game.phase === 'lobby' ||
+        game.phase === 'over'
+      )
+        continue;
       /* One after the other, in a meeting only after a moment */
       if (age < (game.phase === 'meeting' ? 8000 : 1000) + i * 1200) continue;
-      if (game.phase === 'night') game.pick(bot.id, botPick(game.view(bot.id, code), this.#random));
+      /* What a person had already chosen stays */
+      if (game.phase === 'night' && bot.pick === undefined)
+        game.pick(bot.id, botPick(game.view(bot.id, code), this.#random));
       if (game.phase === 'claims')
         game.claim(bot.id, botClaim(game.view(bot.id, code), this.#random));
-      if (game.phase === 'meeting')
+      if (game.phase === 'meeting' && bot.vote === undefined)
         game.vote(bot.id, botVote(game.view(bot.id, code), this.#random));
       bot.ready = true;
       moved = true;

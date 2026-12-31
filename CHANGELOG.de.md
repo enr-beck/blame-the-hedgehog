@@ -2,6 +2,13 @@
 
 Was sich für Spieler in „Der Igel war’s“ ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.3] - 2026-12-31 05:37 UTC - Niemand fehlt mehr
+
+### Neu
+
+- Verliert jemand die Verbindung, übernimmt nach 20 Sekunden ein Computerspieler, bis die Person zurück ist.
+- Ein Ton und eine Vibration melden, dass es weitergeht. Beides lässt sich in der Runde ganz unten abschalten.
+
 ## [0.1.2] - 2026-12-31 04:27 UTC - Der Igel ist schuld
 
 ### Geändert

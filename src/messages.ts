@@ -58,6 +58,8 @@ export interface PlayerView {
   name: string;
   bot: boolean;
   online: boolean;
+  /* A computer player decides until the person is back */
+  standIn: boolean;
   ready: boolean;
   plot: 'fine' | 'ruined' | 'vacated';
   /* Was banned once. The next time is the last one. */

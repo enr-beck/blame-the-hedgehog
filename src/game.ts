@@ -16,6 +16,7 @@ import {
 import { load, loadTab, save, saveTab } from './store.ts';
 import { $, show } from './view.ts';
 import { sure } from './sure.ts';
+import { signal, soundOn, toggleSound } from './sounds.ts';
 
 const app = $('game');
 const spoken = $('spoken');
@@ -124,7 +125,7 @@ function colony(
     const all = [
       p.plot === 'ruined' ? t.plotRuined : p.plot === 'vacated' ? t.plotVacated : '',
       p.dismissed ? t.dismissed : p.banned ? t.banned : p.warned ? t.warned : '',
-      p.online ? '' : t.offline,
+      p.online ? '' : p.standIn ? t.standIn : t.offline,
       /* Only moles see this, so that they do not forget each other */
       mine(v).role === 'mole' && p.role === 'mole' && p.id !== v.me ? t.isMate : '',
       ...marks(p),
@@ -144,7 +145,7 @@ function colony(
 }
 
 function waiting(v: View) {
-  const missing = v.players.filter((p) => p.online && !p.ready && p.id !== v.me);
+  const missing = v.players.filter((p) => !p.ready && p.id !== v.me);
   if (!missing.length) return '';
   return `<p class="waiting">${
     missing.length > 3
@@ -484,7 +485,9 @@ function draw() {
 
   document.body.dataset.phase = view?.phase ?? 'start';
   app.innerHTML = view
-    ? (lost ? `<p class="lost" role="status">${t.lost}</p>` : '') + SCREENS[view.phase](view)
+    ? (lost ? `<p class="lost" role="status">${t.lost}</p>` : '') +
+      SCREENS[view.phase](view) +
+      button('sound', soundOn() ? t.soundOn : t.soundOff, 'class="plain"')
     : connection
       ? `<p class="lost" role="status">${lost ? t.lost : t.connecting}</p>${button('cancel', t.leave, 'class="plain"')}`
       : '';
@@ -500,6 +503,8 @@ function draw() {
       ?.focus({ preventScroll: true });
   }
   if (changed) {
+    /* Not when entering a round or reloading the page */
+    if (view && lastPhase !== 'start') signal(view.phase);
     lastPhase = phase;
     draft = undefined;
     if (connection) show('game');
@@ -540,6 +545,10 @@ function act(element: HTMLElement) {
       history.replaceState(null, '', location.pathname);
       draw();
       goHome('');
+      return;
+    case 'sound':
+      toggleSound();
+      draw();
       return;
     case 'pick':
     case 'vote':
