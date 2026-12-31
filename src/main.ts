@@ -4,6 +4,7 @@ import { enter, lastSeat, prepareGame, tabSeat } from './game.ts';
 import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from './i18n.ts';
 import { cleanName, NAME_LENGTH } from './messages.ts';
 import { startServiceWorker, version } from './pwa.ts';
+import { prepareSound } from './sounds.ts';
 import { load, save } from './store.ts';
 import { $, show } from './view.ts';
 import { drawUnread } from './whats-new.ts';
@@ -67,6 +68,7 @@ fillLanguageMenu($('language', HTMLSelectElement), () => {
   drawStart();
 });
 prepareGame(home);
+prepareSound();
 $('hero').innerHTML = startScene;
 name.maxLength = NAME_LENGTH;
 const known = load('name');

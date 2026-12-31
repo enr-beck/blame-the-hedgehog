@@ -24,6 +24,7 @@ It is available in English and German and starts in the preferred language of yo
 - At the meeting you compare them, talk and vote. Whoever gets more votes than anyone else, and more than "nobody", is banned for one night. This does not reveal the role. The second time they lose their plot, and the role is revealed.
 - If that hits an innocent, the garden counts as wrecked. They keep playing. A mole without a plot can still talk and wander about, but no longer dig or vote.
 - Two moles only dig together: while one is banned, the other one waits.
+- Whoever loses their connection is replaced by a computer player after 20 seconds, until they are back.
 - The moles win with 3 wrecked gardens, or 4 with seven people or more. The colony wins once all moles have lost their plots, or after night 8.
 
 `npm run simulate` lets bots play thousands of games. With these numbers the colony wins roughly 50 to 80 % of them. Bots look for contradictions in the statements, but on purpose not perfectly (`DOUBT` in `server/bots.ts`). Only real rounds show the true balance.
@@ -66,6 +67,7 @@ Every push is checked. Publishing is started by hand, see [Publishing](#publishi
 | `server/bots.ts` | Computer players |
 | `server/rooms.ts`, `server/main.ts` | Rooms, and the server itself |
 | `src/lang/`, `src/i18n.ts` | All texts, one file per language, and the choice of language |
+| `src/sounds.ts` | Sound and vibration when a new part of the round begins |
 | `src/store.ts` | What the browser remembers |
 | `src/changelog.ts`, `src/whats-new.ts` | Reads the changelog, and shows it under “What’s new?” |
 | `src/pwa.ts`, `src/service-worker.ts` | Installable app, offline copy and notice about new versions |

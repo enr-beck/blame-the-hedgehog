@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { WebSocket } from 'ws';
-import { KEEP_EMPTY, Rooms } from '../server/rooms.ts';
+import { KEEP_EMPTY, Rooms, STAND_IN_AFTER } from '../server/rooms.ts';
 import type { ServerMessage, View } from '../src/messages.ts';
 
 const keyOf = (n: number) => n.toString(16).padStart(32, '0');
@@ -78,6 +78,57 @@ rooms.left(reloaded);
 now += KEEP_EMPTY + 1;
 rooms.heartbeat();
 assert.equal(rooms.size, 0);
+
+/* ---------- Stand-ins ---------- */
+{
+  const first = new Device();
+  rooms.receive(first, { type: 'create', key: keyOf(1), name: 'P1' });
+  const { code: room } = first.view;
+  let other = join(room, 2);
+  const leaver = join(room, 3);
+  const extra = join(room, 4);
+  rooms.receive(first, { type: 'start' });
+  const all = () => [first, other, leaver, extra];
+  const absent = (id: number) => first.view.players.find((p) => p.id === id)!;
+  for (const device of all()) rooms.receive(device, { type: 'ready' });
+  assert.equal(first.view.phase, 'night');
+
+  /* The round waits for a moment, then a computer player decides */
+  rooms.left(other);
+  for (const device of [first, leaver, extra]) rooms.receive(device, { type: 'ready' });
+  now += STAND_IN_AFTER - 1;
+  rooms.tick();
+  assert.equal(first.view.phase, 'night');
+  assert.equal(absent(2).standIn, false);
+  now += 1;
+  rooms.tick();
+  assert.equal(first.view.phase, 'claims');
+  assert.equal(absent(2).standIn, true);
+
+  /* Whoever comes back decides again */
+  other = join(room, 2);
+  assert.equal(absent(2).standIn, false);
+  assert.equal(other.view.days.length, 1);
+  assert.ok(other.view.days[0]!.moves === null);
+
+  /* Nobody has to wait for whoever leaves for good */
+  rooms.receive(leaver, { type: 'leave' });
+  rooms.tick();
+  assert.equal(absent(3).standIn, true);
+
+  /* While everyone is gone, nothing happens. Whoever is back first does not lose the others at once. */
+  for (const device of [first, other, extra]) rooms.left(device);
+  now += STAND_IN_AFTER * 2;
+  rooms.tick();
+  rooms.receive(first, { type: 'join', code: room, key: keyOf(1), name: 'P1' });
+  rooms.tick();
+  assert.equal(first.view.phase, 'claims');
+  assert.equal(absent(2).standIn, false);
+  now += STAND_IN_AFTER;
+  rooms.tick();
+  assert.equal(absent(2).standIn, true);
+  assert.equal(absent(4).standIn, true);
+}
 
 /* ---------- The real server ---------- */
 const PORT = 18_499;

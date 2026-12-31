@@ -47,6 +47,7 @@ const de = {
     'Trifft die Kündigung jemand Unschuldigen, verwildert der Garten. Das zählt für die Maulwürfe. Mitspielen darf man trotzdem weiter.',
     'Die Kolonie gewinnt, wenn allen Maulwürfen gekündigt ist oder sie bis zur Gartenschau nach der 8. Nacht durchhält. Die Maulwürfe gewinnen, wenn genug Gärten verwüstet sind: 3, ab sieben Leuten 4.',
     'Ab sieben Leuten gibt es zwei Maulwürfe. Sie kennen sich und graben nur gemeinsam: Hat einer Gartenverbot, wartet der andere.',
+    'Verliert jemand die Verbindung, übernimmt nach 20 Sekunden ein Computerspieler, bis die Person zurück ist. Was er ausgesagt hat, gilt.',
   ],
 
   lobby: 'Wer macht mit?',
@@ -65,6 +66,9 @@ const de = {
   leave: 'Runde verlassen',
   you: 'du',
   offline: 'weg',
+  standIn: 'Computer vertritt',
+  soundOn: 'Ton und Vibration: an',
+  soundOff: 'Ton und Vibration: aus',
 
   roles: {
     mole: 'Maulwurf',

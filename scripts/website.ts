@@ -23,6 +23,7 @@ const player = (id: number, more: Partial<PlayerView> = {}): PlayerView => ({
   name: NAMES[id]!,
   bot: false,
   online: true,
+  standIn: false,
   ready: id > 1,
   plot: 'fine',
   warned: false,

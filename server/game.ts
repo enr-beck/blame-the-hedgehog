@@ -21,6 +21,8 @@ export interface Player {
   name: string;
   bot: boolean;
   online: boolean;
+  /* A computer player decides until the person is back (server/rooms.ts) */
+  standIn: boolean;
   role: Role;
   ready: boolean;
   ruined: boolean;
@@ -69,7 +71,14 @@ export class Game {
 
   add(name: string, bot = false) {
     if (this.phase !== 'lobby' || this.players.length >= MAX_PLAYERS) return;
-    const player: Player = { id: this.#nextId++, name, bot, online: true, ...fresh() };
+    const player: Player = {
+      id: this.#nextId++,
+      name,
+      bot,
+      online: true,
+      standIn: false,
+      ...fresh(),
+    };
     this.players.push(player);
     return player;
   }
@@ -144,12 +153,13 @@ export class Game {
     return this.players.filter((p) => !p.dismissed);
   }
 
-  /* Goes on once everyone is ready or the time is up. While nobody is there, the game waits. */
+  /* Goes on once everyone is ready or the time is up. Whoever is away soon gets a stand-in, so they are
+     waited for as well. While nobody is there, the game waits. */
   tick() {
     if (this.#deadline === null) return false;
     const people = this.players.filter((p) => p.online && !p.bot);
     if (!people.length && this.players.some((p) => !p.bot)) return false;
-    const waiting = this.players.some((p) => p.online && !p.ready && !this.#excused(p));
+    const waiting = this.players.some((p) => !p.ready && !this.#excused(p));
     if (waiting && this.#now() < this.#deadline) return false;
     if (this.phase === 'roles') this.#nightfall();
     else if (this.phase === 'night') this.#dawn();
@@ -310,6 +320,7 @@ export class Game {
         name: p.name,
         bot: p.bot,
         online: p.online,
+        standIn: p.standIn,
         ready: p.ready || this.#excused(p),
         plot: p.ruined ? 'ruined' : this.#intact(p.id) ? 'fine' : 'vacated',
         warned: p.warned,
