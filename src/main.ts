@@ -1,5 +1,5 @@
 /* The start screen and the entry point. The round itself is in src/game.ts. */
-import { mole } from './art.ts';
+import { startScene } from './art.ts';
 import { enter, lastSeat, prepareGame, tabSeat } from './game.ts';
 import { chosenLanguage, fillLanguageMenu, language, texts, useLanguage } from './i18n.ts';
 import { cleanName, NAME_LENGTH } from './messages.ts';
@@ -67,7 +67,7 @@ fillLanguageMenu($('language', HTMLSelectElement), () => {
   drawStart();
 });
 prepareGame(home);
-$('hero').innerHTML = mole;
+$('hero').innerHTML = startScene;
 name.maxLength = NAME_LENGTH;
 const known = load('name');
 if (typeof known === 'string') name.value = known;
