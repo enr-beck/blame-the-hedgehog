@@ -59,7 +59,7 @@ To try it alone, open a round and add at least three computer players.
 | `npm run icons` | Draws the app icons again from `scripts/icon.svg` |
 | `npm run format` | Formats the code |
 
-Every push is checked, and every merge to `main` is published, see [Publishing](#publishing). The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.md).
+Every push is checked, and every merge to `main` is published, see [Publishing](#publishing). The page of the run on GitHub shows the results of the browser tests, with the errors of failed ones, and what was published. The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.md).
 
 | File | Content |
 |---|---|
