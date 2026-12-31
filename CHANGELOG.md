@@ -2,6 +2,12 @@
 
 What players notice in Blame the Hedgehog, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.9] - 2026-12-31 18:19 UTC - Buttons look like buttons
+
+### Fixed
+
+- “Leave the round”, the switch for sound and “Say nothing” can now be recognized as buttons at first glance. ([#17](https://github.com/enr-beck/blame-the-hedgehog/pull/17))
+
 ## [0.1.8] - 2026-12-31 17:48 UTC - More room in the lobby
 
 ### Changed

@@ -196,10 +196,9 @@ button.go {
   color: var(--go-ink);
   font-size: 18px;
 }
+/* Less important, so only as wide as its text, but still clearly a button */
 button.plain {
-  background: none;
-  box-shadow: none;
-  text-decoration: underline;
+  justify-self: center;
   font-weight: 400;
 }
 button.small {

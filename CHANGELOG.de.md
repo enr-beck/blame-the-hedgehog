@@ -2,6 +2,12 @@
 
 Was sich für Spieler in „Der Igel war’s“ ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.9] - 2026-12-31 18:19 UTC - Knöpfe sehen aus wie Knöpfe
+
+### Behoben
+
+- „Runde verlassen“, der Schalter für den Ton und „Nichts sagen“ sind jetzt auf den ersten Blick als Knöpfe zu erkennen.
+
 ## [0.1.8] - 2026-12-31 17:48 UTC - Mehr Platz in der Lobby
 
 ### Geändert
