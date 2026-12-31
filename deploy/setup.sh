@@ -4,19 +4,19 @@
 #   sudo bash setup.sh <deploy-public-key-file>
 #
 # Expects Caddy, which comes from deploy/setup-server.sh of quadrant-reign. Creates:
-#   deploy-maulwurf         SSH user for GitHub Actions, owns /var/www/maulwurf and has no other rights
-#   maulwurf-rooms.service  the game server, needs Node 18 or newer, which is installed if there is none
+#   deploy-blame-the-hedgehog         SSH user for GitHub Actions, owns /var/www/blame-the-hedgehog and has no other rights
+#   blame-the-hedgehog-rooms.service  the game server, needs Node 18 or newer, which is installed if there is none
 # The other projects are not touched, apart from the line in the Caddyfile that imports /etc/caddy/sites, if it is missing.
 # PRINT=site or PRINT=service only prints the Caddy site or the service and changes nothing.
 set -euo pipefail
 
-DOMAIN=maulwurf.softcapgames.com
-APP=maulwurf
+DOMAIN=blame-the-hedgehog.softcapgames.com
+APP=blame-the-hedgehog
 WEB_DIR=${TEST_WEB_DIR:-/var/www/$APP} # TEST_*: only for tests/deploy.ts
-DEPLOY_USER=deploy-maulwurf
+DEPLOY_USER=deploy-blame-the-hedgehog
 CADDYFILE=/etc/caddy/Caddyfile
 SITES_DIR=/etc/caddy/sites
-SERVICE=maulwurf-rooms
+SERVICE=blame-the-hedgehog-rooms
 ROOM_PORT=${ROOM_PORT:-18432} # only on this computer, another one if it is taken
 
 step() { echo; echo "==> $*"; }
@@ -51,7 +51,7 @@ EOF
 service() {
   cat <<EOF
 [Unit]
-Description=Game server of Maulwurf
+Description=Game server of Blame the Hedgehog
 After=network.target
 StartLimitIntervalSec=0
 

@@ -1,8 +1,8 @@
-# Mole
+# Blame the Hedgehog
 
 [![CI](https://github.com/enr-beck/maulwurf/actions/workflows/ci.yml/badge.svg)](https://github.com/enr-beck/maulwurf/actions/workflows/ci.yml)
 
-A party game about lying, for four to eight people, each on their own device. At night, one of you digs up the allotments. At the club meeting, nobody did it. Similar to Werewolf, but nobody drops out and the server is the narrator. The German title is *Maulwurf*.
+A party game about lying, for four to eight people, each on their own device. At night, one of you digs up the allotments. At the club meeting, nobody did it. Similar to Werewolf, but nobody drops out and the server is the narrator. The German title is *Der Igel war’s*.
 
 You need to talk to each other, a voice chat is enough. This is a prototype to find out whether it is fun.
 
@@ -83,16 +83,16 @@ Every push is checked. Publishing is started by hand, see [Publishing](#publishi
 
 The game needs its own server, GitHub Pages cannot run it. The game server keeps rounds only in memory and writes no log, so **every update ends all rounds that are being played**. That is why nothing is published by a push, only by hand: Actions → CI → Run workflow, on `main`.
 
-The game then runs at <https://maulwurf.softcapgames.com/>, behind the Caddy of [quadrant-reign](https://github.com/enr-beck/quadrant-reign). Setting it up, once:
+The game then runs at <https://blame-the-hedgehog.softcapgames.com/>, behind the Caddy of [quadrant-reign](https://github.com/enr-beck/quadrant-reign). Setting it up, once:
 
-1. **DNS:** `maulwurf.softcapgames.com` gets an A record with the address of the server.
+1. **DNS:** `blame-the-hedgehog.softcapgames.com` gets an A record with the address of the server.
 2. **Server:** the key belongs only to GitHub Actions and may only publish this game.
 
    ```bash
-   ssh-keygen -t ed25519 -N "" -C maulwurf-deploy -f deploy_key
-   scp deploy/setup.sh root@<server>:/root/maulwurf-setup.sh
-   scp deploy_key.pub root@<server>:/root/maulwurf_deploy_key.pub
-   ssh root@<server> bash /root/maulwurf-setup.sh /root/maulwurf_deploy_key.pub
+   ssh-keygen -t ed25519 -N "" -C blame-the-hedgehog-deploy -f deploy_key
+   scp deploy/setup.sh root@<server>:/root/blame-the-hedgehog-setup.sh
+   scp deploy_key.pub root@<server>:/root/blame-the-hedgehog_deploy_key.pub
+   ssh root@<server> bash /root/blame-the-hedgehog-setup.sh /root/blame-the-hedgehog_deploy_key.pub
    ```
 
 3. **GitHub**, under Settings → Secrets and variables → Actions:
@@ -106,6 +106,6 @@ The game then runs at <https://maulwurf.softcapgames.com/>, behind the Caddy of 
 4. **Privacy:** the notice on the website has to cover the game before anyone else plays it. The draft is in [planning/privacy.md](planning/privacy.md).
 5. Actions → CI → Run workflow, on `main`.
 
-On the server, the game server is the service `maulwurf-rooms` on port 18432, which only Caddy can reach. If the port is taken, the setup says so and takes another one with `ROOM_PORT=<port> bash /root/maulwurf-setup.sh …`. `systemctl status maulwurf-rooms` shows whether it is running. Before the first deployment it cannot start yet.
+On the server, the game server is the service `blame-the-hedgehog-rooms` on port 18432, which only Caddy can reach. If the port is taken, the setup says so and takes another one with `ROOM_PORT=<port> bash /root/blame-the-hedgehog-setup.sh …`. `systemctl status blame-the-hedgehog-rooms` shows whether it is running. Before the first deployment it cannot start yet.
 
 After a change to `deploy/setup.sh`, copy it to the server and run it there again with the same public key.

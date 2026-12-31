@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Publishes a build of the game. Runs on the server as the deploy user, called by .github/workflows/ci.yml:
 #
-#   ssh deploy-maulwurf@host bash -s -- <version> <archive> < deploy/deploy.sh
+#   ssh deploy-blame-the-hedgehog@host bash -s -- <version> <archive> < deploy/deploy.sh
 #
 # The link to the current version switches at once, so nobody sees half a release. The three newest stay. To go back:
-#   ln -sfn <folder in /var/www/maulwurf/releases> /var/www/maulwurf/current
+#   ln -sfn <folder in /var/www/blame-the-hedgehog/releases> /var/www/blame-the-hedgehog/current
 set -euo pipefail
 
 VERSION=${1:?usage: deploy.sh <version> <archive>}
 ARCHIVE=${2:?missing archive}
-WEB_DIR=${TEST_WEB_DIR:-/var/www/maulwurf} # TEST_WEB_DIR: only for tests/deploy.ts
+WEB_DIR=${TEST_WEB_DIR:-/var/www/blame-the-hedgehog} # TEST_WEB_DIR: only for tests/deploy.ts
 CURRENT=$WEB_DIR/current
 KEEP=3
 

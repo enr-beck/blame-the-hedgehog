@@ -6,7 +6,7 @@ const and = (names: string[]) =>
 const en: Texts = {
   locale: 'en-GB',
   name: 'English',
-  title: 'Mole',
+  title: 'Blame the Hedgehog',
   subtitle: 'One of you digs up the allotments at night. At the club meeting, nobody did it.',
   start: {
     language: 'Language',

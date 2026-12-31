@@ -317,12 +317,13 @@ summary {
 .title {
   display: grid;
   align-content: start;
-  gap: 14px;
+  gap: 10px;
   height: 394px;
-  padding: 22px 4px 0;
+  padding: 10px 4px 0;
 }
 .title h1 {
-  font-size: 55px;
+  max-width: 265px;
+  font-size: 50px;
   line-height: 1;
   text-shadow: 0 5px 0 #0c1638;
 }

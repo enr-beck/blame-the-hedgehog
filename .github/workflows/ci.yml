@@ -5,7 +5,7 @@ name: CI
 # publishes exactly the build that was checked, see "Publishing" in README.md, and takes these settings
 # (Settings → Secrets and variables → Actions). Without GAME_HOST, the game is only checked.
 #   variable GAME_HOST         address of the server
-#   secret   GAME_SSH_KEY      private key of the user deploy-maulwurf
+#   secret   GAME_SSH_KEY      private key of the user deploy-blame-the-hedgehog
 #   secret   GAME_KNOWN_HOSTS  host key of the server
 on:
   push:
@@ -111,7 +111,7 @@ jobs:
           name: release
       - name: Upload and switch over
         env:
-          HOST: deploy-maulwurf@${{ vars.GAME_HOST }}
+          HOST: deploy-blame-the-hedgehog@${{ vars.GAME_HOST }}
           SSH_KEY: ${{ secrets.GAME_SSH_KEY }}
           KNOWN_HOSTS: ${{ secrets.GAME_KNOWN_HOSTS }}
         run: |
@@ -122,4 +122,4 @@ jobs:
           scp -q -o StrictHostKeyChecking=yes release.tgz "$HOST:$archive"
           ssh -o StrictHostKeyChecking=yes "$HOST" bash -s -- "$GITHUB_SHA" "$archive" < deploy/deploy.sh
       - name: Check from outside
-        run: test "$(curl -fsS --retry 5 --retry-all-errors --retry-delay 5 https://maulwurf.softcapgames.com/version.txt)" = "$GITHUB_SHA"
+        run: test "$(curl -fsS --retry 5 --retry-all-errors --retry-delay 5 https://blame-the-hedgehog.softcapgames.com/version.txt)" = "$GITHUB_SHA"

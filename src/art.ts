@@ -149,6 +149,23 @@ const body =
 const paw = (x: number, y: number, flip = 1) =>
   `<g transform="translate(${x} ${y}) scale(${flip} 1)"><path d="M-19 14q-6-28 14-30t24 30z" fill="#f2899b"/><path d="M5-15q16 5 14 29H8q3-18-3-29z" fill="#d76a80"/>` +
   `<path d="M-13 12l-4 11m11-11l-2 13m11-13l1 13m8-13l4 11" stroke="#fff3e0" stroke-width="5" stroke-linecap="round"/></g>`;
+/* The scapegoat. 200 x 172, its feet at y 164 */
+const spines = (radius: number, inner: number, n: number) =>
+  `M${times(n * 2 + 1, (i) => {
+    const angle = Math.PI * (1.12 - (i / (n * 2)) * 1.24) + Math.PI;
+    const r = i % 2 ? radius : inner;
+    return `${i ? 'L' : ''}${Math.round(100 - Math.cos(angle) * r)} ${Math.round(98 + Math.sin(angle) * r)}`;
+  })}z`;
+export const hedgehog =
+  `<path d="${spines(94, 74, 13)}" fill="#5b3b2a"/><path d="${spines(78, 60, 11)}" fill="#8a5f42"/>` +
+  `<ellipse cx="100" cy="120" rx="62" ry="44" fill="#8a5f42"/>` +
+  `<circle cx="52" cy="72" r="13" fill="#c98f63"/><circle cx="148" cy="72" r="13" fill="#b57a50"/><circle cx="53" cy="74" r="7" fill="#f2a59b"/><circle cx="147" cy="74" r="7" fill="#e58f86"/>` +
+  `<path d="M100 76q-18-22-38-6c-20 16-16 88 38 88s58-72 38-88q-20-16-38 6z" fill="#f7dfb8"/><path d="M138 70c20 16 16 88-38 88 34-14 44-50 38-88z" fill="#e6c391"/>` +
+  `<g class="eyes"><ellipse cx="78" cy="96" rx="13" ry="15" fill="#fffdf4"/><ellipse cx="122" cy="96" rx="13" ry="15" fill="#fffdf4"/><circle cx="79" cy="98" r="7" fill="#1c1628"/><circle cx="121" cy="98" r="7" fill="#1c1628"/><circle cx="76.500" cy="95" r="2.500" fill="#fff"/><circle cx="118.500" cy="95" r="2.500" fill="#fff"/></g>` +
+  `<path d="M62 78q8-9 19-9M138 78q-8-9-19-9" stroke="#5b3b2a" stroke-width="4" stroke-linecap="round" fill="none"/>` +
+  `<circle cx="66" cy="118" r="7" fill="#f2899b" opacity=".5"/><circle cx="134" cy="118" r="7" fill="#e0707f" opacity=".5"/>` +
+  `<ellipse cx="100" cy="116" rx="11" ry="8.500" fill="#2b1a30"/><ellipse cx="96.500" cy="113" rx="3.500" ry="2.200" fill="#8d7f96"/><ellipse cx="100" cy="137" rx="6" ry="5" fill="#7a3f26"/>` +
+  `<ellipse cx="74" cy="160" rx="17" ry="9" fill="#c98f63"/><ellipse cx="126" cy="160" rx="17" ry="9" fill="#b57a50"/>`;
 const face = `<circle cx="100" cy="84" r="40" fill="#f3c7a2"/><path d="M100 44a40 40 0 0 1 0 80 52 52 0 0 0 0-80z" fill="#dfa67c"/>`;
 const smile = `<path d="M88 104q12 9 24 0" stroke="#7a3f26" stroke-width="3.500" stroke-linecap="round" fill="none"/>`;
 const shoulders = (light: string, dark: string) =>
@@ -215,7 +232,7 @@ export const startScene = svg(
     `<path d="M0 312q400-14 800 0t800-4v112H0z" fill="#2b5a4c"/>${fence(1600, 318)}<path d="M0 340q400-14 800 0t800-4v84H0z" fill="#3b7550"/>` +
     `<g class="rising">${at(691, 212, 1.09, body)}</g>` +
     `<path d="M645 420q30-74 84-70 34 10 72 6 40 4 76-6 54 2 82 70z" fill="#8a5732"/><path d="M801 356q40 4 76-6 54 2 82 70h-84q-14-46-74-64z" fill="#6a4023"/>` +
-    `<path d="M0 394q200-12 400 0t405-6 395 6 400-4v31H0z" fill="var(--ground)"/>${paw(741, 362)}${paw(859, 362, -1)}`,
+    `<path d="M0 394q200-12 400 0t405-6 395 6 400-4v31H0z" fill="var(--ground)"/>${paw(741, 362)}${paw(859, 362, -1)}${at(884, 326, 0.5, hedgehog)}`,
   wide,
 );
 export const changelogScene = svg(

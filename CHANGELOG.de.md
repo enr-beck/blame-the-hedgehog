@@ -1,6 +1,12 @@
 # Changelog
 
-Was sich für Spieler in Maulwurf ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
+Was sich für Spieler in „Der Igel war’s“ ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
+
+## [0.1.2] - 2026-12-31 04:27 UTC - Der Igel ist schuld
+
+### Geändert
+
+- Das Spiel heißt jetzt „Der Igel war’s“. Auf dem Startbildschirm sitzt der Igel neben dem Maulwurf, und er ist das neue App-Symbol.
 
 ## [0.1.1] - 2026-12-31 04:05 UTC - Eine Nacht in der Kolonie
 
