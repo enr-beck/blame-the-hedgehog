@@ -75,6 +75,7 @@ export interface PlayerView {
   online: boolean;
   /* A computer player decides until the person is back */
   standIn: boolean;
+  /* In the lobby: wants to start. Later: has decided, or does not have to. */
   ready: boolean;
   plot: 'fine' | 'ruined' | 'vacated';
   /* Was banned once. The next time is the last one. */
@@ -133,7 +134,9 @@ export type ClientMessage =
   | { type: 'pick'; id: number | null }
   | { type: 'vote'; id: number | null }
   | { type: 'claim'; claim: Claim | null }
-  | { type: 'start' | 'ready' | 'again' | 'leave' };
+  /* In the lobby, false takes it back */
+  | { type: 'ready'; on?: boolean }
+  | { type: 'start' | 'again' | 'leave' };
 export const PROBLEMS = [
   'unknown',
   'full',
@@ -216,8 +219,9 @@ export function readClientMessage(text: string): ClientMessage | undefined {
       const role = OPTIONAL_ROLES.find((r) => r === x.role);
       return role && typeof x.on === 'boolean' ? { type, role, on: x.on } : undefined;
     }
-    case 'start':
     case 'ready':
+      return { type, on: x.on !== false };
+    case 'start':
     case 'again':
     case 'leave':
       return { type };

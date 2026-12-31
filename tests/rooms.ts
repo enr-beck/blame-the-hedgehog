@@ -67,6 +67,21 @@ assert.equal(host.view.players.length, 2);
 rooms.receive(second, { type: 'start' });
 assert.equal(host.view.phase, 'lobby');
 rooms.receive(host, { type: 'start' });
+assert.equal(host.view.phase, 'lobby', 'the second one has not confirmed yet');
+assert.equal(host.view.players.length, 2, 'and no computer players came');
+rooms.receive(second, { type: 'ready' });
+assert.equal(host.view.players[1]!.ready, true);
+rooms.receive(second, { type: 'ready', on: false });
+rooms.receive(host, { type: 'start' });
+assert.equal(host.view.phase, 'lobby', 'it can be taken back');
+/* Whoever is away is waited for, until the host removes them */
+rooms.receive(second, { type: 'ready' });
+const absentee = join(code, 7);
+rooms.left(absentee);
+rooms.receive(host, { type: 'start' });
+assert.equal(host.view.phase, 'lobby');
+rooms.receive(host, { type: 'remove', id: host.view.players.at(-1)!.id });
+rooms.receive(host, { type: 'start' });
 assert.deepEqual(
   host.view.players.map((p) => p.bot),
   [false, false, true, true, true],
@@ -99,6 +114,7 @@ rooms.receive(reloaded, { type: 'again' });
 assert.equal(reloaded.view.phase, 'lobby');
 assert.equal(reloaded.view.players.length, 1, 'their places are free again');
 assert.equal(reloaded.view.size, 5);
+assert.equal(reloaded.view.players[0]!.ready, false, 'everyone confirms again');
 
 rooms.left(reloaded);
 now += KEEP_EMPTY + 1;
@@ -122,8 +138,9 @@ assert.equal(rooms.size, 0);
   const leaver = join(room, 3);
   const extra = join(room, 4);
   rooms.receive(first, { type: 'size', size: 4 });
-  rooms.receive(first, { type: 'start' });
   const all = () => [first, other, leaver, extra];
+  for (const device of all()) rooms.receive(device, { type: 'ready' });
+  rooms.receive(first, { type: 'start' });
   const absent = (id: number) => first.view.players.find((p) => p.id === id)!;
   for (const device of all()) rooms.receive(device, { type: 'ready' });
   assert.equal(first.view.phase, 'night');

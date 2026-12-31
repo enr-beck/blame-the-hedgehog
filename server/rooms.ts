@@ -72,13 +72,13 @@ export class Rooms {
         game.claim(id, message.claim);
         break;
       case 'ready':
-        game.ready(id);
+        game.ready(id, message.on);
         break;
       case 'leave':
         this.#leave(member);
         break;
       case 'start':
-        if (isHost && game.phase === 'lobby') {
+        if (isHost && game.phase === 'lobby' && game.everyoneReady) {
           fillUp(game, this.#random);
           game.start();
         }

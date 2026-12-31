@@ -2,6 +2,13 @@
 
 What players notice in Blame the Hedgehog, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.11] - 2026-12-31 18:42 UTC - Is everyone ready?
+
+### Added
+
+- Everyone now confirms in the lobby that they are ready. Whoever opened the round can only start the game after that. ([#18](https://github.com/enr-beck/blame-the-hedgehog/pull/18))
+- The lobby shows who is ready and who you are still waiting for. ([#18](https://github.com/enr-beck/blame-the-hedgehog/pull/18))
+
 ## [0.1.10] - 2026-12-31 18:23 UTC - Buttons look like buttons
 
 ### Fixed

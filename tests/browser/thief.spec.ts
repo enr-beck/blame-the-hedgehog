@@ -1,6 +1,6 @@
 /* The choice of roles in the lobby, and a night with the thief and the beekeeper. */
 import { expect, type Page, test } from '@playwright/test';
-import { expectToFit } from './helpers.ts';
+import { confirmReady, expectToFit } from './helpers.ts';
 
 test('the thief steals a gnome and the bees count', async ({
   browser,
@@ -45,6 +45,7 @@ test('the thief steals a gnome and the bees count', async ({
   await expect(option('Dieb')).toHaveAttribute('aria-pressed', 'true');
   await expectToFit(host);
   await host.screenshot({ path: info.outputPath('lobby.png'), fullPage: true });
+  await confirmReady(pages.slice(1));
   await host.getByRole('button', { name: 'Spiel beginnen' }).click();
 
   const roles: (string | null)[] = [];

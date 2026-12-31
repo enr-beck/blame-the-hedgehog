@@ -34,6 +34,7 @@
   --soft: #6a5566;
   --line: #dfcdb2;
   --bad: #b23a24;
+  --ready: #1f6238;
   --mark: #ffcf45;
   --mark-edge: #c98f16;
   --private: #ffe9a8;
@@ -570,6 +571,10 @@ svg.icon {
   flex: 1;
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+.people .ready {
+  color: var(--ready);
+  white-space: nowrap;
 }
 .is-mole .name {
   color: var(--bad);

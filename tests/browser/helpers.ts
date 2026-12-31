@@ -9,6 +9,15 @@ export function watchErrors(page: Page) {
   });
 }
 
+/* Everyone except the host has to confirm before the game can start */
+export async function confirmReady(guests: Page[]) {
+  for (const page of guests) {
+    const button = page.getByRole('button', { name: 'Ich bin bereit' });
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+  }
+}
+
 /* Nothing may stick out at the side, on the phone texts stop fitting first */
 export async function expectToFit(page: Page) {
   const [content, screen] = await page.evaluate(() => {

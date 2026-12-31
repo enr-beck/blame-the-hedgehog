@@ -2,6 +2,13 @@
 
 Was sich für Spieler in „Der Igel war’s“ ändert, die neueste Version zuerst. Das Spiel zeigt diese Datei unter „Was ist neu?“.
 
+## [0.1.11] - 2026-12-31 18:42 UTC - Sind alle bereit?
+
+### Neu
+
+- In der Lobby bestätigen jetzt alle, dass sie bereit sind. Erst dann kann das Spiel beginnen. Wer die Runde eröffnet hat, startet es.
+- Die Lobby zeigt, wer schon bereit ist und auf wen ihr noch wartet.
+
 ## [0.1.10] - 2026-12-31 18:23 UTC - Knöpfe sehen aus wie Knöpfe
 
 ### Behoben
