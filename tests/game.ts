@@ -1,5 +1,6 @@
 /* Checks the rules and that nobody learns a secret. Part of npm test */
 import assert from 'node:assert/strict';
+import { type Garden, PLAIN } from '../src/garden.ts';
 import { botClaim, botPick, botVote } from '../server/bots.ts';
 import { Game, limitFor, molesFor, placesFor } from '../server/game.ts';
 import {
@@ -415,6 +416,27 @@ for (let i = 0; i < 300; i++) {
   }
 }
 
+/* ---------- Gardens: whatever people choose, no two have the same colour ---------- */
+{
+  const game = new Game();
+  const wagon: Garden = { ...PLAIN, colour: 'blue', house: 'wagon', extra: 'tree' };
+  const garden = (id: number) => game.view(1, 'TEST').players[id - 1]!.garden;
+  for (let i = 0; i < 3; i++) game.add(`P${i}`, false, wagon);
+  assert.deepEqual(garden(1), wagon);
+  assert.deepEqual(garden(2), { ...wagon, colour: 'red' }, 'the first one keeps the colour');
+  assert.equal(garden(3).colour, 'yellow');
+  game.design(2, { ...wagon, bed: 'tulips' });
+  assert.deepEqual(garden(2), { ...wagon, colour: 'red', bed: 'tulips' });
+  game.design(1, { ...wagon, colour: 'white' });
+  game.design(2, wagon);
+  assert.deepEqual(garden(2), wagon, 'the colour is free again');
+  while (game.players.length < MAX_PLAYERS) game.add('P', false, wagon);
+  assert.equal(new Set(game.players.map((p) => p.garden.colour)).size, MAX_PLAYERS);
+  game.start();
+  game.design(1, PLAIN);
+  assert.equal(garden(1).house, 'wagon', 'nobody rebuilds during the round');
+}
+
 /* ---------- Messages ---------- */
 {
   const key = 'a'.repeat(32);
@@ -423,6 +445,16 @@ for (let i = 0; i < 300; i++) {
     type: 'create',
     key,
     name: 'A B',
+  });
+  assert.deepEqual(read({ type: 'garden', garden: { ...PLAIN, more: 1 } }), {
+    type: 'garden',
+    garden: PLAIN,
+  });
+  /* A garden from another version must not keep anybody out */
+  assert.deepEqual(read({ type: 'create', key, name: 'A', garden: { colour: 'red' } }), {
+    type: 'create',
+    key,
+    name: 'A',
   });
   for (const bad of [
     null,
@@ -439,6 +471,8 @@ for (let i = 0; i < 300; i++) {
     { type: 'role', role: 'mole', on: false },
     { type: 'role', role: 'thief' },
     { type: 'win' },
+    { type: 'garden' },
+    { type: 'garden', garden: { ...PLAIN, extra: '<svg>' } },
     { type: 'claim' },
     { type: 'claim', claim: { type: 'mole' } },
     { type: 'claim', claim: { type: 'watered', plot: 1 } },

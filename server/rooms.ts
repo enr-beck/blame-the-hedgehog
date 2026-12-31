@@ -1,4 +1,5 @@
 /* The rooms: which connection plays for whom in which game. Everything is only in memory. */
+import { randomGarden } from '../src/garden.ts';
 import type { ClientMessage, Problem, ServerMessage } from '../src/messages.ts';
 import { BOT_NAMES, botClaim, botPick, botVote } from './bots.ts';
 import { Game } from './game.ts';
@@ -64,6 +65,9 @@ export class Rooms {
       case 'vote':
         game.vote(id, message.id);
         break;
+      case 'garden':
+        game.design(id, message.garden);
+        break;
       case 'claim':
         game.claim(id, message.claim);
         break;
@@ -75,7 +79,7 @@ export class Rooms {
         break;
       case 'start':
         if (isHost && game.phase === 'lobby') {
-          fillUp(game);
+          fillUp(game, this.#random);
           game.start();
         }
         break;
@@ -127,7 +131,7 @@ export class Rooms {
   }
 
   #enter(member: Member, message: Extract<ClientMessage, { type: 'create' | 'join' }>) {
-    const { key, name } = message;
+    const { key, name, garden } = message;
     const refuse = (problem: Problem) => member.send({ type: 'problem', problem });
     let room: Room | undefined;
     if (message.type === 'create') {
@@ -172,7 +176,7 @@ export class Rooms {
         refuse('name');
         return;
       }
-      seat = { id: sure(game.add(name)).id, member, awaySince: 0 };
+      seat = { id: sure(game.add(name, false, garden)).id, member, awaySince: 0 };
       seats.set(key, seat);
     }
     seat.member = member;
@@ -270,8 +274,16 @@ export class Rooms {
 }
 
 /* Computer players take the places that are still free */
-function fillUp(game: Game) {
+function fillUp(game: Game, random: () => number) {
   const free = BOT_NAMES.filter((bot) => !game.players.some((p) => sameName(p.name, bot)));
-  for (const name of free.slice(0, game.size - game.players.length)) game.add(name, true);
+  for (const name of free.slice(0, game.size - game.players.length))
+    game.add(
+      name,
+      true,
+      randomGarden(
+        game.players.map((p) => p.garden.colour),
+        random,
+      ),
+    );
 }
 const sameName = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();

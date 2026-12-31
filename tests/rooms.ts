@@ -72,6 +72,7 @@ assert.deepEqual(
   [false, false, true, true, true],
 );
 assert.equal(host.view.phase, 'roles');
+assert.equal(new Set(host.view.players.map((p) => p.garden.colour)).size, 5);
 assert.equal(join(code, 9).problem, 'running');
 
 /* A reload keeps the role, and the old window is told */

@@ -1,5 +1,6 @@
 /* All drawings. The light comes from the upper left. Colours that change between day and night
    are variables from src/style.css. */
+import { type Colour, type Garden, type Part, PARTS, PLAIN } from './garden.ts';
 import type { News, PlayerView, Role } from './messages.ts';
 import { sure } from './sure.ts';
 
@@ -13,39 +14,69 @@ const at = (x: number, y: number, scale: number, content: string) =>
 /* ---------- The colony ---------- */
 
 /* Wall, wall in the shade, roof */
-const HUTS = [
-  ['#d9604a', '#b34a37', '#98382a'],
-  ['#4f8c9e', '#3e7282', '#2f5968'],
-  ['#eaa935', '#cc8c1f', '#a8700f'],
-  ['#8a77b5', '#6f5e9a', '#574882'],
-  ['#64994d', '#4f823b', '#3c6a2d'],
-  ['#e2839d', '#c86783', '#a74c68'],
-  ['#9a7a5f', '#7f6149', '#5e4634'],
-  ['#efe4c9', '#d3c4a0', '#a08c62'],
-] as const;
+type Paint = readonly [string, string, string];
+const PAINT: Record<Colour, Paint> = {
+  red: ['#d9604a', '#b34a37', '#98382a'],
+  blue: ['#4f8c9e', '#3e7282', '#2f5968'],
+  yellow: ['#eaa935', '#cc8c1f', '#a8700f'],
+  purple: ['#8a77b5', '#6f5e9a', '#574882'],
+  green: ['#64994d', '#4f823b', '#3c6a2d'],
+  pink: ['#e2839d', '#c86783', '#a74c68'],
+  brown: ['#9a7a5f', '#7f6149', '#5e4634'],
+  white: ['#efe4c9', '#d3c4a0', '#a08c62'],
+};
 
-/* The origin of a hut is its lower left corner, that of a molehill the middle of its foot */
-function hut(index: number) {
-  const [wall, shade, roof] = sure(HUTS[index % HUTS.length]);
-  return (
-    `<path d="M-6 2h64l8 5H-2z" opacity=".18"/><path d="M0-32h50V2H0z" fill="${wall}"/><path d="M34-32h16V2H34z" fill="${shade}"/>` +
-    `<path d="M-6-30L22-54h10L58-30z" fill="${roof}"/><path d="M-6-30L22-54h5L4-30z" fill="#fff" opacity=".22"/><path d="M38-54h6v13h-6z" fill="${roof}"/>` +
-    `<path d="M6-24h17v14H6z" fill="var(--window)"/><path d="M14.500-24v14M6-17h17" stroke="#fffdf4" stroke-width="2"/>` +
-    `<path d="M29-22h13V2H29z" fill="${roof}"/><circle cx="39" cy="-9" r="1.300" fill="#ffd75e"/>`
-  );
-}
+/* The origin of a house is its lower left corner, that of a molehill the middle of its foot */
+const walls = ([wall, shade]: Paint) =>
+  `<path d="M0-32h50V2H0z" fill="${wall}"/><path d="M34-32h16V2H34z" fill="${shade}"/>`;
+const windowAndDoor = ([, , roof]: Paint) =>
+  `<path d="M6-24h17v14H6z" fill="var(--window)"/><path d="M14.500-24v14M6-17h17" stroke="#fffdf4" stroke-width="2"/>` +
+  `<path d="M29-22h13V2H29z" fill="${roof}"/><circle cx="39" cy="-9" r="1.300" fill="#ffd75e"/>`;
+const HOUSES: Record<Garden['house'], (paint: Paint) => string> = {
+  cabin: (paint) =>
+    `<path d="M-6 2h64l8 5H-2z" opacity=".18"/>${walls(paint)}` +
+    `<path d="M-6-30L22-54h10L58-30z" fill="${paint[2]}"/><path d="M-6-30L22-54h5L4-30z" fill="#fff" opacity=".22"/><path d="M38-54h6v13h-6z" fill="${paint[2]}"/>` +
+    windowAndDoor(paint),
+  leanTo: (paint) =>
+    `<path d="M-6 2h64l8 5H-2z" opacity=".18"/>${walls(paint)}` +
+    `<path d="M0-31v-3l50-16v19z" fill="${paint[0]}"/><path d="M34-31v-14l16-5v19z" fill="${paint[1]}"/>` +
+    `<path d="M-7-30v-7L57-58v8z" fill="${paint[2]}"/><path d="M-7-34v-3L57-58v3z" fill="#fff" opacity=".25"/>` +
+    windowAndDoor(paint),
+  wagon: (paint) =>
+    `<path d="M-6 4h64l8 5H-2z" opacity=".18"/>` +
+    at(
+      0,
+      -5,
+      1,
+      `${walls(paint)}<path d="M36-52h5v14h-5z" fill="#4a4358"/><path d="M-6-30Q-2-50 25-50T56-30z" fill="${paint[2]}"/>` +
+        `<path d="M-6-30Q-2-50 25-50 6-46 3-30z" fill="#fff" opacity=".22"/>${windowAndDoor(paint)}`,
+    ) +
+    `<circle cx="11" r="7" fill="#3b2844"/><circle cx="11" r="2.600" fill="#cfc8d8"/><circle cx="39" r="7" fill="#3b2844"/><circle cx="39" r="2.600" fill="#cfc8d8"/>`,
+  aFrame: ([wall, shade, roof]) =>
+    `<path d="M-8 2h66l8 5H-2z" opacity=".18"/><path d="M2 2l23-48L48 2z" fill="${wall}"/><path d="M25-46L48 2H36z" fill="${shade}"/>` +
+    `<path d="M-9 2l30-64h8L59 2H46L25-43 4 2z" fill="${roof}"/><path d="M-9 2l30-64h4L-3 2z" fill="#fff" opacity=".22"/>` +
+    `<circle cx="25" cy="-25" r="6" fill="var(--window)"/><path d="M25-31v12M19-25h12" stroke="#fffdf4" stroke-width="1.800"/>` +
+    `<path d="M18-14h14V2H18z" fill="${roof}"/><circle cx="29" cy="-6" r="1.300" fill="#ffd75e"/>`,
+};
+const house = ({ house: shape, colour }: Pick<Garden, 'house' | 'colour'>) =>
+  HOUSES[shape](PAINT[colour]);
+/* The colony in the scenes that belong to nobody */
+const hut = (index: number) =>
+  house({ house: 'cabin', colour: sure(PARTS.colour[index % PARTS.colour.length]) });
 const hill =
   `<path d="M-24 0Q-14-24 0-24T24 0z" fill="#8a5732"/><path d="M0-24Q14-24 24 0H8Q8-14 0-24z" fill="#643c20"/>` +
   `<ellipse cy="-21" rx="10" ry="4" fill="#3b2212"/>`;
 
-/* Cabbage, carrots, sunflowers */
-const CROPS = [
-  `<circle r="6.500" fill="#5f9a3c"/><circle cx="-1" cy="-1" r="4.500" fill="#94c95c"/><circle cx="-1.500" cy="-1.500" r="2" fill="#d4ea9c"/>`,
-  `<path d="M0 0l-5-9m5 9v-11m0 11l5-9" stroke="#5aa03e" stroke-width="2.500" stroke-linecap="round"/><path d="M-4-1h8L0 7z" fill="#f58a34"/>`,
-  `<path d="M0 6V-5" stroke="#5aa03e" stroke-width="2.500"/><circle cy="-7" r="6" fill="#ffcf45"/><circle cy="-7" r="2.700" fill="#6d4423"/>`,
-] as const;
-function bed(index: number, state: PlayerView['plot']) {
-  const crop = sure(CROPS[index % CROPS.length]);
+const CROPS: Record<Garden['bed'], string> = {
+  cabbages: `<circle r="6.500" fill="#5f9a3c"/><circle cx="-1" cy="-1" r="4.500" fill="#94c95c"/><circle cx="-1.500" cy="-1.500" r="2" fill="#d4ea9c"/>`,
+  carrots: `<path d="M0 0l-5-9m5 9v-11m0 11l5-9" stroke="#5aa03e" stroke-width="2.500" stroke-linecap="round"/><path d="M-4-1h8L0 7z" fill="#f58a34"/>`,
+  sunflowers: `<path d="M0 6V-5" stroke="#5aa03e" stroke-width="2.500"/><circle cy="-7" r="6" fill="#ffcf45"/><circle cy="-7" r="2.700" fill="#6d4423"/>`,
+  tomatoes: `<path d="M0 7v-20" stroke="#d3b083" stroke-width="2"/><circle cy="-3" r="6" fill="#4f8a38"/><circle cx="-3" cy="-6" r="3.200" fill="#e2432f"/><circle cx="3.500" cy="-2" r="3.200" fill="#e2432f"/><circle cx="-2" cy="2" r="3" fill="#c93424"/>`,
+  pumpkins: `<ellipse cy="1" rx="8" ry="6" fill="#f08a24"/><ellipse cy="1" rx="3.400" ry="6" fill="#ffab45"/><path d="M0-5q0-3 3-4" stroke="#4f8a38" stroke-width="2.500" fill="none"/>`,
+  tulips: `<path d="M0 7V-3" stroke="#5aa03e" stroke-width="2.500"/><path d="M-5-12l2.500 3L0-13l2.500 4L5-12q2 11-5 11t-5-11z" fill="#ef5f8f"/>`,
+};
+function bed(plants: Garden['bed'], state: PlayerView['plot']) {
+  const crop = CROPS[plants];
   const content = {
     fine:
       `<path d="M2 12h74M-1 29h80" stroke="#643c20" stroke-width="5"/>` +
@@ -57,9 +88,52 @@ function bed(index: number, state: PlayerView['plot']) {
   }[state];
   return `<path d="M4 0h70l8 38H-4z" fill="#7d4d2c"/><path d="M-4 38h86v4H-4z" fill="#5a341b"/>${content}`;
 }
-const fence = (width: number, y: number) =>
-  `<path d="M0 ${y}h${width}M0 ${y + 9}h${width}" stroke="var(--fence)" stroke-width="3"/>` +
-  `<path d="${times(Math.ceil(width / 15), (i) => `M${5 + i * 15} ${y + 15}v-20l3-4 3 4v20z`)}" fill="var(--fence)"/>`;
+/* All of them cover the same height, so that everything else looks right in front of each */
+const FENCES: Record<Garden['fence'], (width: number, y: number) => string> = {
+  pickets: (width, y) =>
+    `<path d="M0 ${y}h${width}M0 ${y + 9}h${width}" stroke="var(--fence)" stroke-width="3"/>` +
+    `<path d="${times(Math.ceil(width / 15), (i) => `M${5 + i * 15} ${y + 15}v-20l3-4 3 4v20z`)}" fill="var(--fence)"/>`,
+  lattice: (width, y) =>
+    `<path d="${times(Math.ceil(width / 12) + 2, (i) => `M${i * 12 - 12} ${y + 15}l20-22m-20 0l20 22`)}" stroke="var(--lattice)" stroke-width="3" stroke-linecap="round"/>`,
+  hedge: (width, y) =>
+    `<g fill="var(--hedge)"><path d="M0 ${y}h${width}v16H0z"/>${times(Math.ceil(width / 14) + 1, (i) => `<circle cx="${i * 14}" cy="${y - 1 + (i % 2) * 2}" r="9"/>`)}</g>` +
+    `<g fill="var(--hedge-light)">${times(Math.ceil(width / 17), (i) => `<circle cx="${6 + i * 17}" cy="${y + (i % 3) * 4}" r="2.400"/>`)}</g>`,
+  wall: (width, y) =>
+    `<path d="M0 ${y - 3}h${width}v19H0z" fill="var(--stone-shade)"/><g fill="var(--stone)">${times(
+      3,
+      (row) =>
+        times(
+          Math.ceil(width / 17) + 1,
+          (i) =>
+            `<rect x="${i * 17 - (row % 2) * 8}" y="${y - 2 + row * 6}" width="15" height="4.600" rx="2"/>`,
+        ),
+    )}</g>`,
+};
+const fence = FENCES.pickets;
+
+/* Behind the bed, the origin is between the feet. All colours have to stand out from every fence, by day and
+   by night: no white because of the pickets, no dark green because of the hedge, no blue and no dark brown. */
+const EXTRAS: Record<Garden['extra'], string> = {
+  none: '',
+  tree:
+    `<path d="M-3 0l1-18h5l1 18z" fill="#a86f3f"/><circle cx="-9" cy="-22" r="10" fill="#5f9a3c"/><circle cx="9" cy="-22" r="10" fill="#4c8a34"/><circle cy="-31" r="12" fill="#86c440"/><circle cx="-4" cy="-34" r="5" fill="#b5e070"/>` +
+    `<g fill="#e2331f"><circle cx="-9" cy="-20" r="2.800"/><circle cx="4" cy="-26" r="2.800"/><circle cx="11" cy="-20" r="2.800"/><circle cx="-2" cy="-38" r="2.800"/><circle cx="-1" cy="-18" r="2.800"/></g>`,
+  scarecrow:
+    `<path d="M0 0v-34M-17-23h34" stroke="#c98f5a" stroke-width="3" stroke-linecap="round"/><path d="M-14-27h28v7H8V-6H-8v-14h-6z" fill="#f2553a"/><path d="M2-27h12v7H8V-6H2z" fill="#cf3f28"/><path d="M-6-13h5v5h-5z" fill="#ffb929"/>` +
+    `<path d="M-17-23l-4 4m4-4h-5M17-23l4 4m-4-4h5" stroke="#ffb929" stroke-width="2"/><circle cy="-32" r="6" fill="#f3dfa8"/><path d="M-3-33h2m2 0h2" stroke="#2b1a30" stroke-width="2"/><path d="M-10-36h20l-4-3-2-7h-8l-2 7z" fill="#d99a2b"/>`,
+  pinwheel:
+    `<path d="M0 0v-30" stroke="#c98f5a" stroke-width="3"/>` +
+    at(
+      0,
+      -30,
+      1.15,
+      `<path d="M0 0v-14q9 2 9 10z" fill="#f2553a"/><path d="M0 0h14q-2 9-10 9zM0 0h-14q2-9 10-9z" fill="#ffb929"/><path d="M0 0v14q-9-2-9-10z" fill="#ef5f8f"/><circle r="2.400" fill="#6d4423"/>`,
+    ),
+  washing:
+    `<path d="M-32 0v-31M32 0v-31" stroke="#c98f5a" stroke-width="3"/><path d="M-32-29q32 6 64 0" stroke="#c98f5a" stroke-width="1.500" fill="none"/>` +
+    `<path d="M-25-28l-3 5 4 2v10h11v-10l4-2-3-5z" fill="#ef5f8f"/><path d="M-5-26H8v17H4l-2-9-2 9h-5z" fill="#ffb929"/><path d="M14-26l11-1v15H14z" fill="#f2553a"/><path d="M14-23l11-1v3l-11 1zm0 6l11-1v3l-11 1z" fill="#fffdf4"/>`,
+  parasol: `<path d="M0 0v-32" stroke="#c98f5a" stroke-width="3"/><path d="M-24-22q4-20 24-20t24 20z" fill="#f2553a"/><path d="M-9-22q-1-14 9-20 10 6 9 20z" fill="#ffb929"/><circle cy="-43" r="2.200" fill="#c98f5a"/>`,
+};
 
 /* Scattered, but always the same */
 const scatter = (i: number, factor: number) =>
@@ -81,42 +155,84 @@ const gnome =
   `<circle cy="-22" r="7" fill="#f3c7a2"/><path d="M-8-22q0 15 8 17 8-2 8-17-8 6-16 0z" fill="#fffdf4"/><circle cy="-21" r="2.200" fill="#e8956f"/>` +
   `<path d="M-9-24Q-5-34 1-44 6-34 9-24q-9-4-18 0z" fill="#d9604a"/><path d="M1-44Q6-34 9-24q-3-2-6-2 1-9-2-18z" fill="#b34a37"/>`;
 
-/* A garden. The index makes each one look different. The gnome is only there if somebody may steal it. */
-export const plot = (index: number, state: PlayerView['plot'], hasGnome = false) =>
-  svg(
-    170,
-    112,
-    stars(9, 170, 30, index * 9) +
-      cloud(20 + ((index * 37) % 90), 16) +
-      `<path d="M0 46q40-20 88-6t82-6v30H0z" fill="var(--grass-far)"/>` +
-      fence(170, 40) +
-      meadow(170) +
-      `<path class="glow" d="M18 88l-8 24h38L34 88z" fill="#ffd75e" opacity=".22"/>` +
-      at(12, 86, 1.02, hut(index)) +
-      at(79, 64, 1, bed(index, state)) +
-      (state === 'ruined' ? at(44, 108, 0.6, hill) : '') +
-      (hasGnome ? at(75, 107, 0.8, gnome) : ''),
-    'class="garden"',
+/* The gnome is only there if somebody may steal it */
+const wholeGarden = '0 0 170 112';
+function drawGarden(garden: Garden, state: PlayerView['plot'], hasGnome: boolean, viewBox: string) {
+  /* So that the sky is not the same everywhere */
+  const seed = PARTS.colour.indexOf(garden.colour);
+  return (
+    `<svg viewBox="${viewBox}" aria-hidden="true" class="garden">` +
+    stars(9, 170, 30, seed * 9) +
+    cloud(20 + ((seed * 37) % 90), 16) +
+    `<path d="M0 46q40-20 88-6t82-6v30H0z" fill="var(--grass-far)"/>` +
+    FENCES[garden.fence](170, 40) +
+    meadow(170) +
+    `<path class="glow" d="M18 88l-8 24h38L34 88z" fill="#ffd75e" opacity=".22"/>` +
+    at(119, 65, 1, EXTRAS[garden.extra]) +
+    at(12, 86, 1.02, house(garden)) +
+    at(79, 64, 1, bed(garden.bed, state)) +
+    (state === 'ruined' ? at(44, 108, 0.6, hill) : '') +
+    (hasGnome ? at(75, 107, 0.8, gnome) : '') +
+    '</svg>'
+  );
+}
+export const plot = (garden: Garden, state: PlayerView['plot'], hasGnome = false) =>
+  drawGarden(garden, state, hasGnome, wholeGarden);
+
+/* Where to look when choosing one part */
+const CLOSE_UP: Record<Part, string> = {
+  colour: '-2 22 78 74',
+  house: '-2 22 78 74',
+  fence: '78 14 92 56',
+  bed: '72 52 94 58',
+  extra: '78 14 84 60',
+};
+export const closeUp = (garden: Garden, part: Part) =>
+  drawGarden(
+    part === 'fence' ? { ...garden, extra: 'none' } : garden,
+    'fine',
+    false,
+    CLOSE_UP[part],
   );
 
-/* Only the hut, to recognise a plot in a list */
-export const hutIcon = (index: number) => svg(66, 62, at(6, 56, 0.95, hut(index)), 'class="hut"');
+/* Only the house, to recognise a plot in a list */
+export const hutIcon = (garden: Garden) =>
+  svg(72, 72, at(9, 64, 0.95, house(garden)), 'class="hut"');
+
+export const pencil = svg(
+  20,
+  20,
+  '<path d="M3 17l1-5L14 2l4 4L8 16z" fill="currentColor"/>',
+  'class="icon"',
+);
+export const dice = svg(
+  22,
+  22,
+  `<rect x="1" y="1" width="20" height="20" rx="5" fill="currentColor"/><path d="M6.500 6.500h.01M15.500 6.500h.01M11 11h.01M6.500 15.500h.01M15.500 15.500h.01" stroke="#fffaf0" stroke-width="3.800" stroke-linecap="round"/>`,
+  'class="icon"',
+);
 
 /* What happened at night, above the news. The drawing says no more than the text.
    On a phone only the middle is seen, so everything that matters is there. */
-export function newsArt(type: News['type'], index: number) {
+export function newsArt(type: News['type'], garden: Garden = PLAIN) {
   const scene =
     type === 'quiet'
       ? times(11, (i) => at(-10 + i * 82, 88 + (i % 2) * 8, 0.95, hut(i)))
-      : at(273, 92, 1.25, hut(index)) +
-        at(371, 58, 1.3, bed(index, type === 'dug' ? 'ruined' : 'fine')) +
+      : at(560, 62, 1.1, EXTRAS[garden.extra]) +
+        at(273, 92, 1.25, house(garden)) +
+        at(371, 58, 1.3, bed(garden.bed, type === 'dug' ? 'ruined' : 'fine')) +
         (type === 'dug'
           ? at(521, 96, 1, hill) + at(569, 82, 0.7, hill) + at(563, 116, 0.9, hill)
           : at(543, 100, 0.8, hill));
   return svg(
     860,
     118,
-    cloud(120, 18) + cloud(501, 24) + cloud(700, 14) + fence(860, 42) + meadow(860) + scene,
+    cloud(120, 18) +
+      cloud(501, 24) +
+      cloud(700, 14) +
+      FENCES[garden.fence](860, 42) +
+      meadow(860) +
+      scene,
     'class="garden wide" preserveAspectRatio="xMidYMax slice"',
   );
 }

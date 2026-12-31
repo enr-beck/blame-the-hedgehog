@@ -2,6 +2,19 @@
 
 What players notice in Blame the Hedgehog, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.9] - 2026-12-31 18:13 UTC - Your own garden
+
+<!-- highlight -->
+
+### Added
+
+- Design your own garden in the lobby: colour, house, fence, bed and an extra such as an apple tree or a scarecrow. Or let the dice decide. ([#16](https://github.com/enr-beck/blame-the-hedgehog/pull/16))
+- Your device remembers your garden for the next round. ([#16](https://github.com/enr-beck/blame-the-hedgehog/pull/16))
+
+### Changed
+
+- Every colour is only there once per round, so that nobody mixes up two gardens. If yours is taken, you get another one for this round. ([#16](https://github.com/enr-beck/blame-the-hedgehog/pull/16))
+
 ## [0.1.8] - 2026-12-31 17:48 UTC - More room in the lobby
 
 ### Changed
