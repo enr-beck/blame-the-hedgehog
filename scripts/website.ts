@@ -5,15 +5,23 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, type Locator, type Page } from '@playwright/test';
 import { preview } from 'vite';
+import { plot, startScene } from '../src/art.ts';
 import { highlights, parseChangelog } from '../src/changelog.ts';
-import type { Garden } from '../src/garden.ts';
+import { type Garden, PARTS } from '../src/garden.ts';
 import { type LanguageId, LANGUAGES } from '../src/lang/index.ts';
 import type { Claim, Day, PlayerView, Role, ServerMessage, View } from '../src/messages.ts';
+import type { Skin } from '../src/skin.ts';
+import { sure } from '../src/sure.ts';
 import { WEBSITE } from './website-texts.ts';
 
 const root = path.join(import.meta.dirname, '..');
 const folder = path.join(root, 'dist/website');
-const ROLES: Role[] = ['mole', 'neighbour', 'warden', 'gardener', 'thief', 'beekeeper'];
+/* Those that are always there first */
+const ROLES: Role[] = ['mole', 'gardener', 'neighbour', 'warden', 'thief', 'beekeeper'];
+const OPTIONAL: Role[] = ['neighbour', 'warden', 'thief', 'beekeeper'];
+const SKINS: Skin[] = ['moonlight', 'noticeboard', 'underground'];
+/* The meadow on the website, which goes on below the scene */
+const MEADOW = '#335c4f';
 
 /* ---------- An invented round, so that the pictures are the same every time ---------- */
 
@@ -26,6 +34,14 @@ const GARDENS: Garden[] = [
   { colour: 'purple', house: 'aFrame', fence: 'wall', bed: 'cabbages', extra: 'scarecrow' },
   { colour: 'green', house: 'wagon', fence: 'pickets', bed: 'tomatoes', extra: 'pinwheel' },
 ];
+const MORE_GARDENS: Garden[] = [
+  { colour: 'brown', house: 'aFrame', fence: 'hedge', bed: 'carrots', extra: 'tree' },
+  { colour: 'white', house: 'leanTo', fence: 'wall', bed: 'tulips', extra: 'pinwheel' },
+];
+/* One of every colour, in the order of the game */
+const COLONY = [...GARDENS, ...MORE_GARDENS].sort(
+  (a, b) => PARTS.colour.indexOf(a.colour) - PARTS.colour.indexOf(b.colour),
+);
 const RUINED = 2;
 const player = (id: number, more: Partial<PlayerView> = {}): PlayerView => ({
   id,
@@ -105,8 +121,8 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 const converter = await browser.newPage();
 
 /* The browser only takes pictures as PNG, but it can turn them into WebP */
-async function save(file: string, of: Page | Locator) {
-  const png = (await of.screenshot()).toString('base64');
+async function save(file: string, of: Page | Locator, omitBackground = false) {
+  const png = (await of.screenshot({ omitBackground })).toString('base64');
   const { data, width, height } = await converter.evaluate(async (source) => {
     const image = new Image();
     image.src = `data:image/png;base64,${source}`;
@@ -155,9 +171,69 @@ async function openRound(language: LanguageId, view: View) {
   return page;
 }
 
-async function about(language: LanguageId, changelogs: Record<LanguageId, string>) {
+/* Drawings from src/art.ts in the moonlight. All languages share them. */
+async function drawings() {
+  const page = await open('en', 1600, 420, 2);
+  await page.goto(address);
+  const draw = async (file: string, content: string, width: number) => {
+    await page.evaluate(
+      ([html, meadow, size]) => {
+        document.body.dataset.phase = 'night';
+        document.body.innerHTML = `<div style="width: ${size}px; --ground: ${meadow}">${html}</div>`;
+      },
+      [content, MEADOW, String(width)],
+    );
+    return save(file, page.locator('body > div'));
+  };
+  const scene = await draw('scene.webp', startScene, 1600);
+  const gardens = [];
+  for (const [i, garden] of COLONY.entries()) {
+    const drawing = plot(garden, i ? 'fine' : 'ruined', { gnome: i % 2 === 1 });
+    gardens.push({
+      ...(await draw(`garden-${garden.colour}.webp`, drawing, 340)),
+      colour: garden.colour,
+    });
+  }
+  return { scene, gardens };
+}
+
+/* Without the sky behind it, which the website draws itself */
+async function rolePicture(page: Page, file: string) {
+  await page.addStyleTag({
+    content:
+      'html, body, .role, .role-art { background: none !important; box-shadow: none !important }',
+  });
+  return save(file, page.locator('.role-art svg'), true);
+}
+
+/* The part of the lobby where the own garden is designed */
+async function designer(language: LanguageId) {
+  const players = NAMES.map((_, id) => player(id));
+  const page = await openRound(language, round('lobby', 'mole', { players }));
+  await page.locator('[data-do=design]').click();
+  await page.locator('.parts button').last().click();
+  await page.setViewportSize({ width: 390, height: 900 });
+  /* The website rounds the corners itself */
+  await page.addStyleTag({ content: '.designer { border-radius: 0 !important }' });
+  return save(`designer-${language}.webp`, page.locator('.designer'));
+}
+
+async function look(language: LanguageId, skin: Skin) {
+  const page = await open(language, 390, 620, 2);
+  await page.goto(address);
+  await page.locator(`[data-use=${skin}]`).click();
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => scrollTo(0, 0));
+  return save(`look-${skin}-${language}.webp`, page);
+}
+
+async function about(
+  language: LanguageId,
+  changelogs: Record<LanguageId, string>,
+  { scene, gardens }: Awaited<ReturnType<typeof drawings>>,
+) {
   const texts = WEBSITE[language];
-  const { roles, roleTexts } = LANGUAGES[language];
+  const { roles, roleTexts, skins } = LANGUAGES[language];
 
   const start = await open(language, 1000, 625, 1.6);
   await start.goto(address);
@@ -179,18 +255,44 @@ async function about(language: LanguageId, changelogs: Record<LanguageId, string
   for (const role of ROLES) {
     const page = await openRound(language, round('roles', role));
     pictures.push({
-      ...(await save(`role-${role}-${language}.webp`, page.locator('.role-art'))),
+      ...(await rolePicture(page, `role-${role}-${language}.webp`)),
       alt: roles[role],
+      title: roles[role],
+      text: roleTexts[role],
+      tag: OPTIONAL.includes(role) ? texts.roles.optional : texts.roles.always,
       caption: `${roles[role]}: ${roleTexts[role]}`,
     });
   }
+  const looks = [];
+  for (const skin of SKINS)
+    looks.push({
+      ...(await look(language, skin)),
+      alt: `${skins[skin]}: ${texts.looks[skin]}`,
+      caption: `${skins[skin]}: ${texts.looks[skin]}`,
+      title: skins[skin],
+      text: texts.looks[skin],
+    });
+  const plots = gardens.map(({ colour, ...garden }) => ({
+    colour,
+    picture: { ...garden, alt: texts.garden.plot },
+  }));
   return {
     text: texts.text,
     facts: texts.facts,
-    features: texts.features,
+    features: texts.features.map((feature, i) => ({ ...feature, ...sure(plots[i]) })),
+    titles: { features: texts.featuresTitle, screens: texts.roundTitle },
     picture,
+    scene: { ...scene, alt: texts.scene },
     screens,
-    gallery: { ...texts.roles, pictures },
+    gallery: { title: texts.roles.title, text: texts.roles.text, pictures },
+    garden: {
+      title: texts.garden.title,
+      text: texts.garden.text,
+      picture: { ...(await designer(language)), alt: texts.garden.designer },
+      /* Without the wrecked one */
+      pictures: plots.slice(1, 7).map(({ picture }) => picture),
+    },
+    looks: { title: texts.looks.title, text: texts.looks.text, pictures: looks },
     highlights: highlights(changelogs.en, changelogs[language]),
   };
 }
@@ -203,7 +305,11 @@ try {
     de: await readFile(path.join(root, 'CHANGELOG.de.md'), 'utf8'),
   };
   const [newest] = parseChangelog(changelogs.en);
-  const [de, en] = await Promise.all([about('de', changelogs), about('en', changelogs)]);
+  const drawn = await drawings();
+  const [de, en] = await Promise.all([
+    about('de', changelogs, drawn),
+    about('en', changelogs, drawn),
+  ]);
   const page = { format: 1, updated: newest!.time, languages: Object.keys(LANGUAGES), de, en };
   await writeFile(path.join(folder, 'page.json'), JSON.stringify(page, null, 2));
   console.log(`The page for the website is in ${path.relative(root, folder)}`);
