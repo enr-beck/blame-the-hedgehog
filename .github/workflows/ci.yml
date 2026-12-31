@@ -7,6 +7,7 @@ name: CI
 #   variable GAME_HOST         address of the server
 #   secret   GAME_SSH_KEY      private key of the user deploy-blame-the-hedgehog
 #   secret   GAME_KNOWN_HOSTS  host key of the server
+#   secret   WEBSITE_TOKEN     starts the update of softcapgames.com, optional
 on:
   push:
     branches: ['**']
@@ -123,3 +124,23 @@ jobs:
           ssh -o StrictHostKeyChecking=yes "$HOST" bash -s -- "$GITHUB_SHA" "$archive" < deploy/deploy.sh
       - name: Check from outside
         run: test "$(curl -fsS --retry 5 --retry-all-errors --retry-delay 5 https://blame-the-hedgehog.softcapgames.com/version.txt)" = "$GITHUB_SHA"
+
+  # softcapgames.com fetches the page about the game right away instead of at night
+  website:
+    needs: server
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Start the update of the website
+        env:
+          GH_TOKEN: ${{ secrets.WEBSITE_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::WEBSITE_TOKEN is not set, softcapgames.com fetches the page at night"
+            exit 0
+          fi
+          # Prints the address of the run it started
+          run=$(gh workflow run ci.yml --repo enr-beck/softcapgames-website --ref main -f game="${GITHUB_REPOSITORY#*/}")
+          echo "$run"
+          echo "Website deployment: [run in softcapgames-website](${run:-https://github.com/enr-beck/softcapgames-website/actions})" >> "$GITHUB_STEP_SUMMARY"
