@@ -7,6 +7,7 @@ Was sich für Spieler in „Der Igel war’s“ ändert, die neueste Version zue
 ### Geändert
 
 - Namen haben jetzt die Farbe des Hauses. So findest du im Protokoll und in den Aussagen schneller, um wen es geht.
+- Auf breiten Bildschirmen stehen am Ende Ergebnis und Rollen nebeneinander, und im Protokoll die Nächte. So musst du weniger scrollen.
 
 ## [0.1.11] - 2026-12-31 18:42 UTC - Sind alle bereit?
 

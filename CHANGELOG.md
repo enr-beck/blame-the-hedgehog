@@ -7,6 +7,7 @@ What players notice in Blame the Hedgehog, newest version first. The game shows 
 ### Changed
 
 - Names now have the colour of the house. So you see more quickly in the minutes and in the statements who it is about. ([#19](https://github.com/enr-beck/blame-the-hedgehog/pull/19))
+- On wide screens, the result and the roles are side by side at the end, and so are the nights in the minutes. So you have to scroll less. ([#19](https://github.com/enr-beck/blame-the-hedgehog/pull/19))
 
 ## [0.1.11] - 2026-12-31 18:42 UTC - Is everyone ready?
 

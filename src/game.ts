@@ -616,11 +616,11 @@ function overScreen(v: View) {
       `<li class="${p.role === 'mole' ? 'is-mole' : ''}">${plot(p.garden, p.plot)}<span class="name">${who(p)} <small>${t.roles[sure(p.role)]}</small></span></li>`,
   );
   return (
-    `<div class="over"><div class="hero">${winner === 'moles' ? roleArt.mole : roleArt.gardener}</div><h1>${t.won[winner]}</h1><p class="lead">${t.wonText[winner]}</p>` +
+    `<div class="over"><div class="result"><div class="hero">${winner === 'moles' ? roleArt.mole : roleArt.gardener}</div><h1>${t.won[winner]}</h1><p class="lead">${t.wonText[winner]}</p>` +
     (v.thiefWon === null || !thief
       ? ''
       : `<p class="lead">${t.thiefEnd(who(thief), v.thiefWon)}</p>`) +
-    `<section class="sheet"><h2>${t.whoWasWho}</h2><ul class="people">${people.join('')}</ul></section>` +
+    `</div><section class="sheet"><h2>${t.whoWasWho}</h2><ul class="people">${people.join('')}</ul></section>` +
     (v.host === v.me
       ? button('again', t.again, 'class="go"')
       : `<p class="waiting">${t.waitForHost(nameOf(v, v.host))}</p>`) +
