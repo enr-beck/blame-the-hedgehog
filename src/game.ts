@@ -177,7 +177,10 @@ function colony(
 }
 
 function waiting(v: View) {
-  const missing = v.players.filter((p) => !p.ready && p.id !== v.me);
+  /* In the lobby, the host is ready by starting the game */
+  const missing = v.players.filter(
+    (p) => !p.ready && p.id !== v.me && !(v.phase === 'lobby' && p.id === v.host),
+  );
   if (!missing.length) return '';
   return `<p class="waiting">${
     missing.length > 3
@@ -307,8 +310,9 @@ function protocol(v: View, open = false) {
 function lobby(v: View) {
   const isHost = v.host === v.me;
   const people = v.players.map((p) => {
+    const ready = p.ready && p.id !== v.host ? ` <small class="ready">✓ ${t.isReady}</small>` : '';
     const content = (mark: string) =>
-      `${plot(p.garden, 'fine')}<span class="name">${escape(p.name)} <small>${mark}</small></span>`;
+      `${plot(p.garden, 'fine')}<span class="name">${escape(p.name)} <small>${mark}</small>${ready}</span>`;
     if (p.id === v.me)
       return `<li class="own">${button('design', `${content(t.you)}${pencil}${t.garden.design}`)}</li>`;
     return (
@@ -342,6 +346,8 @@ function lobby(v: View) {
     ),
   );
   const free = v.size - v.players.length;
+  const missing = waiting(v);
+  const { ready } = mine(v);
   /* Two columns on wide screens, one below the other on phones */
   return (
     `<div class="lobby"><div class="column"><p class="big-code" aria-label="${t.code}">${v.code}</p>${button('invite', t.invite)}` +
@@ -352,6 +358,11 @@ function lobby(v: View) {
     `<ul class="people">${people.join('')}</ul>` +
     (free > 0 ? `<p class="hint">${t.freePlaces(free)} ${t.botNote}</p>` : '') +
     '</section>' +
+    /* Above the rules, because on phones nobody would find it below them */
+    (isHost
+      ? ''
+      : button('ready', t.imReady, `class="${ready ? '' : 'go'}" aria-pressed="${ready}"`) +
+        (missing || (ready ? `<p class="waiting">${t.waitForHost(nameOf(v, v.host))}</p>` : ''))) +
     /* Whoever was invited has time to read while waiting */
     howToPlay(!isHost) +
     '</div><div class="column">' +
@@ -359,8 +370,9 @@ function lobby(v: View) {
     chooseRoles(v) +
     (isHost
       ? `<div class="lengths" role="group" aria-label="${t.meetingLength}"><span>${t.meetingLength}</span>${lengths.join('')}</div>` +
-        button('start', t.begin, 'class="go"')
-      : `<p class="waiting">${t.waitForHost(nameOf(v, v.host))}</p>`) +
+        button('start', t.begin, `class="go" ${missing ? 'disabled' : ''}`) +
+        missing
+      : '') +
     button('leave', t.leave, 'class="plain"') +
     '</div></div>'
   );
@@ -785,8 +797,9 @@ function act(element: HTMLElement) {
       return connection?.send({ type: 'size', size: sure(id) });
     case 'minutes':
       return connection?.send({ type: 'minutes', minutes: sure(MINUTES.find((m) => m === id)) });
-    case 'start':
     case 'ready':
+      return connection?.send({ type: 'ready', on: !(view && mine(view).ready) });
+    case 'start':
     case 'again':
       return connection?.send({ type: action });
   }

@@ -1,6 +1,6 @@
 /* "How to play" is at hand everywhere, and stays open when the round is drawn anew. */
 import { expect, test } from '@playwright/test';
-import { expectToFit, watchErrors } from './helpers.ts';
+import { confirmReady, expectToFit, watchErrors } from './helpers.ts';
 
 test('the rules are at hand during the round', async ({
   browser,
@@ -43,6 +43,7 @@ test('the rules are at hand during the round', async ({
   await expectToFit(guest);
   await guest.screenshot({ path: info.outputPath('lobby.png'), fullPage: true });
   await host.locator('.options button', { hasText: 'Imkerin' }).click();
+  await confirmReady([guest]);
   await host.getByRole('button', { name: 'Spiel beginnen' }).click();
 
   await expect(guest.locator('.goal').first()).toContainText(/Maulwürfe gewinnen|Kolonie gewinnt/);

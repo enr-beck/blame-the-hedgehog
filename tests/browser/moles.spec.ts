@@ -1,5 +1,6 @@
 /* Seven people: the two moles always see who the other one is, and nobody else does. */
 import { expect, type Page, test } from '@playwright/test';
+import { confirmReady } from './helpers.ts';
 
 test('moles recognise each other', async ({ browser, contextOptions, baseURL }, info) => {
   const pages: Page[] = [];
@@ -14,6 +15,7 @@ test('moles recognise each other', async ({ browser, contextOptions, baseURL }, 
     code = (await page.locator('.big-code').textContent())!;
   }
   await pages[0]!.getByRole('group', { name: 'Plätze' }).getByText('7').click();
+  await confirmReady(pages.slice(1));
   await pages[0]!.getByRole('button', { name: 'Spiel beginnen' }).click();
   const roles: (string | null)[] = [];
   for (const page of pages) roles.push(await page.locator('.role h2').textContent());

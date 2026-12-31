@@ -167,6 +167,8 @@ const de = {
   } satisfies Record<OptionalRole, string>,
   possibleRoles: (names: string[]) => `In dieser Runde möglich: ${and(names)}.`,
   begin: 'Spiel beginnen',
+  imReady: 'Ich bin bereit',
+  isReady: 'bereit',
   waitForHost: (name: string) => `${name} beginnt das Spiel.`,
   leave: 'Runde verlassen',
   you: 'du',

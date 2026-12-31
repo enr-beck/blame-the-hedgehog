@@ -1,5 +1,6 @@
 /* Four people in four browsers and one bot play a whole game. */
 import { expect, type Page, test } from '@playwright/test';
+import { confirmReady } from './helpers.ts';
 
 test('a whole game', async ({ browser, contextOptions, baseURL }, info) => {
   const errors: string[] = [];
@@ -42,6 +43,7 @@ test('a whole game', async ({ browser, contextOptions, baseURL }, info) => {
   await host.getByRole('group', { name: 'Plätze' }).getByText('5').click();
   await expect(host.locator('.lobby')).toContainText('Noch 1 Platz frei.');
   await shot(host, '2-lobby');
+  await confirmReady(pages.slice(1));
   await host.getByRole('button', { name: 'Spiel beginnen' }).click();
 
   await expect(second.getByRole('heading', { name: 'Deine Rolle' })).toBeVisible();

@@ -157,6 +157,8 @@ const en: Texts = {
   },
   possibleRoles: (names) => `Possible in this round: ${and(names)}.`,
   begin: 'Start the game',
+  imReady: 'I am ready',
+  isReady: 'ready',
   waitForHost: (name) => `${name} starts the game.`,
   leave: 'Leave the round',
   you: 'you',

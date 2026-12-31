@@ -1,6 +1,6 @@
 /* The own garden: designing it in the lobby, colours that are taken, and keeping it for the next round. */
 import { expect, type Page, test } from '@playwright/test';
-import { expectToFit, KEY, watchErrors } from './helpers.ts';
+import { confirmReady, expectToFit, KEY, watchErrors } from './helpers.ts';
 
 const YELLOW = { colour: 'yellow', house: 'wagon', fence: 'hedge', bed: 'pumpkins', extra: 'tree' };
 
@@ -74,6 +74,7 @@ test('design a garden', async ({ browser, contextOptions, baseURL, isMobile }, i
   await guest.screenshot({ path: info.outputPath('lobby.png') });
 
   /* Eight gardens in the round, the free places with computer players */
+  await confirmReady([guest]);
   await host.getByRole('button', { name: 'Spiel beginnen' }).click();
   for (const page of [host, guest]) await page.getByRole('button', { name: 'Verstanden' }).click();
   await expect(host.locator('.colony .garden')).toHaveCount(8, { timeout: 40_000 });

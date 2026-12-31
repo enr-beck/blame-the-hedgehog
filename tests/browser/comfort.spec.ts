@@ -1,6 +1,6 @@
 /* What helps a real round: a signal when it goes on, and a stand-in for whoever is gone. */
 import { expect, type Page, test } from '@playwright/test';
-import { expectToFit, watchErrors } from './helpers.ts';
+import { confirmReady, expectToFit, watchErrors } from './helpers.ts';
 
 const signals = (page: Page) =>
   page.evaluate(() => (window as unknown as { signals: string[] }).signals);
@@ -42,6 +42,7 @@ test('signals and stand-ins', async ({ page, browser, contextOptions, baseURL },
   await page.getByRole('group', { name: 'Plätze' }).getByText('4').click();
   await expect(page.locator('.lobby')).toContainText('2/4');
   const before = (await signals(page)).length;
+  await confirmReady([other]);
   await page.getByRole('button', { name: 'Spiel beginnen' }).click();
   await expect(page.getByRole('heading', { name: 'Deine Rolle' })).toBeVisible();
   const added = (await signals(page)).slice(before);

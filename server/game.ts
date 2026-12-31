@@ -127,6 +127,11 @@ export class Game {
     return (this.players.find((p) => p.online && !p.bot) ?? this.players[0])?.id ?? 0;
   }
 
+  /* Whoever starts the game is ready by doing so. Whoever is away is waited for as well, but can be removed. */
+  get everyoneReady() {
+    return this.players.every((p) => p.ready || p.bot || p.id === this.host);
+  }
+
   /* Without a neighbour, nobody could ever recognise a thief, and the moles would nearly always win */
   choose(role: OptionalRole, on: boolean) {
     if (this.phase !== 'lobby' || (on && role === 'thief' && !this.roles.has('neighbour'))) return;
@@ -208,10 +213,11 @@ export class Game {
     player.claim = claim;
     this.ready(id);
   }
-  ready(id: number) {
+  /* Only in the lobby can it be taken back */
+  ready(id: number, on = true) {
     const player = this.find(id);
-    if (!player || this.phase === 'lobby' || this.phase === 'over') return;
-    player.ready = true;
+    if (!player || this.phase === 'over' || (!on && this.phase !== 'lobby')) return;
+    player.ready = on;
     this.tick();
   }
   /* Whoever was dismissed cannot be accused again */
