@@ -13,6 +13,7 @@ import {
 } from '../src/changelog.ts';
 import { Game } from '../server/game.ts';
 import { difficulty, LEVELS } from '../src/difficulty.ts';
+import { PARTS } from '../src/garden.ts';
 import { MAX_PLAYERS, OPTIONAL_ROLES } from '../src/messages.ts';
 import { preferredLanguage } from '../src/i18n.ts';
 import { LANGUAGES } from '../src/lang/index.ts';
@@ -50,6 +51,46 @@ const read = (file: string) => readFileSync(new URL(file, root), 'utf8');
   }
   assert.equal(difficulty(['neighbour', 'warden'], 4), 'easy');
   assert.equal(difficulty([], 8), 'veryHard');
+}
+
+/* ---------- Names in the colour of the house can be read wherever they are ---------- */
+{
+  const css = read('src/style.css');
+  const brightness = (hex: string) => {
+    const [r, g, b] = [1, 3, 5]
+      .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)) as [
+      number,
+      number,
+      number,
+    ];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: string, b: string) => {
+    const [dark, light] = [brightness(a), brightness(b)].sort((x, y) => x - y) as [number, number];
+    return (light + 0.05) / (dark + 0.05);
+  };
+  /* The first one is the night, everything that is different by day comes later */
+  const variable = (name: string) => {
+    const value = new RegExp(`--${name}: (#[0-9a-f]{6});`).exec(css)?.[1];
+    assert.ok(value, `src/style.css: --${name} is missing`);
+    return value;
+  };
+  const [, chip] = /\.sheet \{\s*--button: (#[0-9a-f]{6});/.exec(css)!;
+  const paper = [variable('sheet'), variable('private'), chip!];
+  const dark = ['plot', 'sky', 'haze', 'ground'].map(variable);
+  for (const colour of PARTS.colour) {
+    const rule = new RegExp(
+      `\\[data-colour='${colour}'\\] \\{\\s*--on-paper: (#\\w{6});\\s*--in-the-dark: (#\\w{6});`,
+    ).exec(css);
+    assert.ok(rule, `src/style.css: no colour for names of ${colour} houses`);
+    for (const [text, grounds] of [
+      [rule[1]!, paper],
+      [rule[2]!, dark],
+    ] as const)
+      for (const ground of grounds)
+        assert.ok(contrast(text, ground) >= 4.5, `${colour}: ${text} on ${ground} is hard to read`);
+  }
 }
 
 /* ---------- Names that have to match in several files ---------- */

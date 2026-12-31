@@ -2,6 +2,13 @@
 
 What players notice in Blame the Hedgehog, newest version first. The game shows this file under “What’s new?”, and [CHANGELOG.de.md](CHANGELOG.de.md) to players who use it in German. The rules for new entries are in [CLAUDE.md](CLAUDE.md).
 
+## [0.1.12] - 2026-12-31 19:57 UTC - Names in the colour of the house
+
+### Changed
+
+- Names now have the colour of the house. So you see more quickly in the minutes and in the statements who it is about. ([#19](https://github.com/enr-beck/blame-the-hedgehog/pull/19))
+- On wide screens, the result and the roles are side by side at the end, and so are the nights in the minutes. So you have to scroll less. ([#19](https://github.com/enr-beck/blame-the-hedgehog/pull/19))
+
 ## [0.1.11] - 2026-12-31 18:42 UTC - Is everyone ready?
 
 ### Added
