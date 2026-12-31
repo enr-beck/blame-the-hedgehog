@@ -431,6 +431,29 @@ body:is(
 .is-mole .name {
   color: var(--bad);
 }
+.options {
+  display: grid;
+  gap: 10px;
+}
+.options button {
+  width: 100%;
+  text-align: left;
+}
+.options button::before {
+  content: '○';
+  float: left;
+  width: 26px;
+}
+.options button[aria-pressed='true']::before {
+  content: '✓';
+}
+.options small {
+  display: block;
+  font-weight: 400;
+}
+.options button small {
+  margin-left: 26px;
+}
 .lengths {
   display: flex;
   flex-wrap: wrap;

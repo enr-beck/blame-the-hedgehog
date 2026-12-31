@@ -75,8 +75,14 @@ const cloud = (x: number, y: number) =>
 const meadow = (width: number) =>
   `<path d="M0 54h${width}v64H0z" fill="var(--grass)"/><path d="M0 54h${width}v6H0z" fill="var(--grass-shade)"/>`;
 
-/* A garden. The index makes each one look different. */
-export const plot = (index: number, state: PlayerView['plot']) =>
+/* The origin is between its feet */
+const gnome =
+  `<ellipse cy="1" rx="12" ry="3" opacity=".2"/><path d="M-9 0q-2-20 9-20T9 0z" fill="#4f8c9e"/><path d="M0-20q11 0 9 20H2q3-10-2-20z" fill="#3e7282"/>` +
+  `<circle cy="-22" r="7" fill="#f3c7a2"/><path d="M-8-22q0 15 8 17 8-2 8-17-8 6-16 0z" fill="#fffdf4"/><circle cy="-21" r="2.200" fill="#e8956f"/>` +
+  `<path d="M-9-24Q-5-34 1-44 6-34 9-24q-9-4-18 0z" fill="#d9604a"/><path d="M1-44Q6-34 9-24q-3-2-6-2 1-9-2-18z" fill="#b34a37"/>`;
+
+/* A garden. The index makes each one look different. The gnome is only there if somebody may steal it. */
+export const plot = (index: number, state: PlayerView['plot'], hasGnome = false) =>
   svg(
     170,
     112,
@@ -88,7 +94,8 @@ export const plot = (index: number, state: PlayerView['plot']) =>
       `<path class="glow" d="M18 88l-8 24h38L34 88z" fill="#ffd75e" opacity=".22"/>` +
       at(12, 86, 1.02, hut(index)) +
       at(79, 64, 1, bed(index, state)) +
-      (state === 'ruined' ? at(44, 108, 0.6, hill) : ''),
+      (state === 'ruined' ? at(44, 108, 0.6, hill) : '') +
+      (hasGnome ? at(75, 107, 0.8, gnome) : ''),
     'class="garden"',
   );
 
@@ -191,6 +198,15 @@ export const roleArt: Record<Role, string> = {
       `<path d="M66 66q12-7 24-1M112 65q12-5 22 2" stroke="#6b4a33" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="100" cy="92" r="8" fill="#d98f68"/>` +
       `<path d="M66 106q10-15 34-7 24-8 34 7-14 7-34 0-20 7-34 0z" fill="#6b4a33"/><path d="M56 56q0-40 44-40t44 40z" fill="#3c6a2d"/><path d="M100 16q44 0 44 40h-26q2-26-18-40z" fill="#2c5020"/><path d="M50 56q50-14 100 0l-4 9q-46-11-92 0z" fill="#1f3a16"/><circle cx="100" cy="36" r="8" fill="#ffcf45"/>` +
       `<path d="M122 126l28-10 8 22-28 10z" fill="#2b1a30"/><circle cx="130" cy="140" r="13" fill="#f3c7a2"/>`,
+  ),
+  /* With mask, and the loot under the arm */
+  thief: svg(
+    200,
+    160,
+    `${shoulders('#574882', '#443769')}${face}<path d="M61 72q39-10 78 0v17q-39 9-78 0z" fill="#2b1a30"/>${eyes}` +
+      `<path d="M56 62q0-44 44-44t44 44q-44-14-88 0z" fill="#463c5a"/><path d="M100 18q44 0 44 44-11-4-22-5 2-27-22-39z" fill="#332b45"/><path d="M55 64q45-15 90 0v-9q-45-15-90 0z" fill="#75688c"/>` +
+      `<circle cx="100" cy="95" r="7" fill="#d98f68"/><path d="M86 108q16 9 27-4" stroke="#7a3f26" stroke-width="3.500" stroke-linecap="round" fill="none"/>` +
+      `${at(150, 158, 1.6, gnome)}<circle cx="136" cy="142" r="12" fill="#f3c7a2"/>`,
   ),
   /* With straw hat and watering can */
   gardener: svg(

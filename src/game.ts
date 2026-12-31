@@ -9,6 +9,7 @@ import {
   MAX_PLAYERS,
   MIN_PLAYERS,
   MINUTES,
+  OPTIONAL_ROLES,
   type PlayerView,
   type Problem,
   type View,
@@ -93,6 +94,9 @@ const mine = (v: View) => sure(v.players.find((p) => p.id === v.me));
 const button = (action: string, label: string, more = '') =>
   `<button data-do="${action}" ${more}>${label}</button>`;
 
+const hasThief = (v: View) => v.roles.includes('thief');
+const gnomeGone = (v: View, id: number) => v.days.some((day) => day.gnome === id);
+
 /* The moon or the sun. It is there without a time as well. */
 const clock = (v: View) =>
   v.left === null
@@ -124,6 +128,7 @@ function colony(
   const plots = v.players.map((p, i) => {
     const all = [
       p.plot === 'ruined' ? t.plotRuined : p.plot === 'vacated' ? t.plotVacated : '',
+      gnomeGone(v, p.id) ? t.gnomeGone : '',
       p.dismissed ? t.dismissed : p.banned ? t.banned : p.warned ? t.warned : '',
       p.online ? '' : p.standIn ? t.standIn : t.offline,
       /* Only moles see this, so that they do not forget each other */
@@ -132,7 +137,7 @@ function colony(
     ].filter(Boolean);
     const isChosen = chosen === p.id;
     const content =
-      plot(i, p.plot) +
+      plot(i, p.plot, hasThief(v) && !gnomeGone(v, p.id)) +
       `<span class="name">${escape(p.name)}${p.id === v.me ? ` <small>(${t.you})</small>` : ''}</span>` +
       `<span class="marks">${all.map((x) => `<small>${x}</small>`).join('')}</span>`;
     return `<li>${
@@ -164,16 +169,22 @@ const roleCard = (v: View) => {
   );
 };
 
-function newsText(v: View, { news, banned }: Day) {
-  const text = news.type === 'quiet' ? t.news.quiet : t.news[news.type](nameOf(v, news.plot));
-  return banned === null ? text : `${text} ${t.bannedThen(nameOf(v, banned))}`;
+function newsText(v: View, { news, gnome, banned }: Day) {
+  return [
+    news.type === 'quiet' ? t.news.quiet : t.news[news.type](nameOf(v, news.plot)),
+    gnome === null ? '' : t.stolen(nameOf(v, gnome)),
+    banned === null ? '' : t.bannedThen(nameOf(v, banned)),
+  ]
+    .filter(Boolean)
+    .join(' ');
 }
-function reportText(v: View, { report }: Day) {
+function reportText(v: View, { report, gnome }: Day) {
   if (!report) return '';
   if (report.type === 'home') return t.report.home;
   const place = nameOf(v, report.plot);
   if (report.type === 'watered') return t.report.watered(place, report.heard);
   if (report.type === 'guarded') return t.report.guarded(place);
+  if (report.type === 'stole') return t.report.stole(place, gnome === report.plot);
   const who = report.who === null ? null : nameOf(v, report.who);
   return mine(v).role === 'mole' ? t.report.mole(place, who) : t.report.watched(place, who);
 }
@@ -181,6 +192,7 @@ function statementText(v: View, claim: Claim | null) {
   if (!claim) return t.statement.silent;
   if (claim.type === 'home') return t.statement.home;
   if (claim.type === 'guarded') return t.statement.guarded;
+  if (claim.type === 'stole') return t.statement.stole;
   if (claim.type === 'watered') return t.statement.watered(claim.heard);
   return t.statement.watched(claim.who === null ? null : nameOf(v, claim.who));
 }
@@ -188,7 +200,7 @@ function statementText(v: View, claim: Claim | null) {
 const newsPicture = (v: View, { news }: Day) =>
   newsArt(news.type, news.type === 'quiet' ? 0 : indexOf(v, news.plot));
 /* Sorted by plot, the wrecked one first, because contradictions show up where two were at the same one */
-function statements(v: View, { claims, news, liars }: Day) {
+function statements(v: View, { claims, news, gnome, liars }: Day) {
   if (!claims?.length) return '';
   const plotOf = (claim: Claim | null) => (claim && 'plot' in claim ? claim.plot : null);
   const loud = news.type === 'quiet' ? null : news.plot;
@@ -204,7 +216,7 @@ function statements(v: View, { claims, news, liars }: Day) {
             `<li><b>${nameOf(v, x.player)}</b> ${statementText(v, x.claim)}${liars?.includes(x.player) ? ` <em>${t.lied}</em>` : ''}</li>`,
         );
       const loudly = place !== null && place === loud;
-      return `<div class="${loudly ? 'loud' : ''}">${place === null ? '' : hutIcon(indexOf(v, place))}<h4>${place === null ? t.elsewhere : t.at(nameOf(v, place))}${loudly && news.type === 'dug' ? ` <small>${t.plotRuined}</small>` : ''}</h4><ul>${people.join('')}</ul></div>`;
+      return `<div class="${loudly ? 'loud' : ''}">${place === null ? '' : hutIcon(indexOf(v, place))}<h4>${place === null ? t.elsewhere : t.at(nameOf(v, place))}${loudly && news.type === 'dug' ? ` <small>${t.plotRuined}</small>` : ''}${place !== null && place === gnome ? ` <small>${t.gnomeGone}</small>` : ''}</h4><ul>${people.join('')}</ul></div>`;
     })
     .join('')}</div>`;
 }
@@ -289,6 +301,7 @@ function lobby(v: View) {
       ? `${button('addBot', t.addBot)}<p class="hint">${t.botNote}</p>`
       : '') +
     '</section>' +
+    chooseRoles(v) +
     (isHost
       ? `<div class="lengths" role="group" aria-label="${t.meetingLength}"><span>${t.meetingLength}</span>${lengths.join('')}</div>` +
         (missing > 0 ? `<p class="waiting">${t.tooFew(missing)}</p>` : '') +
@@ -299,8 +312,27 @@ function lobby(v: View) {
   );
 }
 
+/* The host switches them one by one, the others see what is chosen */
+function chooseRoles(v: View) {
+  const isHost = v.host === v.me;
+  const items = OPTIONAL_ROLES.filter((r) => isHost || v.roles.includes(r)).map((r) => {
+    const on = v.roles.includes(r);
+    const content = `<b>${t.roles[r]}</b> <small>${t.optional[r]}</small>`;
+    const possible = r !== 'thief' || v.roles.includes('neighbour');
+    return `<li>${isHost ? button('role', content, `data-id="${r}" aria-pressed="${on}" ${possible ? '' : 'disabled'}`) : content}</li>`;
+  });
+  return (
+    `<section class="sheet"><h2>${t.specialRoles}</h2>` +
+    `<ul class="options">${items.join('') || `<li>${t.noSpecialRoles}</li>`}</ul>` +
+    `<p class="hint">${t.rolesHint}</p></section>`
+  );
+}
+
 const rolesScreen = (v: View) =>
-  `${head(v, t.yourRole)}<section class="sheet role">${roleCard(v)}<p class="hint">${t.secret}</p>` +
+  `${head(v, t.yourRole)}<section class="sheet role">${roleCard(v)}` +
+  (mine(v).role === 'thief' ? `<p>${t.thiefGoal(v.loot)}</p>` : '') +
+  `<p class="hint">${t.secret}</p>` +
+  (v.roles.length ? `<p class="hint">${t.possibleRoles(v.roles.map((r) => t.roles[r]))}</p>` : '') +
   (mine(v).ready ? '' : button('ready', t.understood, 'class="go"')) +
   `</section>${waiting(v)}`;
 
@@ -319,14 +351,16 @@ function nightScreen(v: View) {
         ? t.mateStays
         : v.matePick !== undefined
           ? t.mateGoes(nameOf(v, v.matePick))
-          : t.roleTexts[role];
+          : role === 'thief'
+            ? `${t.roleTexts[role]} ${t.thiefGoal(v.loot)}`
+            : t.roleTexts[role];
   return (
     head(v, t.night(v.night)) +
     `<section class="sheet task"><p class="badge">${t.roles[role]}</p><h2>${t.nightTasks[role]}</h2><p>${hint}</p>${roleArt[role]}</section>` +
     colony(v, {
       action: 'pick',
       chosen: v.pick,
-      allowed: (p) => p.id !== v.blocked,
+      allowed: (p) => p.id !== v.blocked && !(role === 'thief' && p.id === v.me),
       marks: (p) => [
         p.id === v.blocked ? t.blocked : '',
         p.id === v.pick ? t.chosen : '',
@@ -346,7 +380,7 @@ function finished(): Claim | undefined {
   const { type, plot, answer } = draft ?? {};
   if (type === 'home') return { type };
   if (!type || plot === undefined) return;
-  if (type === 'guarded') return { type, plot };
+  if (type === 'guarded' || type === 'stole') return { type, plot };
   if (answer === undefined) return;
   return type === 'watered' ? { type, plot, heard: answer !== null } : { type, plot, who: answer };
 }
@@ -356,9 +390,17 @@ function claimForm(v: View) {
     `<div class="chips" role="group" aria-label="${title}"><h3>${title}</h3>${items.join('')}</div>`;
   const chip = (action: string, id: string | number | null, label: string, on: boolean) =>
     button(action, label, `class="small" data-id="${id}" aria-pressed="${on}"`);
-  const acts = (['watered', 'watched', 'guarded', 'home'] as const).map((x) =>
-    chip('draftType', x, t.acts[x], x === type),
-  );
+  /* Nobody claims a role that cannot be in the game */
+  const needs = {
+    watered: null,
+    watched: 'neighbour',
+    guarded: 'warden',
+    stole: 'thief',
+    home: null,
+  } as const;
+  const acts = (['watered', 'watched', 'guarded', 'stole', 'home'] as const)
+    .filter((x) => needs[x] === null || v.roles.includes(needs[x]))
+    .map((x) => chip('draftType', x, t.acts[x], x === type));
   const plots = v.players.map((p) => chip('draftPlot', p.id, escape(p.name), p.id === plot));
   const answers =
     type === 'watered'
@@ -383,11 +425,13 @@ function claimsScreen(v: View) {
   const me = mine(v);
   const day = sure(v.days.at(-1));
   const isMole = me.role === 'mole';
+  /* A thief has as much reason to lie, but may also own up */
+  const lies = isMole || me.role === 'thief';
   const form = me.ready
     ? `<p class="waiting">${day.banned === v.me || (isMole && me.dismissed) ? t.noClaim : t.said}</p>`
-    : `<section class="sheet"><p class="hint">${isMole ? t.moleHint : t.claimsHint}</p>` +
-      (isMole ? '' : button('sayTruth', t.sayTruth, draft ? '' : 'class="go"')) +
-      (isMole || draft ? claimForm(v) : button('sayOther', t.sayOther)) +
+    : `<section class="sheet"><p class="hint">${isMole ? t.moleHint : lies ? t.thiefHint : t.claimsHint}</p>` +
+      (lies ? '' : button('sayTruth', t.sayTruth, draft ? '' : 'class="go"')) +
+      (lies || draft ? claimForm(v) : button('sayOther', t.sayOther)) +
       button('sayNothing', t.sayNothing, 'class="plain"') +
       '</section>';
   return (
@@ -449,12 +493,14 @@ const verdictScreen = (v: View) => {
 
 function overScreen(v: View) {
   const winner = sure(v.winner);
+  const thief = escape(v.players.find((p) => p.role === 'thief')?.name ?? '');
   const people = v.players.map(
     (p, i) =>
       `<li class="${p.role === 'mole' ? 'is-mole' : ''}">${plot(i, p.plot)}<span class="name">${escape(p.name)} <small>${t.roles[sure(p.role)]}</small></span></li>`,
   );
   return (
     `<div class="over"><div class="hero">${winner === 'moles' ? roleArt.mole : roleArt.gardener}</div><h1>${t.won[winner]}</h1><p class="lead">${t.wonText[winner]}</p>` +
+    (v.thiefWon === null ? '' : `<p class="lead">${t.thiefEnd(thief, v.thiefWon)}</p>`) +
     `<section class="sheet"><h2>${t.whoWasWho}</h2><ul class="people">${people.join('')}</ul></section>` +
     (v.host === v.me
       ? button('again', t.again, 'class="go"')
@@ -586,6 +632,11 @@ function act(element: HTMLElement) {
       return connection?.send({ type: 'claim', claim: null });
     case 'remove':
       return connection?.send({ type: 'remove', id: sure(id) });
+    case 'role': {
+      const role = OPTIONAL_ROLES.find((r) => r === value);
+      if (role) connection?.send({ type: 'role', role, on: !view?.roles.includes(role) });
+      return;
+    }
     case 'minutes':
       return connection?.send({ type: 'minutes', minutes: sure(MINUTES.find((m) => m === id)) });
     case 'addBot':

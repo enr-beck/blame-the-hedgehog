@@ -87,6 +87,9 @@ export class Rooms {
       case 'minutes':
         if (isHost && game.phase === 'lobby') game.minutes = message.minutes;
         break;
+      case 'role':
+        if (isHost) game.choose(message.role, message.on);
+        break;
       case 'addBot': {
         const name = BOT_NAMES.find((bot) => !game.players.some((p) => sameName(p.name, bot)));
         if (isHost && name) game.add(name, true);

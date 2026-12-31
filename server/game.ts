@@ -7,6 +7,8 @@ import {
   type Minutes,
   type News,
   NIGHTS,
+  type OptionalRole,
+  OPTIONAL_ROLES,
   type Phase,
   type PlayerView,
   type Role,
@@ -37,6 +39,7 @@ export interface Player {
 }
 interface Night {
   news: News;
+  gnome: number | null;
   /* What everyone did, also the moles */
   truth: Map<number, Claim>;
   hedgehog: number;
@@ -50,10 +53,15 @@ const SECONDS = { roles: 40, night: 45, claims: 75, verdict: 20 };
 export const molesFor = (players: number) => (players >= 7 ? 2 : 1);
 export const limitFor = (players: number) => (players >= 7 ? 4 : 3);
 
+/* The thief has a bit less time than the moles need for their gardens */
+export const lootFor = (players: number) => limitFor(players) - 1;
+
 export class Game {
   players: Player[] = [];
   phase: Phase = 'lobby';
   minutes: Minutes = 4;
+  /* The thief makes the game harder to see through, so the first round does without */
+  roles = new Set<OptionalRole>(['neighbour', 'warden']);
   nights: Night[] = [];
   winner: Side | null = null;
   phaseSince = 0;
@@ -90,14 +98,29 @@ export class Game {
     return (this.players.find((p) => p.online && !p.bot) ?? this.players[0])?.id ?? 0;
   }
 
+  /* Without a neighbour, nobody could ever recognise a thief, and the moles would nearly always win */
+  choose(role: OptionalRole, on: boolean) {
+    if (this.phase !== 'lobby' || (on && role === 'thief' && !this.roles.has('neighbour'))) return;
+    this.roles[on ? 'add' : 'delete'](role);
+    if (!this.roles.has('neighbour')) this.roles.delete('thief');
+  }
+
   start() {
     const count = this.players.length;
     if (this.phase !== 'lobby' || count < MIN_PLAYERS) return;
-    /* Always a neighbour. A second one or a warden may be there, but nobody can be sure. Otherwise it
-       would be enough to count who claims to have which role. */
-    const roles: Role[] = [...Array<Role>(molesFor(count)).fill('mole'), 'neighbour'];
-    const bag: Role[] = ['neighbour', 'warden'];
-    while (bag.length < count - roles.length + 2) bag.push('gardener');
+    /* If chosen, there is always a neighbour, and a thief, whose thefts everyone notices anyway. A second
+       neighbour or a warden may be there, but nobody can be sure. Otherwise it would be enough to count who
+       claims to have which role. */
+    const roles: Role[] = Array<Role>(molesFor(count)).fill('mole');
+    const bag: Role[] = [];
+    if (this.roles.has('neighbour')) {
+      roles.push('neighbour');
+      bag.push('neighbour');
+    }
+    if (this.roles.has('thief')) roles.push('thief');
+    if (this.roles.has('warden')) bag.push('warden');
+    const size = count - roles.length + bag.length;
+    while (bag.length < size) bag.push('gardener');
     while (roles.length < count) roles.push(...bag.splice(this.#pick(bag.length), 1));
     for (const player of this.players) {
       const [role] = roles.splice(this.#pick(roles.length), 1);
@@ -122,6 +145,7 @@ export class Game {
     const player = this.find(id);
     if (this.phase !== 'night' || !player || player.banned) return;
     if (plot !== null && (!this.find(plot) || this.#blocked(player) === plot)) return;
+    if (player.role === 'thief' && plot === id) return;
     player.pick = plot;
     player.ready = false;
   }
@@ -215,6 +239,12 @@ export class Game {
         sure(this.find(plot)).ruined = true;
       }
     }
+    /* A thief never gets past the warden, and every garden only has one gnome */
+    const thief = out.find((p) => p.role === 'thief');
+    const gnome =
+      thief && guard?.pick !== thief.pick && !this.nights.some((n) => n.gnome === thief.pick)
+        ? sure(thief.pick)
+        : null;
     /* The neighbour looks out of the window, so nobody ever sees them */
     const seenAt = (plot: number) =>
       out.filter((p) => p.role !== 'neighbour' && p.pick === plot).map((p) => p.id);
@@ -229,6 +259,7 @@ export class Game {
       }
       const seen = seenAt(plot).filter((other) => other !== id);
       if (role === 'warden') truth.set(id, { type: 'guarded', plot });
+      else if (role === 'thief') truth.set(id, { type: 'stole', plot });
       else if (role === 'gardener')
         truth.set(id, { type: 'watered', plot, heard: seen.length > 0 || plot === hedgehog });
       /* A mole smells who else was there, and can make use of it */
@@ -236,6 +267,7 @@ export class Game {
     }
     this.nights.push({
       news,
+      gnome,
       truth,
       hedgehog,
       claims: new Map(),
@@ -300,6 +332,13 @@ export class Game {
   get ruined() {
     return this.players.filter((p) => p.ruined).length;
   }
+  /* Only together with the colony, with enough gnomes and without ever having been banned */
+  get #thiefWon() {
+    const thief = this.players.find((p) => p.role === 'thief');
+    if (!thief) return null;
+    const loot = this.nights.filter((n) => n.gnome !== null).length;
+    return this.winner === 'colony' && !thief.warned && loot >= lootFor(this.players.length);
+  }
   get limit() {
     return limitFor(this.players.length);
   }
@@ -331,8 +370,9 @@ export class Game {
       };
     });
     const days = this.nights.map(
-      ({ news, truth, hedgehog, claims, banned, verdict, moves }, i): Day => ({
+      ({ news, gnome, truth, hedgehog, claims, banned, verdict, moves }, i): Day => ({
         news,
+        gnome,
         report: truth.get(id) ?? null,
         claims:
           phase === 'claims' && i === this.nights.length - 1
@@ -363,6 +403,9 @@ export class Game {
       ruined: this.ruined,
       limit: this.limit,
       moles: molesFor(this.players.length),
+      roles: OPTIONAL_ROLES.filter((r) => this.roles.has(r)),
+      loot: lootFor(this.players.length),
+      thiefWon: over ? this.#thiefWon : null,
       ...(phase === 'night' && me.pick !== undefined && { pick: me.pick }),
       ...(phase === 'night' && mate && mate.pick !== undefined && { matePick: mate.pick }),
       blocked: playing ? this.#blocked(me) : null,
