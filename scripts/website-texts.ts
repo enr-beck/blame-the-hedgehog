@@ -1,6 +1,7 @@
 /* What softcapgames.com says about the game, see scripts/website.ts. The names of the roles and the title
    come from the game itself. */
 import type { LanguageId } from '../src/lang/index.ts';
+import type { Skin } from '../src/skin.ts';
 
 interface Entry {
   title: string;
@@ -14,12 +15,18 @@ interface WebsiteTexts {
   text: string;
   /* The first one is on the tile, so it is the genre */
   facts: string[];
+  /* One for each garden in scripts/website.ts, so eight at most */
   features: Entry[];
+  featuresTitle: string;
+  roundTitle: string;
   main: string;
+  scene: string;
   night: Picture;
   claims: Picture;
   meeting: Picture;
-  roles: Entry;
+  roles: Entry & { always: string; optional: string };
+  garden: Entry & { designer: string; plot: string };
+  looks: Entry & Record<Skin, string>;
 }
 
 export const WEBSITE: Record<LanguageId, WebsiteTexts> = {
@@ -34,7 +41,7 @@ export const WEBSITE: Record<LanguageId, WebsiteTexts> = {
     features: [
       {
         title: 'Everyone has something to do at night',
-        text: 'The mole wrecks a garden, the neighbour watches from her window, the warden guards a plot, and gardeners prick up their ears while watering.',
+        text: 'The mole wrecks a garden, the neighbour watches, the warden stands guard, the beekeeper puts up a hive, and whoever waters pricks up their ears.',
       },
       {
         title: 'Not every liar is a mole',
@@ -60,8 +67,16 @@ export const WEBSITE: Record<LanguageId, WebsiteTexts> = {
         title: 'Computer players fill up',
         text: 'They vote but do not talk. That is enough to look at the game on your own.',
       },
+      {
+        title: 'Your own garden',
+        text: 'Colour, house, fence, bed and an extra: before the round, you design your plot yourself.',
+      },
     ],
+    featuresTitle: 'Eight plots, one suspicion',
+    roundTitle: 'How a round goes',
     main: 'Start screen: a mole with a straw hat looks out of its hill, next to it sits a startled hedgehog, behind them the allotments at dusk.',
+    scene:
+      'The allotments in the moonlight, with colourful houses behind a fence. A mole with a straw hat looks out of its hill, next to it sits a startled hedgehog.',
     night: {
       alt: 'Night 1: the mole has chosen the plot of Günther, the moon shows the time left.',
       caption: 'At night everyone secretly goes to a plot',
@@ -76,7 +91,23 @@ export const WEBSITE: Record<LanguageId, WebsiteTexts> = {
     },
     roles: {
       title: 'Six roles',
-      text: 'Before each round you choose which special roles may be there. Whether a warden or a second neighbour really is, nobody knows.',
+      text: 'Moles and gardeners are always there. You can add four special roles before the round. The game does not say whether all of them are really playing.',
+      always: 'always there',
+      optional: 'can be added',
+    },
+    garden: {
+      title: 'Your own garden',
+      text: 'Choose the colour, house, fence, bed and an extra, for example an apple tree or a scarecrow. Or let the dice decide. Every colour is only there once, and your name has the colour of your house everywhere.',
+      designer:
+        'Designing the own garden in the lobby: a yellow wagon with pumpkins, and an apple tree as the extra.',
+      plot: 'A garden at night, designed by a player',
+    },
+    looks: {
+      title: 'Three looks to choose from',
+      text: 'Everyone chooses the look for their own device. It does not change the game.',
+      moonlight: 'Starry sky, bright windows and paper cards',
+      noticeboard: 'Enamel sign, pinned notes and stamps',
+      underground: 'A cut through the soil with tunnels and roots',
     },
   },
   de: {
@@ -90,7 +121,7 @@ export const WEBSITE: Record<LanguageId, WebsiteTexts> = {
     features: [
       {
         title: 'Nachts haben alle etwas zu tun',
-        text: 'Der Maulwurf verwüstet einen Garten, die Nachbarin beobachtet vom Fenster aus, der Platzwart bewacht eine Parzelle, und die Gartenfreunde spitzen beim Gießen die Ohren.',
+        text: 'Der Maulwurf verwüstet einen Garten, die Nachbarin beobachtet, der Platzwart bewacht, die Imkerin stellt Bienen auf, und wer gießt, spitzt die Ohren.',
       },
       {
         title: 'Nicht jeder Lügner ist ein Maulwurf',
@@ -116,8 +147,16 @@ export const WEBSITE: Record<LanguageId, WebsiteTexts> = {
         title: 'Computerspieler füllen auf',
         text: 'Sie stimmen ab, reden aber nicht. Das reicht, um das Spiel allein anzusehen.',
       },
+      {
+        title: 'Dein eigener Garten',
+        text: 'Farbe, Haus, Zaun, Beet und ein Extra: Vor der Runde gestaltest du deine Parzelle selbst.',
+      },
     ],
+    featuresTitle: 'Acht Parzellen, ein Verdacht',
+    roundTitle: 'So läuft eine Runde',
     main: 'Startbildschirm: Ein Maulwurf mit Strohhut schaut aus seinem Hügel, daneben sitzt ein erschrockener Igel, dahinter die Kleingärten in der Dämmerung.',
+    scene:
+      'Die Kleingärten im Mondlicht, mit bunten Häusern hinter einem Zaun. Ein Maulwurf mit Strohhut schaut aus seinem Hügel, daneben sitzt ein erschrockener Igel.',
     night: {
       alt: 'Nacht 1: Der Maulwurf hat die Parzelle von Günther gewählt, der Mond zeigt die übrige Zeit.',
       caption: 'Nachts geht jeder heimlich zu einer Parzelle',
@@ -132,7 +171,23 @@ export const WEBSITE: Record<LanguageId, WebsiteTexts> = {
     },
     roles: {
       title: 'Sechs Rollen',
-      text: 'Vor jeder Runde wählt ihr, welche besonderen Rollen dabei sein dürfen. Ob es wirklich einen Platzwart oder eine zweite Nachbarin gibt, weiß niemand.',
+      text: 'Maulwurf und Gartenfreunde sind immer dabei. Vier besondere Rollen könnt ihr vor der Runde dazuschalten. Ob sie wirklich alle mitspielen, verrät das Spiel nicht.',
+      always: 'immer dabei',
+      optional: 'zum Dazuschalten',
+    },
+    garden: {
+      title: 'Dein eigener Garten',
+      text: 'Such dir Farbe, Haus, Zaun, Beet und ein Extra aus, zum Beispiel einen Apfelbaum oder eine Vogelscheuche. Oder lass den Würfel entscheiden. Jede Farbe gibt es nur einmal, und dein Name steht überall in der Farbe deines Hauses.',
+      designer:
+        'Der eigene Garten wird in der Lobby gestaltet: ein gelber Bauwagen mit Kürbissen und einem Apfelbaum als Extra.',
+      plot: 'Ein Garten bei Nacht, von einem Spieler gestaltet',
+    },
+    looks: {
+      title: 'Drei Looks zur Wahl',
+      text: 'Jeder wählt den Look für das eigene Gerät. Am Spiel ändert er nichts.',
+      moonlight: 'Sternenhimmel, helle Fenster und Karten aus Papier',
+      noticeboard: 'Emailschild, angepinnte Zettel und Stempel',
+      underground: 'Ein Schnitt durch die Erde mit Gängen und Wurzeln',
     },
   },
 };
