@@ -52,6 +52,20 @@ The game shows `CHANGELOG.md` and `CHANGELOG.de.md` under “What’s new?”.
 - **Highlights:** Big new things get `<!-- highlight -->` below the heading, only in `CHANGELOG.md`: new roles, ways to play or looks, but no fixes and small conveniences. softcapgames.com shows the newest three with their title and first entry, so that entry has to make sense on its own.
 - **Several open pull requests:** the one merged first keeps its number. The others fetch `main`, leave its entries unchanged and put their own on top with the next number and a new time.
 
+## Page on softcapgames.com
+
+The website shows a page about the game. Everything on it comes from here: `scripts/website-texts.ts` has the texts, `scripts/website.ts` takes the pictures. CI publishes both with the game, and the website fetches them right after that and every night.
+
+If a change makes these texts wrong or adds something players should know before they start, change them in the same pull request, in both languages. Take numbers from the code instead of writing them down.
+
+A check reminds of this: it is red if a pull request has a new entry under “Added” but leaves `scripts/website-texts.ts` unchanged. Then read the texts first, in full. Only if they still fit, add this line to the description of the pull request, with the real reason:
+
+```
+Website texts: not affected, because <reason>
+```
+
+The check only counts entries under “Added”. Think of the texts for “Changed” too, for example when the rules change.
+
 ## Planning
 
 - `planning/plan.md`: goal, decisions and the index of phases. Larger changes get a phase file, see the skill `new-phase`. Hand-over between sessions goes through its status log, not through the old chat.

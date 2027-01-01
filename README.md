@@ -61,7 +61,7 @@ To try it alone, open a round and start it. Computer players take the free place
 | `npm run icons` | Draws the app icons again from `scripts/icon.svg` |
 | `npm run format` | Formats the code |
 
-Every push is checked, and every merge to `main` is published, see [Publishing](#publishing). The page of the run on GitHub shows the results of the browser tests, with the errors of failed ones, and what was published. The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.md).
+Every push is checked, and every merge to `main` is published, see [Publishing](#publishing). Every pull request is also checked for whether the texts for the website were thought of. The page of the run on GitHub shows the results of the browser tests, with the errors of failed ones, and what was published. The conventions for branches, names and the changelog are in [CLAUDE.md](CLAUDE.md).
 
 | File | Content |
 |---|---|
@@ -86,6 +86,7 @@ Every push is checked, and every merge to `main` is published, see [Publishing](
 | `src/address.ts` | Address of the game, imprint and privacy notice |
 | `public/softcap-splash.js` | The intro of Soft Cap Games, an unchanged copy from [soft-cap-brand](https://github.com/enr-beck/soft-cap-brand) |
 | `scripts/website.ts`, `scripts/website-texts.ts` | What [softcapgames.com](https://github.com/enr-beck/softcapgames-website) says about the game. The website fetches it from the published game, right after publishing and every night |
+| `scripts/website-reminder.ts` | Reminds of these texts when a pull request adds something to the changelog |
 | `deploy/` | Setup of the server, and publishing there |
 | `planning/` | Goal and phases, draft for the privacy notice, backlog, known problems of the environment |
 
